@@ -3,4 +3,11 @@
     <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@android:color/black</item>
     </style>
+    <style name="NeonDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/neon_dialog_bg</item>
+        <item name="android:textColorPrimary">#FFD4FFE8</item>
+        <item name="android:textColorSecondary">#FF9BB5A8</item>
+        <item name="android:colorAccent">#FF00FF9C</item>
+        <item name="android:colorBackground">#FF030D09</item>
+    </style>
 </resources>

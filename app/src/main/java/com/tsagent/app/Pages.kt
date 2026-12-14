@@ -484,7 +484,7 @@ class PageLayer(private val act: MainActivity, private val kind: Int) : FrameLay
             Pg.PROFILE -> row.addView(Ico(act, I.GEAR, Theme.C, 2f).apply { setOnClickListener { act.pgSettings() } }, LinearLayout.LayoutParams(dp(32), dp(32)))
             Pg.HISTORY -> row.addView(Ico(act, I.TRASH, Theme.G, 2f).apply {
                 setOnClickListener {
-                    AlertDialog.Builder(act).setTitle("Clear history").setMessage("Delete all saved history?")
+                    AlertDialog.Builder(act, R.style.NeonDialog).setTitle("Clear history").setMessage("Delete all saved history?")
                         .setPositiveButton("Delete") { _, _ -> Hist.clear(act); act.openPage(Pg.HISTORY) }
                         .setNegativeButton("Cancel", null).show()
                 }
@@ -518,7 +518,7 @@ class PageLayer(private val act: MainActivity, private val kind: Int) : FrameLay
         // stats
         val tasks = (prefs.getString("tasks", "") ?: "").lines().count { it.isNotBlank() }
         val sessions = prefs.getInt("sessions", 1)
-        val coins = prefs.getString("coins_text", "-") ?: "-"
+        val coins = prefs.getString("coins_text", "not linked") ?: "not linked"
         val stats = LinearLayout(act).apply {
             gravity = Gravity.CENTER_VERTICAL; setPadding(dp(6), dp(10), dp(6), dp(10))
             background = NeonBg(Theme.G, 0xCC03120C.toInt(), 12f, 1.6f)
@@ -538,10 +538,31 @@ class PageLayer(private val act: MainActivity, private val kind: Int) : FrameLay
 
         val cy = 0xFF22D3EE.toInt()
         fun row(icon: Int, label: String, color: Int, run: () -> Unit) {
-            col.addView(menuRow(icon, label, color, Theme.G, 0xCC03120C.toInt(), run), LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(8) })
+            col.addView(menuRow(iconFor(label, icon), label, color, Theme.G, 0xCC03120C.toInt(), run), LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(8) })
         }
         row(I.PERSON, "Personal Information", cy) { act.pgEditName() }
         row(I.GLOBE, "Plans", cy) { act.pgPlans() }
+        row(I.CHAT, "Auto Reply", cy) { act.startActivity(android.content.Intent(act, AutoReplyActivity::class.java)) }
+        row(I.GLOBE, "Business", cy) { act.startActivity(android.content.Intent(act, BusinessActivity::class.java)) }
+        row(I.GLOBE, "Phone tools", cy) { act.startActivity(android.content.Intent(act, PhoneToolsActivity::class.java)) }
+        row(I.GLOBE, "Business manager", cy) { act.startActivity(android.content.Intent(act, BizManagerActivity::class.java)) }
+        row(I.GLOBE, "Backup & restore", cy) { act.startActivity(android.content.Intent(act, BackupActivity::class.java)) }
+        row(I.GLOBE, "Productivity", cy) { act.startActivity(android.content.Intent(act, ProductivityActivity::class.java)) }
+        row(I.GLOBE, "Command library", cy) { act.startActivity(android.content.Intent(act, CommandLibraryActivity::class.java)) }
+        row(I.GLOBE, "Agent studio", cy) { act.startActivity(android.content.Intent(act, AgentStudioActivity::class.java)) }
+        row(I.GLOBE, "Background mode", cy) { act.startActivity(android.content.Intent(act, BackgroundActivity::class.java)) }
+        row(I.GLOBE, "Live voice (Gemini)", cy) { act.startActivity(android.content.Intent(act, LiveVoiceActivity::class.java)) }
+        row(I.GLOBE, "Search settings (pin your favourites)", cy) { act.startActivity(android.content.Intent(act, SettingsSearchActivity::class.java)) }
+        row(I.GLOBE, "Thumbnail studio", cy) { act.startActivity(android.content.Intent(act, ThumbnailActivity::class.java)) }
+        row(I.GLOBE, "Video studio", cy) { act.startActivity(android.content.Intent(act, VideoStudioActivity::class.java)) }
+        row(I.GLOBE, "Tools hub", cy) { act.startActivity(android.content.Intent(act, ToolsHubActivity::class.java)) }
+        row(I.GLOBE, "QR & barcode", cy) { act.startActivity(android.content.Intent(act, CodesActivity::class.java)) }
+        row(I.GLOBE, "Markdown editor", cy) { act.startActivity(android.content.Intent(act, MarkdownActivity::class.java)) }
+        row(I.GLOBE, "Subtitles", cy) { act.startActivity(android.content.Intent(act, SubtitleActivity::class.java)) }
+        row(I.GLOBE, "Shorts maker", cy) { act.startActivity(android.content.Intent(act, ShortsActivity::class.java)) }
+        row(I.GLOBE, "Video generator", cy) { act.startActivity(android.content.Intent(act, VideoGenActivity::class.java)) }
+        row(I.GLOBE, "Apps", cy) { act.startActivity(android.content.Intent(act, AppsHubActivity::class.java)) }
+        row(I.GLOBE, "App lock", cy) { act.startActivity(android.content.Intent(act, AppLockActivity::class.java)) }
         row(I.SHIELDCHK, "Security", cy) { act.pgSecurity() }
         row(I.BELL, "Notifications", 0xFFFFB02E.toInt()) { act.pgNotif() }
         row(I.PALETTE, "Appearance", cy) { act.pgAppearance() }
@@ -557,7 +578,7 @@ class PageLayer(private val act: MainActivity, private val kind: Int) : FrameLay
             background = NeonBg(border, fill, 8f, 1.4f)
             setOnClickListener { run() }
         }
-        r.addView(Ico(act, icon, color, 2f), LinearLayout.LayoutParams(dp(24), dp(24)).apply { marginEnd = dp(14) })
+        r.addView(menuIcon(label, icon, color), LinearLayout.LayoutParams(dp(26), dp(26)).apply { marginEnd = dp(14) })
         r.addView(tv(label, 15.5f, Color.WHITE, true).apply { maxLines = 1 }, LinearLayout.LayoutParams(0, -2, 1f))
         r.addView(Ico(act, I.CHEV, color, 2.6f), LinearLayout.LayoutParams(dp(18), dp(18)))
         press(r)
@@ -674,7 +695,7 @@ class PageLayer(private val act: MainActivity, private val kind: Int) : FrameLay
 
     private fun showHistoryItem(h: Hist.Item) {
         val msg = "YOU:\n" + h.q + (if (h.a.isNotBlank()) "\n\nAI:\n" + h.a else "")
-        AlertDialog.Builder(act).setTitle(h.title).setMessage(msg)
+        AlertDialog.Builder(act, R.style.NeonDialog).setTitle(h.title).setMessage(msg)
             .setPositiveButton("Close", null)
             .setNeutralButton("Use again") { _, _ -> act.pgTool("", h.q) }.show()
     }
@@ -708,7 +729,7 @@ class PageLayer(private val act: MainActivity, private val kind: Int) : FrameLay
                         val card = LinearLayout(act).apply {
                             gravity = Gravity.CENTER_VERTICAL; setPadding(dp(10), dp(8), dp(8), dp(8))
                             background = NeonBg(t.color, pgA(t.color, 0x2A), 10f, 1.8f)
-                            setOnClickListener { if (t.name == "AI CHAT") act.startActivity(android.content.Intent(act, ChatPageActivity::class.java)) else if (t.prefix == "\u0000file") act.pgPickFile() else act.pgTool(t.name, t.prefix) }
+                            setOnClickListener { if (t.name == "IMAGE MAKER") { if (Entitlements.can(act, PlanRights.Feature.AI_TOOLS)) act.startActivity(android.content.Intent(act, AvatarActivity::class.java)) else act.pgLockedTool("Image maker") } else if (t.name == "AI CHAT") act.startActivity(android.content.Intent(act, ChatPageActivity::class.java)) else if (t.prefix == "\u0000file") act.pgPickFile() else act.pgTool(t.name, t.prefix) }
                         }
                         card.addView(Ico(act, t.icon, if (t.color == teal) 0xFF3FE0F5.toInt() else t.color, 2f), LinearLayout.LayoutParams(dp(34), dp(34)).apply { marginEnd = dp(8) })
                         val tx = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
@@ -892,4 +913,80 @@ class PageLayer(private val act: MainActivity, private val kind: Int) : FrameLay
         item("PROFILE", 0xFF22D3EE.toInt(), NavIconView(act, 3, 0xFF3FE0F5.toInt()), kind == Pg.PROFILE, true) { if (kind != Pg.PROFILE) act.openPage(Pg.PROFILE) }
         return nav
     }
+}
+
+
+
+/** A drawn icon for each profile row (the app's own vector icons, no emoji). */
+private fun iconFor(label: String, fallback: Int): Int {
+    val l = label.lowercase()
+    val pick = when {
+        l.contains("personal") -> I.PERSON
+        l.contains("plan") -> I.CROWN
+        l.contains("auto reply") -> I.CHAT
+        l.contains("business manager") -> I.COINS
+        l.contains("business") -> I.GLOBE
+        l.contains("phone tools") -> I.CHIP
+        l.contains("backup") -> I.SHIELDCHK
+        l.contains("productivity") -> I.FOLDER
+        l.contains("command") -> I.CODE
+        l.contains("agent") -> I.ROBOT
+        l.contains("background") -> I.GEAR
+        l.contains("live voice") -> I.LIVE
+        l.contains("search") -> I.SEARCH
+        l.contains("thumbnail") -> I.IMAGE
+        l.contains("security") -> I.SHIELD
+        l.contains("notification") -> I.BELL
+        l.contains("appearance") -> I.PALETTE
+        l.contains("language") -> I.TRANSLATE
+        l.contains("help") -> I.HELP
+        l.contains("logout") -> I.LOGOUT
+        else -> fallback
+    }
+    return pick
+}
+
+
+/** Which drawn feature icon (in assets/icons) belongs to a row label. Null keeps the old icon. */
+private fun iconKeyFor(label: String): String? {
+    val l = label.lowercase()
+    return when {
+        l.contains("personal") -> "personal"
+        l.contains("plan") && !l.contains("planner") -> "plans"
+        l.contains("auto reply") -> "auto_reply"
+        l.contains("business manager") -> "business_manager"
+        l.contains("business") -> "business"
+        l.contains("phone tools") -> "phone_tools"
+        l.contains("backup") -> "backup"
+        l.contains("productivity") -> "productivity"
+        l.contains("command") -> "command"
+        l.contains("agent") -> "agent"
+        l.contains("background") -> "background"
+        l.contains("live voice") -> "live_voice"
+        l.contains("search") -> "search"
+        l.contains("thumbnail") -> "thumbnail"
+        l.contains("security") -> "security"
+        l.contains("notification") -> "notifications"
+        l.contains("appearance") -> "appearance"
+        l.contains("language") -> "language"
+        l.contains("help") -> "help"
+        l.contains("logout") -> "logout"
+        l.contains("video") || l.contains("shorts") -> "video_studio"
+        l.contains("chat") -> "chat"
+        l.contains("avatar") -> "avatar"
+        l.contains("builder") || l.contains("website") -> "builder"
+        l.contains("pdf") -> "pdf"
+        l.contains("deep") -> "deep_think"
+        l.contains("live search") -> "live_search"
+        l.contains("stop") -> "emergency_stop"
+        else -> null
+    }
+}
+
+/** The drawn icon from assets if the row has one, otherwise the old built-in icon. */
+private fun Activity.menuIcon(label: String, fallback: Int, color: Int): View {
+    val key = iconKeyFor(label)
+    val bmp = if (key == null) null else try { assets.open("icons/$key.png").use { android.graphics.BitmapFactory.decodeStream(it) } } catch (e: Exception) { null }
+    return if (bmp != null) android.widget.ImageView(this).apply { setImageBitmap(bmp); scaleType = android.widget.ImageView.ScaleType.FIT_CENTER }
+    else Ico(this, fallback, color, 2f)
 }

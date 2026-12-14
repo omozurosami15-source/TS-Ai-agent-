@@ -23,7 +23,7 @@ class VisionLabActivity : Activity() {
     private var jpg: ByteArray? = null
     private lateinit var preview: ImageView
     private lateinit var prompt: EditText
-    private lateinit var result: TextView
+    private lateinit var result: LinearLayout
     private lateinit var status: TextView
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -52,10 +52,7 @@ class VisionLabActivity : Activity() {
             LinearLayout.LayoutParams(-1, -2))
         status = label("", 12f, 0xFFB8D8CC.toInt())
         col.addView(status)
-        result = TextView(this).apply {
-            textSize = 14f; setTextColor(Color.WHITE); setPadding(dp(14), dp(12), dp(14), dp(12))
-            background = card(accent, 0xFF0B2620.toInt(), 14)
-        }
+        result = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         col.addView(result, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         col.addView(Button(this).apply { text = "BACK"; isAllCaps = false; setOnClickListener { finish() } },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) })
@@ -96,14 +93,14 @@ class VisionLabActivity : Activity() {
         if (bytes == null) { status.text = "Pick a picture first."; return }
         val q = prompt.text.toString().trim().ifEmpty { "Describe what is in this picture clearly and briefly." }
         status.text = "Looking at the picture..."
-        result.text = ""
+        result.removeAllViews()
         Thread {
             val reply = try {
                 Llm.completeVision(this, PlanCatalog.get(5).role, q, listOf("Picture: the user's image." to bytes), 500)
             } catch (e: Exception) {
                 "Not available: " + (e.message ?: "")
             }
-            runOnUiThread { status.text = ""; result.text = Md.plain(reply) }
+            runOnUiThread { status.text = ""; ReplyRenderer.render(this, result, reply, accent) }
         }.start()
     }
 

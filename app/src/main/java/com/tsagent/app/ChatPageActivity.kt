@@ -27,7 +27,7 @@ import java.io.ByteArrayOutputStream
  */
 class ChatPageActivity : Activity() {
     private val accent = 0xFF28E070.toInt()
-    private val user = 0xFF2D8CFF.toInt()
+    private val user = 0xFFDCEAFB.toInt()
     private val panel = 0xFF0B1410.toInt()
     private val msgs = mutableListOf<Pair<Boolean, String>>()   // true = the user, false = MISS SARA
     private lateinit var list: LinearLayout
@@ -39,12 +39,12 @@ class ChatPageActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(0xFF05080A.toInt()) }
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(0xFFF7F9FC.toInt()) }
 
         val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14), dp(12), dp(14), dp(10)) }
         top.addView(text("‹ BACK", 13f, accent).apply { setOnClickListener { finish() } })
-        top.addView(text("CHAT", 15f, Color.WHITE, true).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(0, -2, 1f))
-        top.addView(text("NEW", 13f, accent).apply { setOnClickListener { msgs.clear(); list.removeAllViews(); hint() } })
+        top.addView(text("CHAT", 16f, Color.WHITE, true).apply { gravity = Gravity.CENTER; typeface = android.graphics.Typeface.MONOSPACE; setShadowLayer(14f, 0f, 0f, accent) }, LinearLayout.LayoutParams(0, -2, 1f))
+        top.addView(text("NEW", 13f, accent).apply { setOnClickListener { msgs.clear(); list.removeAllViews(); prefs.edit().remove("chatpage_log").apply(); hint() } })
         root.addView(top)
 
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(4), dp(12), dp(8)) }
@@ -53,19 +53,45 @@ class ChatPageActivity : Activity() {
         hint()
 
         val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(10), dp(8), dp(10), dp(10)) }
-        bar.addView(pill("+"), LinearLayout.LayoutParams(dp(44), dp(44)).apply { rightMargin = dp(6) })
+        bar.addView(TextView(this).apply {
+            text = "+"; textSize = 22f; setTextColor(0xFFB4B4B4.toInt()); gravity = Gravity.CENTER
+            background = GradientDrawable().apply { setColor(0xFFFFFFFF.toInt()); setStroke(2, 0xFFE5E7EB.toInt()); shape = GradientDrawable.OVAL }
+        }, LinearLayout.LayoutParams(dp(42), dp(42)).apply { rightMargin = dp(8) })
         input = EditText(this).apply {
-            hint = "Message MISS SARA"; setTextColor(Color.WHITE); setHintTextColor(0xFF6F8577.toInt()); textSize = 15f
-            setPadding(dp(14), dp(10), dp(14), dp(10)); background = card(accent, panel, 22)
+            hint = "Reply to MISS SARA"; setTextColor(0xFF111827.toInt()); setHintTextColor(0xFF9CA3AF.toInt()); textSize = 15f
+            setPadding(dp(18), dp(12), dp(18), dp(12)); background = pillBg(0xFFFFFFFF.toInt())
         }
         bar.addView(input, LinearLayout.LayoutParams(0, -2, 1f))
-        bar.addView(pill("MIC"), LinearLayout.LayoutParams(dp(56), dp(44)).apply { leftMargin = dp(6) })
-        bar.addView(pill("SEND").apply { setOnClickListener { send() } }, LinearLayout.LayoutParams(dp(60), dp(44)).apply { leftMargin = dp(6) })
+        bar.addView(IconView(this, IconView.SPEAK, 0xFFB4B4B4.toInt()).apply { setPadding(dp(8), dp(8), dp(8), dp(8)) }, LinearLayout.LayoutParams(dp(40), dp(40)).apply { leftMargin = dp(4) })
+        bar.addView(TextView(this).apply {
+            text = "↑"; textSize = 20f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
+            background = GradientDrawable().apply { setColor(0xFF111827.toInt()); shape = GradientDrawable.OVAL }
+            setOnClickListener { send() }
+        }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { leftMargin = dp(8) })
         root.addView(bar)
 
         setContentView(root)
+        restoreHistory()
+        intent.getStringExtra("prefill")?.let { input.setText(it); input.setSelection(it.length) }
+        if (intent.getBooleanExtra("pickFile", false)) pickFile()
         bar.getChildAt(0).setOnClickListener { menu() }
         bar.getChildAt(2).setOnClickListener { listen() }
+    }
+
+    /** Keeps the last 60 messages on this phone, so the chat is still there after the app is closed. */
+    private fun saveHistory() {
+        val arr = org.json.JSONArray()
+        for ((u, t) in msgs.takeLast(60)) if (t != "...") arr.put(org.json.JSONObject().put("u", u).put("t", t))
+        prefs.edit().putString("chatpage_log", arr.toString()).apply()
+    }
+
+    private fun restoreHistory() {
+        val raw = prefs.getString("chatpage_log", "[]") ?: "[]"
+        val arr = try { org.json.JSONArray(raw) } catch (e: Exception) { org.json.JSONArray() }
+        if (arr.length() == 0) { hint(); return }
+        val items = (0 until arr.length()).map { arr.getJSONObject(it) }
+        msgs.clear()
+        for (o in items) add(o.optBoolean("u"), o.optString("t"))
     }
 
     private fun hint() {
@@ -75,14 +101,101 @@ class ChatPageActivity : Activity() {
     /** The + menu: a photo, web search on or off, and clear. */
     private fun menu() {
         val search = prefs.getBoolean("search_on", false)
-        AlertDialog.Builder(this).setTitle("Add")
-            .setItems(arrayOf("Add a photo", "Web search: " + (if (search) "ON" else "OFF") + " (tap to change)", "Clear this chat")) { _, i ->
-                when (i) {
-                    0 -> startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), 91)
-                    1 -> prefs.edit().putBoolean("search_on", !search).apply()
-                    2 -> { msgs.clear(); list.removeAllViews(); hint() }
-                }
-            }.show()
+        val items = arrayOf("Add a photo", "Add a file (text, PDF, code)", "Web search: " + (if (search) "ON" else "OFF") + " (tap to change)", "Summarize this chat (summary and to-do list)", "Clear this chat", "Save last answer as Word (.docx)", "Save last answer as Excel (.xlsx)", "Save last answer as PDF", "Search this chat", "Export whole chat (Word file)", "Deep thinking: " + (if (prefs.getBoolean("deep_think", false)) "ON" else "OFF"), "Live web search (Gemini): " + (if (prefs.getBoolean("live_search", false)) "ON" else "OFF"), "Read a PDF (Gemini)")
+        NeonMenu.show(this, "Add", items) { i ->
+            when (i) {
+                0 -> startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), 91)
+                1 -> pickFile()
+                2 -> prefs.edit().putBoolean("search_on", !search).apply()
+                3 -> summarize()
+                4 -> { msgs.clear(); list.removeAllViews(); prefs.edit().remove("chatpage_log").apply(); hint() }
+                5 -> saveLastAs("docx")
+                6 -> saveLastAs("xlsx")
+                7 -> saveLastAs("pdf")
+                8 -> searchChat()
+                9 -> exportChat()
+                10 -> prefs.edit().putBoolean("deep_think", !prefs.getBoolean("deep_think", false)).apply()
+                11 -> prefs.edit().putBoolean("live_search", !prefs.getBoolean("live_search", false)).apply()
+                12 -> startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/pdf"), 93)
+            }
+        }
+    }
+
+    /** Finds words in this chat and shows the matching messages (up to 15). */
+    private fun searchChat() {
+        val input = EditText(this).apply { hint = "word to find (or you:word, sara:word)"; setTextColor(0xFF111827.toInt()) }
+        AlertDialog.Builder(this).setTitle("Search this chat").setView(input)
+            .setPositiveButton("FIND") { _, _ ->
+                val raw = input.text.toString().trim().lowercase()
+                val who = when { raw.startsWith("you:") -> "you"; raw.startsWith("sara:") -> "sara"; else -> "both" }
+                val q = raw.removePrefix("you:").removePrefix("sara:").trim()
+                if (q.isEmpty()) return@setPositiveButton
+                val hits = msgs.filter { it.second != "..." && it.second.lowercase().contains(q) && (who == "both" || (who == "you") == it.first) }.takeLast(15)
+                if (hits.isEmpty()) add(false, "No message contains \"$q\".")
+                else add(false, "Found ${hits.size} message(s):\n" + hits.joinToString("\n\n") { (if (it.first) "You: " else "MISS SARA: ") + it.second.take(160) })
+            }
+            .setNegativeButton("CANCEL", null).show()
+    }
+
+    /** Saves the whole chat as a Word file in Downloads/TS Agent. */
+    private fun exportChat() {
+        val text = msgs.filter { it.second != "..." }.joinToString("\n\n") { (if (it.first) "You: " else "MISS SARA: ") + it.second }
+        if (text.isBlank()) { add(false, "The chat is empty."); return }
+        val name = "chat-" + (System.currentTimeMillis() / 1000) + ".docx"
+        val uri = FileOut.save(this, name, DocFile.docx(text))
+        add(false, if (uri == null) "Could not save the chat." else "Chat saved: $name (Downloads/TS Agent)")
+    }
+
+    /** Gemini for deep thinking and live search when switched on in the + menu; otherwise the normal provider. */
+    private fun gem(sys: String, prompt: String, maxTok: Int, search: Boolean): String {
+        val deep = prefs.getBoolean("deep_think", false)
+        val live = prefs.getBoolean("live_search", false)
+        if (!deep && !live) return Llm.complete(this, sys, prompt, maxTok, search)
+        return try { Gemini.answer(this, sys, prompt, maxTok, deep, live) } catch (e: Exception) { Llm.complete(this, sys, prompt, maxTok, search) }
+    }
+
+    /** Reads a PDF with Gemini and answers the question about it. */
+    private fun askPdf(uri: android.net.Uri) {
+        val bytes = try { contentResolver.openInputStream(uri)?.use { it.readBytes() } } catch (e: Exception) { null }
+        if (bytes == null || bytes.size > 18_000_000) { add(false, "This PDF is too big or cannot be read (limit about 18 MB)."); return }
+        val q = input.text.toString().trim().ifEmpty { "Read this PDF. Give the main points and answer what is important in it." }
+        input.setText("")
+        add(true, "[PDF] $q")
+        val pending = add(false, "...")
+        Thread {
+            val reply = try { Gemini.call(this, SYSTEM, listOf(Gemini.inlinePart("application/pdf", bytes), Gemini.textPart(q)), 2000, null, false).first }
+                catch (e: Exception) { "Not available: " + (e.message ?: "") }
+            runOnUiThread { replace(pending, reply.trim()) }
+        }.start()
+    }
+
+    /** Saves the last AI answer as a real Word or Excel file in Downloads/TS Agent. */
+    private fun saveLastAs(kind: String) {
+        val last = msgs.lastOrNull { !it.first && it.second != "..." }?.second
+        if (last.isNullOrBlank()) { add(false, "There is no answer to save yet."); return }
+        val name = "miss-sara-" + (System.currentTimeMillis() / 1000) + "." + kind
+        val bytes = when (kind) { "docx" -> DocFile.docx(last); "xlsx" -> DocFile.xlsx(last); else -> DocFile.pdf(last) }
+        val uri = FileOut.save(this, name, bytes)
+        add(false, if (uri == null) "Could not save the file." else "Saved: $name (Downloads/TS Agent)")
+    }
+
+    /** Summarizes this chat into key points and a to-do list, shows it, and saves it as a text file. */
+    private fun summarize() {
+        val text = msgs.filter { it.second != "..." }.joinToString("\n") { (if (it.first) "User: " else "MISS SARA: ") + it.second }
+        if (text.isBlank()) { add(false, "Nothing to summarize yet."); return }
+        val pending = add(false, "...")
+        Thread {
+            val reply = try {
+                Llm.complete(this, "Summarize the conversation below for the user. Write in the language the user used. Give: 1) key points, 2) decisions, 3) a to-do list with owners if mentioned. Plain text, no markdown, no emojis.", text.takeLast(12000), 1200, false)
+            } catch (e: Exception) { "Not available: " + (e.message ?: "") }
+            val name = "summary-" + (System.currentTimeMillis() / 1000) + ".txt"
+            FileOut.save(this, name, reply.toByteArray(Charsets.UTF_8))
+            runOnUiThread { replace(pending, reply.trim() + "\n\nSaved: " + name) }
+        }.start()
+    }
+
+    private fun pickFile() {
+        startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 92)
     }
 
     private fun listen() {
@@ -97,6 +210,8 @@ class ChatPageActivity : Activity() {
         when (req) {
             77 -> data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { input.setText(it) }
             91 -> data.data?.let { askWithPhoto(it) }
+            93 -> data.data?.let { askPdf(it) }
+            92 -> data.data?.let { handleFile(it) }
         }
     }
 
@@ -104,16 +219,65 @@ class ChatPageActivity : Activity() {
         val q = input.text.toString().trim()
         if (q.isEmpty()) return
         input.setText("")
+        val lq = q.lowercase()
+        if (Agent.isPhoneAction(q) || lq == "ai check" || lq == "এআই চেক" || Shortcuts.lookup(this, q) != null) runPhone(q) else ask(q, q)
+    }
+
+    private var agentRow: LinearLayout? = null
+
+    /** Phone commands (open an app, call, send, play...) go to the command runner: instant local actions first, then the agent. */
+    private fun runPhone(q: String) {
         add(true, q)
+        agentRow = add(false, "...")
+        CommandRunner(this) { s -> runOnUiThread { agentSay(s) } }.run(q)
+    }
+
+    private fun agentSay(s: String) {
+        if (s.startsWith("•") || s.isBlank()) return
+        val row = agentRow
+        if (row != null) { agentRow = null; replace(row, s) } else add(false, s)
+    }
+
+    /** Sends a message: shows `display` in the chat, asks the AI with `q` (which may include file text). */
+    private fun ask(display: String, q: String) {
+        add(true, display)
         val history = msgs.takeLast(8).dropLast(1).joinToString("\n") { (if (it.first) "User: " else "MISS SARA: ") + it.second }
         val pending = add(false, "...")
         val search = prefs.getBoolean("search_on", false) && Entitlements.premium(this)
         Thread {
             val reply = try {
-                Llm.complete(this, SYSTEM, if (history.isBlank()) q else "Earlier:\n$history\n\nNewest message:\n$q", 1400, search)
+                val build = Project.looksLikeBuild(display)
+                val sys = SYSTEM + OwnerInfo.block(this) + (if (build) BUILD_RULES else "")
+                gem(sys, if (history.isBlank()) q else "Earlier:\n$history\n\nNewest message:\n$q", if (build) 6000 else 1400, search)
             } catch (e: Exception) { "Not available: " + (e.message ?: "") }
-            runOnUiThread { replace(pending, Md.plain(reply.trim().ifBlank { "No answer. Please try again." })) }
+            runOnUiThread { replace(pending, reply.trim().ifBlank { "No answer. Please try again." }) }
+            learn(q)
         }.start()
+    }
+
+    /** Saves new durable facts the owner states about himself or his business, into the notes (owner mode only). */
+    private fun learn(q: String) {
+        if (!OwnerAuth.unlocked(this) || q.length < 12) return
+        try {
+            val raw = Llm.complete(this, "Extract durable facts the person states about himself, his business, his contacts or his preferences. Not questions, not temporary moods. Return ONLY a JSON array of short sentences, or []. Example: [\"Tarek's shop opens at 9 am\"]", q, 300, false)
+            val a = raw.indexOf('['); val b = raw.lastIndexOf(']')
+            if (a < 0 || b <= a) return
+            val arr = org.json.JSONArray(raw.substring(a, b + 1))
+            val old = prefs.getString("memory", "") ?: ""
+            val add = (0 until arr.length()).map { arr.optString(it).trim() }.filter { it.length in 4..200 && !old.contains(it) }
+            if (add.isNotEmpty()) prefs.edit().putString("memory", (old + "\n" + add.joinToString("\n")).trim()).apply()
+        } catch (e: Exception) { }
+    }
+
+    /** A document: a photo goes to the vision AI, a text file is read and sent with the question. */
+    private fun handleFile(uri: android.net.Uri) {
+        val mime = contentResolver.getType(uri) ?: ""
+        if (mime.startsWith("image/")) { askWithPhoto(uri); return }
+        val text = try { contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText().take(60_000) } } catch (e: Exception) { null }
+        if (text.isNullOrBlank()) { add(false, "Could not read this file. Try a photo or a text file."); return }
+        val q = input.text.toString().trim().ifEmpty { "Analyze this file. Explain what it is and the important parts." }
+        input.setText("")
+        ask("[file] $q", "$q\n\nFile content:\n$text")
     }
 
     private fun askWithPhoto(uri: android.net.Uri) {
@@ -130,50 +294,50 @@ class ChatPageActivity : Activity() {
         add(true, "[photo] $q")
         val pending = add(false, "...")
         Thread {
-            val reply = try { Llm.completeVision(this, SYSTEM, q, listOf("Picture: the user's photo." to bytes), 900) }
+            val reply = try { Llm.completeVision(this, SYSTEM + OwnerInfo.block(this), q, listOf("Picture: the user's photo." to bytes), 900) }
                 catch (e: Exception) { "Not available: " + (e.message ?: "") }
-            runOnUiThread { replace(pending, Md.plain(reply.trim())) }
+            runOnUiThread { replace(pending, reply.trim()) }
         }.start()
     }
 
-    /** Adds a message bubble and returns its view, so it can be replaced later. */
+    /** Adds a message and returns its row, so a pending answer can be replaced later. */
     private fun add(isUser: Boolean, body: String): LinearLayout {
         msgs += isUser to body
-        val bubble = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), dp(10), dp(12), dp(10))
-            background = card(if (isUser) user else accent, if (isUser) 0xFF0C1A2B.toInt() else panel, 14)
+        val row = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(5), 0, dp(5)) }
+        if (isUser) {
+            val bubble = TextView(this).apply {
+                text = body; textSize = 15f; setTextColor(0xFF111827.toInt()); maxWidth = dp(300)
+                setPadding(dp(16), dp(10), dp(16), dp(10)); background = pillBg(0xFFDCEAFB.toInt())
+            }
+            row.addView(bubble, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.END; leftMargin = dp(48) })
+        } else {
+            val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            row.addView(box, LinearLayout.LayoutParams(-1, -2).apply { rightMargin = dp(8) })
+            row.tag = box
+            if (body == "...") box.addView(text("...", 15f, accent).apply { setPadding(dp(6), dp(8), dp(6), dp(8)) })
+            else showReply(row, body)
         }
-        bubble.addView(TextView(this).apply { text = body; textSize = 15f; setTextColor(Color.WHITE) })
-        if (!isUser) bubble.addView(actions(body, bubble))
-        val row = LinearLayout(this).apply { gravity = if (isUser) Gravity.END else Gravity.START; setPadding(0, dp(4), 0, dp(4)) }
-        row.addView(bubble, LinearLayout.LayoutParams(dp(290), -2))
         list.addView(row)
+        saveHistory()
         scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
-        return row.also { it.tag = bubble }
+        return row
+    }
+
+    /** Fills an answer row: the reply blocks, then the icon row (copy, speak, share, again). */
+    private fun showReply(row: LinearLayout, body: String) {
+        val box = row.tag as LinearLayout
+        val project = Project.parse(body)
+        if (project != null) { ReplyRenderer.projectCard(this, box, project, accent); return }
+        ReplyRenderer.render(this, box, body, accent)
+        box.addView(ReplyRenderer.actionRow(this, body, accent) { regenerate() })
     }
 
     private fun replace(row: LinearLayout, body: String) {
-        val bubble = row.tag as LinearLayout
-        bubble.removeAllViews()
-        bubble.addView(TextView(this).apply { text = body; textSize = 15f; setTextColor(Color.WHITE) })
-        bubble.addView(actions(body, bubble))
+        showReply(row, body)
         val idx = msgs.indexOfLast { !it.first && it.second == "..." }
-        if (idx >= 0) msgs[idx] = false to body
+        if (idx >= 0) msgs[idx] = false to (Project.parse(body)?.let { "[built project ${it.name}: ${it.files.size} files]" } ?: body)
+        saveHistory()
         scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
-    }
-
-    /** COPY, SHARE, SPEAK, AGAIN under each AI reply. */
-    private fun actions(body: String, bubble: LinearLayout): LinearLayout {
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(6), 0, 0) }
-        fun act(label: String, f: () -> Unit) = text(label, 11f, accent).apply {
-            setPadding(dp(6), dp(4), dp(6), dp(4)); setOnClickListener { f() }
-        }
-        row.addView(act("COPY") { (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("MISS SARA", body)) })
-        row.addView(act("SHARE") { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, body), "Share")) })
-        row.addView(act("SPEAK") { Voice.speak(this, body, {}, {}) { } })
-        row.addView(act("AGAIN") { regenerate() })
-        return row
     }
 
     private fun regenerate() {
@@ -187,6 +351,8 @@ class ChatPageActivity : Activity() {
         if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
     }
 
+    private fun pillBg(fill: Int) = GradientDrawable().apply { setColor(fill); cornerRadius = dp(24).toFloat() }
+
     private fun pill(label: String) = TextView(this).apply {
         text = label; textSize = 12f; setTextColor(accent); gravity = Gravity.CENTER
         setTypeface(typeface, android.graphics.Typeface.BOLD)
@@ -194,13 +360,20 @@ class ChatPageActivity : Activity() {
     }
 
     private fun card(stroke: Int, fill: Int, radiusDp: Int) = GradientDrawable().apply {
-        setColor(fill); setStroke(dp(1), stroke); cornerRadius = dp(radiusDp).toFloat()
+        setColor(fill); setStroke(dp(2), stroke); cornerRadius = dp(radiusDp).toFloat()
     }
 
     companion object {
+        private const val BUILD_RULES = """
+
+BUILD MODE: the user wants something built. Choose the output by size.
+If it is ONE single file (for example only an HTML page, or one script): reply with ONE fenced code block of the complete file, with the language name, and nothing else.
+If it is a real project with several files (frontend and backend, database, config, assets, README): reply with ONLY one JSON object, no markdown, no fences, no other text: {"project":"short-name","files":[{"path":"index.html","content":"...full file..."}]}. Relative paths only. Every file complete and working.
+Make modern, responsive, good-looking designs. No placeholders."""
         private const val SYSTEM = """You are MISS SARA, a warm and clever assistant from TS Agent, made by Tarek. If asked who made you, say so. Never name another company as your maker.
 Understand the meaning even when the message is short, mixed (Bangla and English), or written in Latin letters.
-Reply in the user's language and style. Give a full, clear answer. Use plain text only: no markdown, no ** bold, no # headings.
-If the request is unclear, ask one short question."""
+Reply in the user's language and style. Give a full, clear answer. Use plain text: no ** bold, no # headings. Put any code or command inside a fenced block with the language name, like ```python then the code then ```. Stories and other text stay plain, with no fences.
+If the request is unclear, ask one short question.
+WHAT YOU CAN DO: open apps, call and send messages (SMS, WhatsApp, Telegram), play songs and videos, set alarms, timers and reminders, read the screen, post to the Telegram channel, search the web (premium), write code and create website files, translate, summarize and answer questions. Never say you cannot open apps, call, send messages or play music. For a phone action the user only needs to say the command, for example "open YouTube"."""
     }
 }

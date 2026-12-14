@@ -301,7 +301,9 @@ Rules:
         }
     }
 
-    private fun say(text: String, lang: String?) {
+    private fun say(raw: String, lang: String?) {
+        val text = SpeechText.forVoice(raw)
+        if (text.isBlank()) return
         main.post {
             if (!SpeechGate.claim("watch", text) { tts?.stop(); Voice.stop() }) return@post
             lastSaid = text.take(120)

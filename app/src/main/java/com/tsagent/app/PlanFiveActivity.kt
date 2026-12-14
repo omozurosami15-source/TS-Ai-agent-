@@ -25,7 +25,8 @@ class PlanFiveActivity : Activity() {
     private val soft = 0xFFFFC2DA.toInt()
     private val panel = 0xFF1A0B17.toInt()
     private lateinit var title: TextView
-    private lateinit var answer: TextView
+    private lateinit var answer: LinearLayout
+    private fun note(s: String) { answer.removeAllViews(); answer.addView(TextView(this).apply { text = s; textSize = 14f; setTextColor(Color.WHITE); setPadding(dp(12), dp(10), dp(12), dp(10)); background = card(rose, panel, 14) }) }
     private lateinit var input: EditText
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -54,11 +55,8 @@ class PlanFiveActivity : Activity() {
         col.addView(status, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
 
         // talk
-        answer = TextView(this).apply {
-            text = "Say hello. I remember only what you choose to save."
-            textSize = 14f; setTextColor(Color.WHITE); setPadding(dp(12), dp(10), dp(12), dp(10))
-            background = card(rose, panel, 14)
-        }
+        answer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        note("Say hello. I remember only what you choose to save.")
         col.addView(answer, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         input = EditText(this).apply {
@@ -103,7 +101,7 @@ class PlanFiveActivity : Activity() {
             recreate()
             return
         }
-        AlertDialog.Builder(this).setTitle("Turn on companion")
+        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Turn on companion")
             .setMessage("The companion is an AI, not a person. It can talk, remember what you save, and help you think. It needs your AI key. It is for adults only. Are you 18 or older?")
             .setPositiveButton("I am 18 or older") { _, _ -> prefs.edit().putBoolean("comp_on", true).apply(); recreate() }
             .setNegativeButton("Cancel", null).show()
@@ -111,7 +109,7 @@ class PlanFiveActivity : Activity() {
 
     private fun askName() {
         val box = EditText(this).apply { hint = "Name for your companion"; setText(prefs.getString("comp_name", "") ?: "") }
-        AlertDialog.Builder(this).setTitle("Name your companion").setView(box)
+        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Name your companion").setView(box)
             .setPositiveButton("SAVE") { _, _ ->
                 val name = box.text.toString().trim().take(24)
                 prefs.edit().putString("comp_name", name).apply()
@@ -126,7 +124,7 @@ class PlanFiveActivity : Activity() {
         if (q.isEmpty()) return
         if (!prefs.getBoolean("comp_on", false)) { show("Turn the companion on first."); return }
         input.setText("")
-        answer.text = "..."
+        note("...")
         Thread {
             val reply = try {
                 PlanAi.forced = 5
@@ -136,7 +134,7 @@ class PlanFiveActivity : Activity() {
             } finally {
                 PlanAi.forced = 0
             }
-            runOnUiThread { answer.text = Md.plain(reply) }
+            runOnUiThread { ReplyRenderer.render(this, answer, reply, rose) }
         }.start()
     }
 
@@ -156,7 +154,7 @@ ${if (memories.isBlank()) "(none)" else memories}"""
 
     private fun saveMemory() {
         val box = EditText(this).apply { hint = "Something you want me to remember" }
-        AlertDialog.Builder(this).setTitle("Remember this").setView(box)
+        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Remember this").setView(box)
             .setPositiveButton("SAVE") { _, _ ->
                 val line = box.text.toString().trim().take(300)
                 if (line.isNotBlank()) {
@@ -171,13 +169,13 @@ ${if (memories.isBlank()) "(none)" else memories}"""
     private fun viewMemory() {
         val list = (prefs.getString("comp_memory", "") ?: "").lines().filter { it.isNotBlank() }
         if (list.isEmpty()) { show("Nothing saved yet."); return }
-        AlertDialog.Builder(this).setTitle("Saved memories (${list.size})")
+        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Saved memories (${list.size})")
             .setMessage(list.joinToString("\n") { "• $it" })
             .setPositiveButton("CLEAR ALL") { _, _ -> prefs.edit().remove("comp_memory").apply(); show("Memories cleared.") }
             .setNegativeButton("CLOSE", null).show()
     }
 
-    private fun show(msg: String) = AlertDialog.Builder(this).setMessage(msg).setPositiveButton("OK", null).show()
+    private fun show(msg: String) = AlertDialog.Builder(this, R.style.NeonDialog).setMessage(msg).setPositiveButton("OK", null).show()
 
     private fun open(cls: Class<*>) { startActivity(Intent(this, cls)) }
 

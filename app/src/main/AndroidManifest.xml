@@ -3,6 +3,12 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
@@ -10,6 +16,7 @@
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -31,6 +38,7 @@
         </intent>
         <package android:name="com.termux" />
     </queries>
+
 
     <application
         android:icon="@mipmap/ic_launcher"
@@ -55,6 +63,69 @@
         <activity android:name=".PlanEightActivity" android:exported="false" />
         <activity android:name=".PlanNineActivity" android:exported="false" />
         <activity android:name=".BuilderActivity" android:exported="false" />
+        <activity android:name=".AvatarActivity" android:exported="false" />
+        <activity android:name=".BusinessActivity" android:exported="false" />
+        <activity android:name=".PreviewActivity" android:exported="false" />
+        <activity android:name=".PhoneToolsActivity" android:exported="false" />
+        <activity android:name=".BizManagerActivity" android:exported="false" />
+        <activity android:name=".BackupActivity" android:exported="false" />
+        <activity android:name=".ProductivityActivity" android:exported="false" />
+        <receiver android:name=".QuickWidget" android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_quick_info" />
+        </receiver>
+        <activity android:name=".CommandLibraryActivity" android:exported="false" />
+        <activity android:name=".AgentStudioActivity" android:exported="false" />
+        <activity android:name=".BackgroundActivity" android:exported="false" />
+        <activity android:name=".LiveVoiceActivity" android:exported="false" />
+        <activity android:name=".SettingsSearchActivity" android:exported="false" />
+        <activity android:name=".ThumbnailActivity" android:exported="false" />
+        <activity android:name=".VideoStudioActivity" android:exported="false" />
+        <activity android:name=".ToolsHubActivity" android:exported="false" />
+        <activity android:name=".CodesActivity" android:exported="false" />
+        <activity android:name=".MarkdownActivity" android:exported="false" />
+        <activity android:name=".SubtitleActivity" android:exported="false" />
+        <activity android:name=".ShortsActivity" android:exported="false" />
+        <activity android:name=".VideoGenActivity" android:exported="false" />
+        <activity android:name=".AppsHubActivity" android:exported="false" />
+        <activity android:name=".GalleryActivity" android:exported="false" />
+        <activity android:name=".ScreenRecorderActivity" android:exported="false" />
+        <activity android:name=".NotesActivity" android:exported="false" />
+        <activity android:name=".AppStoreActivity" android:exported="false" />
+        <activity android:name=".CalcActivity" android:exported="false" />
+        <activity android:name=".ConverterActivity" android:exported="false" />
+        <activity android:name=".QrScannerActivity" android:exported="false" />
+        <activity android:name=".AuthenticatorActivity" android:exported="false" />
+        <service android:name=".AppLockService" android:exported="true" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:label="TS Agent App Lock">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/app_lock_accessibility" />
+        </service>
+        <activity android:name=".AppLockActivity" android:exported="false" />
+        <activity android:name=".VoiceChallengeActivity" android:exported="false" />
+        <activity android:name=".ClipboardActivity" android:exported="false" />
+        <activity android:name=".FilesActivity" android:exported="false" />
+        <service android:name=".ScreenRecorderService" android:exported="false" android:foregroundServiceType="mediaProjection" />
+        <service android:name=".BackgroundModeService" android:exported="false" android:foregroundServiceType="dataSync" />
+        <receiver android:name=".BootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".BusinessReceiver" android:exported="false" />
+        <activity android:name=".AutoReplyActivity" android:exported="false" />
+        <service
+            android:name=".AutoReplyService"
+            android:label="TS Agent Auto Reply"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
         <activity android:name=".ChatPageActivity" android:exported="false" />
         <activity android:name=".PlanTenActivity" android:exported="false" />
         <activity android:name=".PlanElevenActivity" android:exported="false" />

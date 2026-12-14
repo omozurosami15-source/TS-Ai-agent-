@@ -144,13 +144,14 @@ class MainActivity : Activity() {
                 else pl.ifEmpty { "free" }.uppercase(Locale.US)
             statusPanel.set(String.format(Locale.US, "%02d:%02d:%02d", s / 3600, s / 60 % 60, s % 60), on,
                 if (!OwnerAuth.isSet(this@MainActivity)) "TAP TO SET" else if (OwnerAuth.unlocked(this@MainActivity)) "ON" else "LOCKED",
-                planName, prefs.getString("coins_text", "-") ?: "-",
+                planName, prefs.getString("coins_text", "not linked") ?: "not linked",
                 if (prefs.getBoolean("comp_on", false) && OwnerAuth.unlocked(this@MainActivity)) "ON" else "OFF")
             main.postDelayed(this, 1000)
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        Theme.init(this)
         super.onCreate(savedInstanceState)
         java.io.File(filesDir, "trace.txt").writeText("")
         trace("onCreate start")
@@ -268,7 +269,7 @@ class MainActivity : Activity() {
     private fun showStartupError(e: Throwable) {
         Reporter.send("startup", e.stackTraceToString())
         try {
-            AlertDialog.Builder(this).setTitle("Startup error")
+            AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Startup error")
                 .setMessage(e.stackTraceToString().take(3000))
                 .setPositiveButton("OK", null).show()
         } catch (_: Throwable) {}
@@ -436,6 +437,7 @@ class MainActivity : Activity() {
 
         // chat input (opened by the CHAT button)
         chatRow = LinearLayout(this).apply { visibility = View.GONE }
+        // Any chat entry on the home page opens the chat page (ChatPageActivity), never this inline row.
         input = EditText(this).apply {
             hint = "$ type a command..."; setTextColor(Theme.G); setHintTextColor(Theme.DIM); typeface = mono
         }
@@ -459,6 +461,7 @@ class MainActivity : Activity() {
             setOnClickListener { val t = input.text.toString(); input.setText(""); submit(t) }
         })
         for (i in 1 until chatRow.childCount) pressFx(chatRow.getChildAt(i))
+        // chatRow is kept hidden; the chat page replaces it
         content.addView(chatRow)
 
         // bottom bar: HOME / VOICE MODE / AI TOOLS / HISTORY / PROFILE
@@ -628,7 +631,7 @@ class MainActivity : Activity() {
         sb.append(if (cursorOn) "█" else " ")
         transcript.text = sb
         Linkify.addLinks(transcript, Linkify.WEB_URLS or Linkify.PHONE_NUMBERS)
-        if (follow) transcriptScroll.post { transcriptScroll.fullScroll(View.FOCUS_DOWN) }
+        if (follow) transcriptScroll.postDelayed({ transcriptScroll.fullScroll(View.FOCUS_DOWN) }, 60)
     }
 
     private fun show(who: String, raw: String) {
@@ -660,7 +663,7 @@ class MainActivity : Activity() {
             "- Prayer times and Ramadan: \"prayer Dhaka\", \"ramadan\".\n" +
             "- Evidence: \"evidence save <note>\" keeps a note and screenshot on this phone only.\n\n" +
             "Tips: keep the phone on and connected. Keep Accessibility and Notifications on. Use headphones to stop it hearing its own voice."
-        AlertDialog.Builder(this).setTitle("Guide").setMessage(text).setPositiveButton("OK", null).show()
+        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Guide").setMessage(text).setPositiveButton("OK", null).show()
     }
 
 
@@ -695,7 +698,7 @@ class MainActivity : Activity() {
 
     /** Shown when a free user taps a paid AI tool. AI Chat and Voice Mode stay free. */
     fun pgLockedTool(tool: String) {
-        AlertDialog.Builder(this).setTitle("Paid tool")
+        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Paid tool")
             .setMessage("$tool needs a plan. AI Chat and Voice Mode are free. Buy a plan to unlock every AI tool.")
             .setPositiveButton("SEE PLANS") { _, _ -> pgPlans() }
             .setNegativeButton("CANCEL", null).show()
@@ -720,7 +723,7 @@ class MainActivity : Activity() {
             "Open Accessibility settings",
             "Open Overlay permission"
         )
-        AlertDialog.Builder(this).setTitle("Security").setItems(items) { _, i ->
+        NeonMenu.show(this, "Security", items) { i ->
             when (i) {
                 3 -> { OwnerAuth.logout(this); show("AGENT", "Owner mode locked") }
                 4 -> showOwnerDialog()
@@ -732,7 +735,7 @@ class MainActivity : Activity() {
                 9 -> startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                 10 -> startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
             }
-        }.setNegativeButton("CLOSE", null).show()
+        }
     }
 
     private fun showChangePassDialog() {
@@ -740,7 +743,7 @@ class MainActivity : Activity() {
         val oldP = EditText(this).apply { hint = "Current passphrase"; inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD }
         val newP = EditText(this).apply { hint = "New passphrase (8+ characters)"; inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD }
         box.addView(oldP); box.addView(newP)
-        AlertDialog.Builder(this).setTitle("Change owner passphrase").setView(box)
+        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Change owner passphrase").setView(box)
             .setPositiveButton("CHANGE") { _, _ -> show("AGENT", OwnerAuth.change(this, oldP.text.toString(), newP.text.toString())) }
             .setNegativeButton("CANCEL", null).show()
     }
@@ -748,14 +751,14 @@ class MainActivity : Activity() {
     private fun pickOwnerDays() {
         val opts = arrayOf("1 day", "7 days", "30 days")
         val days = intArrayOf(1, 7, 30)
-        AlertDialog.Builder(this).setTitle("Owner login lasts").setItems(opts) { _, i ->
+        NeonMenu.show(this, "Owner login lasts", opts) { i ->
             prefs.edit().putInt("owner_days", days[i]).apply()
             show("AGENT", "Owner login now lasts ${days[i]} days after each login.")
-        }.setNegativeButton("CANCEL", null).show()
+        }
     }
 
     private fun confirmClear(title: String, msg: String, key: String, done: String) {
-        AlertDialog.Builder(this).setTitle(title).setMessage(msg)
+        AlertDialog.Builder(this, R.style.NeonDialog).setTitle(title).setMessage(msg)
             .setPositiveButton("CLEAR") { _, _ -> prefs.edit().remove(key).apply(); show("AGENT", done) }
             .setNegativeButton("CANCEL", null).show()
     }
@@ -764,8 +767,9 @@ class MainActivity : Activity() {
     fun pgAppearance() {
         val motion = if (prefs.getBoolean("reduce_motion", false)) "ON" else "OFF"
         val float = if (prefs.getBoolean("float", true)) "ON" else "OFF"
-        val items = arrayOf("Reduce motion: $motion", "Floating assistant bubble: $float", "Restore default home")
-        AlertDialog.Builder(this).setTitle("Appearance").setItems(items) { _, i ->
+        val style = if (prefs.getString("design_style", "photo") == "video") "VIDEO" else "PHOTO"
+        val items = arrayOf("Reduce motion: $motion", "Floating assistant bubble: $float", "Restore default home", "Plan design set: $style (tap to change)", "Theme: " + (if (Theme.light) "LIGHT" else "DARK") + " (tap to change)")
+        NeonMenu.show(this, "Appearance", items) { i ->
             when (i) {
                 0 -> { prefs.edit().putBoolean("reduce_motion", !prefs.getBoolean("reduce_motion", false)).apply(); pgAppearance() }
                 1 -> {
@@ -775,8 +779,10 @@ class MainActivity : Activity() {
                     pgAppearance()
                 }
                 2 -> confirmRestoreHome()
+                3 -> { prefs.edit().putString("design_style", if (prefs.getString("design_style", "photo") == "video") "photo" else "video").apply(); pgAppearance() }
+                4 -> { Theme.toggle(this); recreate() }
             }
-        }.setNegativeButton("CLOSE", null).show()
+        }
     }
 
     /**
@@ -784,7 +790,7 @@ class MainActivity : Activity() {
      * to be stored. Chat, memory, tasks, plan and owner data are not touched.
      */
     private fun confirmRestoreHome() {
-        AlertDialog.Builder(this).setTitle("Restore default home?")
+        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Restore default home?")
             .setMessage("Home shortcuts, the dashboard plan, motion and the floating bubble go back to the defaults. Chat, memory, tasks, plan and owner data stay.")
             .setPositiveButton("RESTORE") { _, _ ->
                 prefs.edit().remove("shortcuts").remove("dashboard_plan").remove("reduce_motion")
@@ -796,31 +802,30 @@ class MainActivity : Activity() {
     }
 
     /** Language: the voice language and the language the AI replies in. */
+    /** Language: only English and Bangla. The AI answers in the language the person uses, unless one is chosen here. */
     fun pgLanguage() {
-        val voice = prefs.getString("vlang", "")?.ifBlank { "default" } ?: "default"
         val reply = prefs.getString("reply_lang", "auto") ?: "auto"
+        val voice = prefs.getString("vlang", "en-US,bn-BD") ?: "en-US,bn-BD"
         val items = arrayOf(
-            "Voice: English (en-US)", "Voice: Bangla (bn-BD)", "Voice: Hindi (hi-IN)",
-            "Reply: same as you (auto)", "Reply: always English", "Reply: always Bangla"
+            "Auto: answer in the language I use (recommended)",
+            "English only (voice and replies)",
+            "Bangla only (voice and replies)"
         )
-        AlertDialog.Builder(this).setTitle("Language  (voice: $voice, reply: $reply)").setItems(items) { _, i ->
+        NeonMenu.show(this, "Language  (now: " + (if (reply == "auto") "auto" else if (reply == "en") "English" else "Bangla") + ")", items) { i ->
             when (i) {
-                0 -> prefs.edit().putString("vlang", "en-US").apply()
-                1 -> prefs.edit().putString("vlang", "bn-BD,en-US").apply()
-                2 -> prefs.edit().putString("vlang", "hi-IN,en-US").apply()
-                3 -> prefs.edit().putString("reply_lang", "auto").apply()
-                4 -> prefs.edit().putString("reply_lang", "en").apply()
-                5 -> prefs.edit().putString("reply_lang", "bn").apply()
+                0 -> prefs.edit().putString("reply_lang", "auto").putString("vlang", "en-US,bn-BD").apply()
+                1 -> prefs.edit().putString("reply_lang", "en").putString("vlang", "en-US").apply()
+                2 -> prefs.edit().putString("reply_lang", "bn").putString("vlang", "bn-BD,en-US").apply()
             }
             show("AGENT", "Language saved.")
-        }.setNegativeButton("CLOSE", null).show()
+        }
     }
 
     /** Notifications: reminder alerts, a test notification, and the system settings. */
     fun pgNotif() {
         val rem = if (Reminders.enabled(this)) "ON" else "OFF"
         val items = arrayOf("Reminder alerts: $rem", "Send a test notification", "Open system notification settings")
-        AlertDialog.Builder(this).setTitle("Notifications").setItems(items) { _, i ->
+        NeonMenu.show(this, "Notifications", items) { i ->
             when (i) {
                 0 -> {
                     val on = !Reminders.enabled(this)
@@ -833,7 +838,7 @@ class MainActivity : Activity() {
                     startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
                 } catch (e: Exception) { show("AGENT", "Could not open notification settings.") }
             }
-        }.setNegativeButton("CLOSE", null).show()
+        }
     }
 
     private fun testNotification() {
@@ -854,7 +859,7 @@ class MainActivity : Activity() {
     fun pgHelp() {
         val items = arrayOf("Terms of Service", "Privacy Policy", "Copyright", "Contact us", "Telegram channel", "Setup guide")
         val pages = arrayOf("terms.php", "privacy.php", "copyright.php", "contact.php")
-        AlertDialog.Builder(this).setTitle("Help").setItems(items) { _, i ->
+        NeonMenu.show(this, "Help", items) { i ->
             when (i) {
                 0, 1, 2, 3 -> {
                     if (!Config.enabled()) show("AGENT", "The website is not connected yet. Ask the owner for the link.")
@@ -863,7 +868,7 @@ class MainActivity : Activity() {
                 4 -> startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Config.TELEGRAM_URL)))
                 5 -> showSetup()
             }
-        }.setNegativeButton("CLOSE", null).show()
+        }
     }
     fun pgPlans() = openPlanDashboard()
     fun pgFeed() { openPage(Pg.NONE); showFeed() }
@@ -873,19 +878,14 @@ class MainActivity : Activity() {
         if (tool.isNotEmpty() && !Entitlements.can(this, PlanRights.Feature.AI_TOOLS)) { pgLockedTool(tool); return }
         if (tool.isNotEmpty()) { nextHistType = "tools"; nextHistTitle = tool }
         openPage(Pg.NONE)
-        chatRow.visibility = View.VISIBLE
-        input.setText(prefix)
-        input.setSelection(input.text.length)
-        input.requestFocus()
-        try { (getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).showSoftInput(input, 0) } catch (_: Exception) {}
+        startActivity(Intent(this, ChatPageActivity::class.java).putExtra("prefill", prefix))
     }
 
     fun pgPickFile() {
         if (!Entitlements.can(this, PlanRights.Feature.AI_TOOLS)) { pgLockedTool("File analyzer"); return }
         nextHistType = "tools"; nextHistTitle = "FILE ANALYZER"
         openPage(Pg.NONE)
-        chatRow.visibility = View.VISIBLE
-        pickAssistantFile()
+        startActivity(Intent(this, ChatPageActivity::class.java).putExtra("pickFile", true))
     }
 
     fun pgEditName() {
@@ -895,13 +895,13 @@ class MainActivity : Activity() {
         }
         val box = LinearLayout(this).apply { setPadding(dp(20), dp(8), dp(20), 0) }
         box.addView(et, LinearLayout.LayoutParams(-1, -2))
-        AlertDialog.Builder(this).setTitle("Personal Information").setView(box)
+        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Personal Information").setView(box)
             .setPositiveButton("Save") { _, _ -> prefs.edit().putString("user_name", et.text.toString().trim()).apply(); openPage(Pg.PROFILE) }
             .setNegativeButton("Cancel", null).show()
     }
 
     fun pgLogout() {
-        AlertDialog.Builder(this).setTitle("Logout").setMessage("Lock owner mode and sign out of your account on this phone?")
+        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Logout").setMessage("Lock owner mode and sign out of your account on this phone?")
             .setPositiveButton("Logout") { _, _ ->
                 OwnerAuth.logout(this)
                 prefs.edit().remove("svtoken").apply()
@@ -914,7 +914,7 @@ class MainActivity : Activity() {
     /** Tap OWNER on the status strip: set the passphrase the first time, unlock later, or lock again. */
     private fun showOwnerDialog() {
         if (OwnerAuth.unlocked(this)) {
-            AlertDialog.Builder(this).setTitle("OWNER MODE").setMessage("Owner mode is ON.")
+            AlertDialog.Builder(this, R.style.NeonDialog).setTitle("OWNER MODE").setMessage("Owner mode is ON.")
                 .setPositiveButton("Close", null)
                 .setNegativeButton("Lock") { _, _ -> OwnerAuth.logout(this); show("AGENT", "Owner mode locked") }.show()
             return
@@ -927,7 +927,7 @@ class MainActivity : Activity() {
         }
         val box = LinearLayout(this).apply { setPadding(dp(20), dp(8), dp(20), 0) }
         box.addView(et, LinearLayout.LayoutParams(-1, -2))
-        AlertDialog.Builder(this).setTitle("OWNER MODE")
+        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("OWNER MODE")
             .setMessage(if (first) "First time: choose a passphrase. It is stored only as a salted hash on this phone." else "Enter your owner passphrase to unlock.")
             .setView(box)
             .setPositiveButton(if (first) "Set" else "Unlock") { _, _ -> show("AGENT", OwnerAuth.login(this, et.text.toString())) }
@@ -941,7 +941,7 @@ class MainActivity : Activity() {
             "3. Voice (optional): get an ElevenLabs key from elevenlabs.io, paste it in the ElevenLabs key box, then pick a voice ID.\n" +
             "4. Allow Accessibility and Notifications when the app asks.\n" +
             "5. Say hello to test."
-        AlertDialog.Builder(this).setTitle("Setup").setMessage(text).setPositiveButton("OK", null).show()
+        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Setup").setMessage(text).setPositiveButton("OK", null).show()
     }
 
     /** Words that end the session at once. Extend this list if needed. */
@@ -1090,7 +1090,9 @@ class MainActivity : Activity() {
         return l[n]
     }
 
-    private fun speak(text: String, lang: String? = null) {
+    private fun speak(raw: String, lang: String? = null) {
+        val text = SpeechText.forVoice(raw)
+        if (text.isBlank()) return
         if (!SpeechGate.claim("main", text) { tts?.stop(); Voice.stop() }) return
         recognizer?.cancel() // the mic is off while the reply is spoken
         if (Voice.configured(this)) {
@@ -1290,7 +1292,7 @@ class MainActivity : Activity() {
             setText(prefs.getString(key, def)); minLines = 6; gravity = Gravity.TOP
             setTextColor(Theme.G); typeface = mono
         }
-        AlertDialog.Builder(this).setTitle(title).setView(et)
+        AlertDialog.Builder(this, R.style.NeonDialog).setTitle(title).setView(et)
             .setPositiveButton("Save") { _, _ ->
                 prefs.edit().putString(key, et.text.toString()).apply(); refreshTasks()
                 if (key == "rem_lines") Reminders.scheduleAll(this)
@@ -1441,7 +1443,7 @@ class MainActivity : Activity() {
                         val mediaFull = if (media.isBlank()) "" else if (media.startsWith("http")) media else Config.SERVER + "/" + media
                         links.add(o.optString("link").ifBlank { mediaFull })
                     }
-                    AlertDialog.Builder(this@MainActivity).setTitle("LATEST FROM TS")
+                    AlertDialog.Builder(this@MainActivity, R.style.NeonDialog).setTitle("LATEST FROM TS")
                         .setItems(titles.toTypedArray()) { _, i ->
                             if (links[i].isNotBlank()) startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(links[i])))
                         }
@@ -1596,7 +1598,7 @@ class MainActivity : Activity() {
             setTextColor(Theme.TX); typeface = mono; textSize = 12f
             setPadding(dp(16), dp(8), dp(16), dp(8)); setTextIsSelectable(true)
         }
-        AlertDialog.Builder(this).setTitle("HISTORY").setView(ScrollView(this).apply { addView(tv) })
+        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("HISTORY").setView(ScrollView(this).apply { addView(tv) })
             .setPositiveButton("Close", null)
             .setNeutralButton("Latest from TS") { _, _ -> showFeed() }.show()
     }
@@ -1607,9 +1609,9 @@ class MainActivity : Activity() {
         val sb = StringBuilder()
         sb.append("Plan on Home: ").append(if (dn in 1..17) "PLAN %02d  %s".format(dn, PlanCatalog.get(dn).name) else "FREE").append('\n')
         sb.append("Plans owned: ").append(if (owned.isEmpty()) "none" else owned.joinToString(", ") { "P$it" }).append('\n')
-        sb.append("Coins: ").append(prefs.getString("coins_text", "-")).append('\n')
+        sb.append("Coins: ").append(prefs.getString("coins_text", "not linked")).append('\n')
         sb.append("Access: ").append(Entitlements.label(this))
-        AlertDialog.Builder(this).setTitle("PROFILE").setMessage(sb.toString())
+        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("PROFILE").setMessage(sb.toString())
             .setPositiveButton("Plans") { _, _ -> openPlanDashboard() }
             .setNeutralButton("Settings") { _, _ -> showSettings() }
             .setNegativeButton("Close", null).show()
@@ -1696,7 +1698,7 @@ class MainActivity : Activity() {
                     runOnUiThread {
                         if (err != null) show("AGENT", err)
                         else if (models.isEmpty()) show("AGENT", "No models returned")
-                        else AlertDialog.Builder(this@MainActivity).setTitle(if (Llm.provider(this@MainActivity) == "cloud") "Choose a tier: 1 lite, 2 standard, 3 pro" else "Choose a model")
+                        else AlertDialog.Builder(this@MainActivity, R.style.NeonDialog).setTitle(if (Llm.provider(this@MainActivity) == "cloud") "Choose a tier: 1 lite, 2 standard, 3 pro" else "Choose a model")
                             .setItems(models.toTypedArray()) { _, i ->
                                 prefs.edit().putString("model_" + Llm.provider(this@MainActivity), models[i]).apply()
                                 provBtn.text = provLabel()
@@ -1757,7 +1759,7 @@ class MainActivity : Activity() {
                     runOnUiThread {
                         if (err != null) show("AGENT", err)
                         else if (voices.isEmpty()) show("AGENT", "No female voices found on this ElevenLabs account")
-                        else AlertDialog.Builder(this@MainActivity).setTitle("Choose a voice")
+                        else AlertDialog.Builder(this@MainActivity, R.style.NeonDialog).setTitle("Choose a voice")
                             .setItems(voices.map { it.second }.toTypedArray()) { _, i ->
                                 prefs.edit().putString("el_voice", voices[i].first).putString("el_voice_name", voices[i].second).apply()
                                 show("AGENT", "Voice set: ${voices[i].second}")
@@ -1803,13 +1805,13 @@ class MainActivity : Activity() {
         }
         b("EXPORT BACKUP (copy this text and keep it safe)") {
             val t = exportBackup()
-            AlertDialog.Builder(this).setTitle("Backup")
+            AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Backup")
                 .setView(ScrollView(this).apply { addView(TextView(this@MainActivity).apply { text = t; setTextIsSelectable(true); textSize = 11f; typeface = mono }) })
                 .setPositiveButton("OK", null).show()
         }
         b("IMPORT BACKUP (paste the text here)") {
             val input = EditText(this)
-            AlertDialog.Builder(this).setTitle("Paste backup text").setView(input)
+            AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Paste backup text").setView(input)
                 .setPositiveButton("RESTORE") { _, _ ->
                     show("AGENT", if (importBackup(input.text.toString())) "Backup restored. Close and open the app once." else "That text is not a valid backup.")
                 }
@@ -1823,7 +1825,7 @@ class MainActivity : Activity() {
                 minLines = 4
                 setText(CpanelClient.sites(this@MainActivity).joinToString("\n") { it.name + " | " + it.host + " | " + it.user + " | " + it.token + " | " + it.root })
             }
-            AlertDialog.Builder(this).setTitle("cPanel sites").setView(input)
+            AlertDialog.Builder(this, R.style.NeonDialog).setTitle("cPanel sites").setView(input)
                 .setPositiveButton("SAVE") { _, _ ->
                     val n = CpanelClient.saveFromText(this, input.text.toString())
                     show("AGENT", "Saved $n cPanel site(s). Keep the tokens private.")
@@ -1870,7 +1872,7 @@ class MainActivity : Activity() {
             setOnClickListener {
                 if (!Entitlements.companion(this@MainActivity)) { show("AGENT", "Companion mode is a premium feature."); return@setOnClickListener }
                 if (prefs.getBoolean("comp_on", false)) { prefs.edit().putBoolean("comp_on", false).apply(); text = compLabel() }
-                else AlertDialog.Builder(this@MainActivity).setTitle("Companion mode")
+                else AlertDialog.Builder(this@MainActivity, R.style.NeonDialog).setTitle("Companion mode")
                     .setMessage("Companion mode makes the assistant talk like an affectionate, playful partner. It is an AI, not a real person. It needs your AI key and is for adults only. Are you 18 or older?")
                     .setPositiveButton("I am 18 or older") { _, _ -> prefs.edit().putBoolean("comp_on", true).apply(); text = compLabel() }
                     .setNegativeButton("Cancel", null).show()
@@ -1910,7 +1912,7 @@ class MainActivity : Activity() {
                     show("AGENT", "Sara Watch needs your own AI key (Claude, OpenAI, Gemini, Grok or custom) and a model that can read images. Set it above, then try again.")
                     return@setOnClickListener
                 }
-                AlertDialog.Builder(this@MainActivity).setTitle("Sara Watch")
+                AlertDialog.Builder(this@MainActivity, R.style.NeonDialog).setTitle("Sara Watch")
                     .setMessage("While Sara Watch is ON, Miss Sara takes a small still picture of your screen and, if you choose them, your front and back camera every few seconds, and sends it to the AI provider you set up, so Sara can see what you do and speak to you on her own.\n\n" +
                         "- A notification with PAUSE and STOP is always visible. Android also shows its camera indicator.\n" +
                         "- Nothing is saved on the phone and nothing goes to any TS server.\n" +
@@ -1930,7 +1932,7 @@ class MainActivity : Activity() {
             val keys = arrayOf("watch_screen", "watch_front", "watch_back")
             val defs = booleanArrayOf(true, true, false)
             val cur = BooleanArray(3) { prefs.getBoolean(keys[it], defs[it]) }
-            AlertDialog.Builder(this).setTitle("Sara can see")
+            AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Sara can see")
                 .setMultiChoiceItems(names, cur) { _, i, on -> cur[i] = on }
                 .setPositiveButton("OK") { _, _ ->
                     val ed = prefs.edit()
@@ -1975,7 +1977,7 @@ class MainActivity : Activity() {
         for (i in 0 until col.childCount) { val v = col.getChildAt(i); if (v is Button) pressFx(v) }
         FeatureSwitches.apply(this, col)
         styleSettings(col)
-        AlertDialog.Builder(this).setTitle("SETTINGS")
+        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("SETTINGS")
             .setView(ScrollView(this).apply { setBackgroundColor(Theme.BG); setPadding(dp(4), dp(8), dp(4), dp(8)); addView(col) })
             .setPositiveButton("Save") { _, _ ->
                 val ed = prefs.edit()

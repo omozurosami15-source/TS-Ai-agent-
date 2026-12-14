@@ -26,7 +26,8 @@ object PlanRights {
         PREMIUM_DESIGN("Premium design pages, all 17 plans (opened with REVIEW)"),
         PREMIUM_RICH("Picture design pages for the top plans"),
         AI_TOOLS("AI tools: translator, text writer, code helper, summarizer, file analyzer"),
-        BUILDER("AI builder: writes website and app files, saved on the phone")
+        BUILDER("AI builder: writes website and app files, saved on the phone"),
+        AUTO_REPLY("Auto reply to messages in WhatsApp, Telegram, Messenger and Imo")
     }
 
     private val rights: Map<String, Set<Feature>> = mapOf(
@@ -35,7 +36,7 @@ object PlanRights {
         "p2" to setOf(
             Feature.COMPANION, Feature.NATURAL_VOICE, Feature.FLOATING_ASSISTANT,
             Feature.PHONE_ACTIONS, Feature.WEB_SEARCH, Feature.AUTOPLAY, Feature.AI_TOOLS,
-            Feature.PREMIUM_DESIGN, Feature.PREMIUM_RICH, Feature.BUILDER
+            Feature.PREMIUM_DESIGN, Feature.PREMIUM_RICH, Feature.BUILDER, Feature.AUTO_REPLY
         ),
         "owner" to Feature.values().toSet()
     )
@@ -87,6 +88,7 @@ object PlanRights {
             "Picture design pages for the top plans",
             "Phone actions: calendar, alarm, timer, dial, SMS and email drafts, save file",
             "Floating assistant",
+            "Auto reply to WhatsApp, Telegram, Messenger and Imo messages, with an AI tag",
             "Autoplay",
             "Web search in answers (Anthropic provider)",
             "10,000 coins every month"

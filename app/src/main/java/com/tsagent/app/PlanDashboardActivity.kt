@@ -301,7 +301,7 @@ class PlanDashboardActivity : Activity() {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
             setSingleLine(true)
         }
-        AlertDialog.Builder(this)
+        AlertDialog.Builder(this, R.style.NeonDialog)
             .setTitle("Unlock ${names[current - 1]}")
             .setMessage("Enter a valid activation code issued for this plan. A preview does not activate paid access.")
             .setView(field)
@@ -344,7 +344,7 @@ class PlanDashboardActivity : Activity() {
             hint = if (provider == "cloud") "TS Cloud: this plan uses tier ${PlanCatalog.get(current).tier}" else "Model for this plan (empty = SETTINGS model)"
             setText(PlanAi.savedModel(this@PlanDashboardActivity, current, provider)); setSingleLine(true)
         }
-        AlertDialog.Builder(this).setTitle("AI model: " + names[current - 1] + " / " + provider.uppercase(Locale.US))
+        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("AI model: " + names[current - 1] + " / " + provider.uppercase(Locale.US))
             .setMessage("Every plan can use its own model with your own key. Leave it empty to use the model chosen in SETTINGS.")
             .setView(field)
             .setNegativeButton("CANCEL", null)
@@ -372,7 +372,7 @@ class PlanDashboardActivity : Activity() {
                 PlanAi.forced = 0
             }
             runOnUiThread {
-                AlertDialog.Builder(this).setTitle(names[n - 1]).setMessage(reply.trim())
+                AlertDialog.Builder(this, R.style.NeonDialog).setTitle(names[n - 1]).setMessage(reply.trim())
                     .setPositiveButton("OK", null).show()
             }
         }.start()

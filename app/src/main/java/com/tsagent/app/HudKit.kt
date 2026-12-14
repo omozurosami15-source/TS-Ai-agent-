@@ -383,10 +383,15 @@ class TasksPanel(ctx: Context) : View(ctx) {
         c.drawLine(pad + 11f * d, y2 - 5f * d, pad + 11f * d, y2 - 11f * d, paint)
         c.drawLine(pad + 11f * d, y2 - 5f * d, pad + 16f * d, y2 - 2f * d, paint)
         txt.textSize = 14f * d; txt.color = 0xFFEAFBFF.toInt()
-        var s = first
-        while (s.length > 2 && txt.measureText(s) > w - pad * 2 - 34f * d) s = s.dropLast(2)
-        if (s.length < first.length) s += "…"
-        c.drawText(s, pad + 32f * d, y2, txt)
+        val maxW = w - pad * 2 - 34f * d
+        val l1 = StringBuilder(); var i1 = 0
+        while (i1 < first.length && txt.measureText(l1.toString() + first[i1]) <= maxW) { l1.append(first[i1]); i1++ }
+        val l2 = StringBuilder(); var i2 = i1
+        while (i2 < first.length && txt.measureText(l2.toString() + first[i2]) <= maxW) { l2.append(first[i2]); i2++ }
+        var line2 = l2.toString()
+        if (i2 < first.length && line2.isNotEmpty()) line2 = line2.dropLast(1) + "…"
+        c.drawText(l1.toString(), pad + 32f * d, y2, txt)
+        if (line2.isNotEmpty()) c.drawText(line2, pad + 32f * d, y2 + 16f * d, txt)
         paint.strokeWidth = 1f * d; paint.color = withA(Theme.C, 140)
         c.drawLine(pad, h - 52f * d, w - pad, h - 52f * d, paint)
         // percent + bars

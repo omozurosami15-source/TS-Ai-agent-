@@ -155,6 +155,42 @@ class CommandRunner(private val act: Context, private val say: (String) -> Unit)
         }
     }
 
+    private val openEn = Regex("(?i)^(?:please\\s+)?(?:open|launch|start)\\s+(?:the\\s+)?(.+?)(?:\\s+app)?$")
+    private val openBnSuffix = Regex("^(.+?)\\s*(?:খোলো|খোল|খুলো|খুলে দাও|খুলে দিন|ওপেন করো|ওপেন কর|চালু করো|চালু কর|চালাও|ওপেন)$")
+    private val openBnPrefix = Regex("^(?:ওপেন|খোলো|খোল)\\s+(.+)$")
+    private val openBanglish = Regex("(?i)^(.+?)\\s+(?:khulo|kholo|khul|khule dao|chalu koro|chalu kor|chalao|open koro|open kor)$")
+
+    /** "open YouTube", "ইউটিউব খোলো", "facebook khulo": opens the app at once, with no AI. Null when it is not such a command or the app is not on the phone. */
+    private fun quickOpen(text: String): String? {
+        val t = text.trim().trimEnd('.', '!', '।', '?')
+        val name = (openEn.find(t) ?: openBnSuffix.find(t) ?: openBnPrefix.find(t) ?: openBanglish.find(t))?.groupValues?.get(1)?.trim() ?: return null
+        if (name.isEmpty() || name.length > 30 || name.split(Regex("\\s+")).size > 3) return null
+        if (findPackage(act, name) == null) return null
+        return openApp(act, name)
+    }
+
+    /** Tests the real parts one by one and reports each result, so a slow or failing part is easy to see. */
+    private fun aiCheck() {
+        val main = Handler(Looper.getMainLooper())
+        fun out(s: String) { main.post { say(s) } }
+        fun secs(t0: Long) = "%.1f".format((System.currentTimeMillis() - t0) / 1000.0)
+        out("AI CHECK. Provider: ${Llm.provider(act)}. Key and model set: ${Llm.configured(act)}")
+        if (Llm.configured(act)) {
+            val t0 = System.currentTimeMillis()
+            val reply = try { Llm.complete(act, "Reply with exactly the word OK.", "ping " + System.nanoTime(), 20, false) } catch (e: Exception) { "ERROR " + (e.message ?: "") }
+            out("1. Answer test: " + secs(t0) + " s. Reply: " + reply.take(60))
+            val t1 = System.currentTimeMillis()
+            val j = try { Llm.complete(act, "Reply with ONLY this JSON object and nothing else: {\"action\":\"done\",\"message\":\"hi\"}", "format " + System.nanoTime(), 60, false) } catch (e: Exception) { "" }
+            val ok = try { org.json.JSONObject(j.substring(j.indexOf('{'), j.lastIndexOf('}') + 1)).optString("action") == "done" } catch (e: Exception) { false }
+            val tool = try { Llm.nextTool(act, "Use a tool to do what the user asks.", "Open the Settings app.") } catch (e: Exception) { null }
+            out("2b. Tool calling test: " + (tool?.optString("action")?.ifBlank { "no action" } ?: "not available (no key, or the provider has no tools)"))
+            out("2. Command format test: " + (if (ok) "PASS" else "FAIL: this model does not follow the command format. A stronger model is needed.") + " (" + secs(t1) + " s)")
+        }
+        out("3. Accessibility: " + (if (AgentService.instance != null) "ON" else "OFF (needed to tap and type in other apps)"))
+        out("4. Overlay permission: " + (if (android.provider.Settings.canDrawOverlays(act)) "ON" else "OFF"))
+        out("5. Open an app without AI: " + (if (findPackage(act, "settings") != null) "works" else "not found"))
+    }
+
     private fun withService(block: (AgentService) -> Unit) {
         val s = AgentService.instance
         if (s == null) say("First enable Accessibility") else block(s)
@@ -180,6 +216,9 @@ class CommandRunner(private val act: Context, private val say: (String) -> Unit)
         if (routine != null) { say(routine); Agent.onSpeak?.invoke(routine, null); return }
         val local = LocalBrain.handle(act, t)
         if (local != null) { say(local); Agent.onSpeak?.invoke(local, null); return }
+        // Opening an app is instant and needs no AI and no key.
+        val quick = quickOpen(t)
+        if (quick != null) { say(quick); Agent.onSpeak?.invoke(quick, null); return }
         when {
             // A task is running and the user asks something else: answer the question, the task keeps going.
             Agent.running && l in setOf("থামো", "থামাও", "বাদ দাও", "cancel", "বন্ধ করো") -> { Agent.cancelled = true; say("Stopped the task.") }
@@ -334,6 +373,7 @@ class CommandRunner(private val act: Context, private val say: (String) -> Unit)
                 val city = t.substringAfter(" ").trim()
                 say(Weather.report(city))
             }.start()
+            l == "ai check" || l == "এআই চেক" -> Thread { aiCheck() }.start()
             l.startsWith("ai ") -> Agent(act, say).start(t.substring(3))
             Llm.configured(act) -> Agent(act, say).start(original)
             else -> say("Unknown command. Try: open youtube, scroll down, share latest video to youtube, set timer 5 minutes, run <routine>. For free-form tasks add an AI key in SETTINGS.")

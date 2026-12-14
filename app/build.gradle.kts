@@ -41,3 +41,8 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 }
+
+dependencies {
+    // QR code and barcode encoding and decoding (pure Java, no camera needed)
+    implementation("com.google.zxing:core:3.5.3")
+}

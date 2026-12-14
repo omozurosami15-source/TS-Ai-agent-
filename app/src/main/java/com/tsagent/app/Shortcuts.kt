@@ -30,3 +30,24 @@ object Shortcuts {
 
     fun clear(ctx: Context) = prefs(ctx).edit().remove("shortcuts").apply()
 }
+
+/** Command library helpers: list, remove one, and save an edited command. Uses the same storage as Shortcuts. */
+object CommandLibrary {
+    fun list(ctx: Context): List<Pair<String, String>> = Shortcuts.all(ctx)
+
+    fun remove(ctx: Context, phrase: String) {
+        val p = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+        val kept = (p.getString("shortcuts", "") ?: "").lines().filter { line ->
+            val parts = line.split("=>", limit = 2)
+            !(parts.size == 2 && parts[0].trim().lowercase() == phrase.trim().lowercase())
+        }
+        p.edit().putString("shortcuts", kept.filter { it.isNotBlank() }.joinToString("\n")).apply()
+    }
+
+    /** Saves a phrase with its command. Replaces the same phrase if it exists. */
+    fun save(ctx: Context, phrase: String, command: String): Boolean {
+        if (phrase.isBlank() || command.isBlank() || phrase.trim().equals(command.trim(), true)) return false
+        remove(ctx, phrase)
+        return Shortcuts.add(ctx, phrase.trim() + " = " + command.trim())
+    }
+}

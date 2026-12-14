@@ -59,7 +59,7 @@ object Llm {
         val c = URL(url).openConnection() as HttpURLConnection
         c.requestMethod = method
         c.connectTimeout = 15000
-        c.readTimeout = 90000
+        c.readTimeout = readMs.get() ?: 90000
         headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
         if (body != null) { c.doOutput = true; c.outputStream.use { it.write(body.toByteArray()) } }
         val code = c.responseCode
@@ -77,20 +77,27 @@ object Llm {
     fun quotaLike(e: Exception): Boolean =
         Regex("429|401|402|403|400|quota|rate|limit|exhaust|insufficient|billing|credit|not valid|invalid|API_KEY|UNAUTH|PERMISSION", RegexOption.IGNORE_CASE).containsMatchIn(e.message ?: "")
 
-    private val answerCache = LinkedHashMap<String, Pair<Long, String>>()
+    // The answer cache is off: it could repeat an old answer for the same question within 10 minutes.
+  private const val CACHE_ON = false
+  private val answerCache = LinkedHashMap<String, Pair<Long, String>>()
+
+    private val readMs = ThreadLocal<Int>()
 
     fun complete(ctx: Context, system0: String, prompt: String, maxTokens0: Int, search0: Boolean): String {
+        if (AgentStudio.offline(ctx)) return "Offline mode is on. Turn it off in Agent Studio to use AI."
+        // a short answer must come back quickly; long builds may take longer
+        readMs.set(if (maxTokens0 <= 1600) 45000 else 120000)
         // The active plan's own AI system: specialist instructions, answer length and web search.
-        val system = system0 + PlanAi.systemBlock(ctx)
+        val system = system0 + "\n\n" + (if (system0.contains("[AUTO REPLY]")) Names.NAMES_ONLY else Names.RULE + "\n\n" + Names.LANGUAGE) + PlanAi.systemBlock(ctx)
         val maxTokens = PlanAi.tokens(ctx, maxTokens0)
         val search = search0 || PlanAi.search(ctx, maxTokens0)
         // The same question asked again within 10 minutes is answered from memory: no extra AI call.
         val cacheKey = (system + "\u0001" + prompt + "\u0001" + maxTokens + search).hashCode().toString()
-        if (!search) synchronized(answerCache) {
+        if (CACHE_ON && !search) synchronized(answerCache) {
             answerCache[cacheKey]?.let { (at, text) -> if (System.currentTimeMillis() - at < 600_000L) return text }
         }
         val answer = completeNow(ctx, system, prompt, maxTokens, search)
-        if (!search && answer.isNotBlank()) synchronized(answerCache) {
+        if (CACHE_ON && !search && answer.isNotBlank()) synchronized(answerCache) {
             answerCache[cacheKey] = System.currentTimeMillis() to answer
             while (answerCache.size > 40) answerCache.remove(answerCache.keys.first())
         }
@@ -186,6 +193,128 @@ object Llm {
      * Works with Claude, OpenAI, Gemini, Grok and custom OpenAI-compatible services whose model accepts images. Not available on TS Cloud.
      */
     /** Picture questions: try the chosen provider first, then every other provider that has a key. */
+    /** Native tool calling. Returns the next action as an action object, or null when the provider cannot use tools. */
+    /** A JSON POST with the retry, used by the Gemini extras. */
+    fun postJson(url: String, headers: Map<String, String>, body: String): Pair<Int, String> =
+        httpRetry("POST", url, headers + ("Content-Type" to "application/json"), body)
+
+    /** One retry after 2 seconds for "too many requests" (429) or a server error (5xx). */
+    private fun httpRetry(method: String, url: String, headers: Map<String, String>, body: String? = null): Pair<Int, String> {
+        val first = http(method, url, headers, body)
+        if (first.first != 429 && first.first < 500) return first
+        Thread.sleep(2000)
+        return http(method, url, headers, body)
+    }
+
+    /** Tries the chosen provider first, then the other providers that have a key, so one failing provider does not stop the agent. */
+    fun nextTool(ctx: Context, system: String, prompt: String): JSONObject? {
+        val first = provider(ctx)
+        val order = listOf(first) + listOf("anthropic", "gemini", "openai", "grok").filter { it != first && key(ctx, it).isNotBlank() }
+        var lastErr: Exception? = null
+        for (p in order) {
+            try {
+                val r = nextToolFor(ctx, p, system, prompt)
+                if (r != null) return r
+            } catch (e: Exception) { lastErr = e }
+        }
+        if (lastErr != null) throw lastErr
+        return null
+    }
+
+    private fun nextToolFor(ctx: Context, p: String, system: String, prompt: String): JSONObject? {
+        if (p !in setOf("anthropic", "openai", "gemini", "grok")) return null
+        val k = key(ctx, p); val m = PlanAi.modelFor(ctx, p).ifBlank { model(ctx, p) }
+        if (k.isEmpty() || m.isEmpty()) return null
+        readMs.set(60000)
+        val tools = NativeTools.forProvider(if (p == "anthropic") "anthropic" else if (p == "gemini") "gemini" else "openai")
+        return when (p) {
+            "anthropic" -> {
+                val body = JSONObject().put("model", m).put("max_tokens", 1400).put("system", system)
+                    .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", prompt)))
+                    .put("tools", tools).put("tool_choice", JSONObject().put("type", "any")).toString()
+                val (code, text) = httpRetry("POST", "https://api.anthropic.com/v1/messages",
+                    mapOf("x-api-key" to k, "anthropic-version" to "2023-06-01", "content-type" to "application/json"), body)
+                if (code !in 200..299) throw Exception("AI error $code: ${text.take(160)}")
+                val blocks = JSONObject(text).getJSONArray("content")
+                var said = ""
+                for (i in 0 until blocks.length()) {
+                    val b = blocks.getJSONObject(i)
+                    if (b.optString("type") == "tool_use") return NativeTools.toAction(b.optString("name"), b.optJSONObject("input"))
+                    if (b.optString("type") == "text") said += b.optString("text")
+                }
+                JSONObject().put("action", "done").put("message", said.trim().ifBlank { "Done." })
+            }
+            "gemini" -> {
+                val decl = JSONArray()
+                for (i in 0 until tools.length()) decl.put(tools.getJSONObject(i).getJSONObject("parameters").let { JSONObject().put("name", tools.getJSONObject(i).getString("name")).put("description", tools.getJSONObject(i).getString("description")).put("parameters", it) })
+                val body = JSONObject().put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system))))
+                    .put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", prompt)))))
+                    .put("tools", JSONArray().put(JSONObject().put("functionDeclarations", decl)))
+                    .put("toolConfig", JSONObject().put("functionCallingConfig", JSONObject().put("mode", "ANY")))
+                    .put("generationConfig", JSONObject().put("maxOutputTokens", 1400)).toString()
+                val (code, text) = httpRetry("POST", "https://generativelanguage.googleapis.com/v1beta/models/${m.removePrefix("models/")}:generateContent",
+                    mapOf("x-goog-api-key" to k, "Content-Type" to "application/json"), body)
+                if (code !in 200..299) throw Exception("AI error $code: ${text.take(160)}")
+                val parts = JSONObject(text).getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts")
+                var said = ""
+                for (i in 0 until parts.length()) {
+                    val pt = parts.getJSONObject(i)
+                    val fc = pt.optJSONObject("functionCall")
+                    if (fc != null) return NativeTools.toAction(fc.optString("name"), fc.optJSONObject("args"))
+                    said += pt.optString("text")
+                }
+                JSONObject().put("action", "done").put("message", said.trim().ifBlank { "Done." })
+            }
+            else -> {
+                val base0 = base(ctx, p)
+                val body = JSONObject().put("model", m).put("max_tokens", 1400)
+                    .put("messages", JSONArray().put(JSONObject().put("role", "system").put("content", system)).put(JSONObject().put("role", "user").put("content", prompt)))
+                    .put("tools", tools).put("tool_choice", "required").toString()
+                val (code, text) = httpRetry("POST", "$base0/chat/completions", mapOf("Authorization" to "Bearer $k", "Content-Type" to "application/json"), body)
+                if (code !in 200..299) throw Exception("AI error $code: ${text.take(160)}")
+                val msg = JSONObject(text).getJSONArray("choices").getJSONObject(0).getJSONObject("message")
+                val calls = msg.optJSONArray("tool_calls")
+                if (calls != null && calls.length() > 0) {
+                    val f = calls.getJSONObject(0).getJSONObject("function")
+                    val args = try { JSONObject(f.optString("arguments", "{}")) } catch (e: Exception) { JSONObject() }
+                    return NativeTools.toAction(f.optString("name"), args)
+                }
+                JSONObject().put("action", "done").put("message", msg.optString("content").trim().ifBlank { "Done." })
+            }
+        }
+    }
+
+    /**
+     * Image creation from a photo and a style prompt (image-to-image). Uses the Gemini key and the image model
+     * set in Settings (default gemini-2.5-flash-image). Returns the image bytes and its mime type.
+     */
+    fun generateImage(ctx: Context, prompt: String, photo: ByteArray?): Pair<ByteArray, String> {
+        val k = key(ctx, "gemini")
+        if (k.isBlank()) throw Exception("Add a Gemini key in Settings to create images.")
+        val m = prefs(ctx).getString("image_model", "")?.trim()?.ifBlank { null } ?: "gemini-2.5-flash-image"
+        val parts = JSONArray()
+        if (photo != null) parts.put(JSONObject().put("inlineData", JSONObject().put("mimeType", "image/jpeg")
+            .put("data", android.util.Base64.encodeToString(photo, android.util.Base64.NO_WRAP))))
+        parts.put(JSONObject().put("text", prompt))
+        val body = JSONObject()
+            .put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", parts)))
+            .put("generationConfig", JSONObject().put("responseModalities", JSONArray().put("TEXT").put("IMAGE"))).toString()
+        val (code, text) = httpRetry("POST", "https://generativelanguage.googleapis.com/v1beta/models/$m:generateContent",
+            mapOf("x-goog-api-key" to k, "Content-Type" to "application/json"), body)
+        if (code !in 200..299) throw Exception("Image error $code: " + text.take(160))
+        val cand = JSONObject(text).optJSONArray("candidates")?.optJSONObject(0)
+        val out = cand?.optJSONObject("content")?.optJSONArray("parts")
+        if (out != null) for (i in 0 until out.length()) {
+            val d = out.getJSONObject(i).optJSONObject("inlineData") ?: out.getJSONObject(i).optJSONObject("inline_data")
+            if (d != null) {
+                val mime = d.optString("mimeType", d.optString("mime_type", "image/png"))
+                return android.util.Base64.decode(d.optString("data"), android.util.Base64.DEFAULT) to mime
+            }
+        }
+        val why = out?.let { p -> (0 until p.length()).map { p.getJSONObject(it).optString("text") }.joinToString(" ").trim() } ?: ""
+        throw Exception("No image came back. " + (why.ifBlank { "This key or model may not create images." }).take(200))
+    }
+
     fun completeVision(ctx: Context, system: String, prompt: String, images: List<Pair<String, ByteArray>>, maxTokens: Int): String {
         val first = provider(ctx)
         val order = (listOf(first, "anthropic", "gemini", "openai", "grok", "custom"))

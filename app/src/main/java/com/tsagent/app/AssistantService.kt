@@ -286,8 +286,10 @@ class AssistantService : Service() {
         return l[n]
     }
 
-    private fun speak(text: String, lang: String?) {
+    private fun speak(raw: String, lang: String?) {
         if (!visible) return
+        val text = SpeechText.forVoice(raw)
+        if (text.isBlank()) return
         if (!SpeechGate.claim("assistant", text) { tts?.stop(); Voice.stop() }) return
         recognizer?.cancel()
         if (Voice.configured(this)) {

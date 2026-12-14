@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="service_desc">TS Agent taps, types and scrolls on the screen following your commands.</string>
+    <string name="app_lock_description">Shows a PIN screen before a locked app opens.</string>
 </resources>
