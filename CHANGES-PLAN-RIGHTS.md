@@ -722,3 +722,7 @@
 - BackgroundMode: the platform icon reference had a doubled "android." prefix; corrected.
 - GalleryActivity: the SHARE button inside the viewer used the wrong variable; it now shares the item being viewed.
 - Pages.kt: the menu icon helper is called on the activity (act.menuIcon), since it is an extension of Activity.
+
+## Build fix, round 3 (v128)
+- BackgroundMode: the platform icon name ic_popup_reminders does not exist (the plural); replaced with ic_dialog_info, which exists.
+- All other platform icon names used in the code were checked against the Android names and are valid.

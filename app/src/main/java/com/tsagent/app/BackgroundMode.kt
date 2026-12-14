@@ -54,7 +54,7 @@ class BackgroundModeService : Service() {
         val n = Notification.Builder(this, ch)
             .setContentTitle("TS Agent background mode is on")
             .setContentText("Scheduled posts, calls, emails and auto reply keep working. Tap to open.")
-            .setSmallIcon(android.R.drawable.ic_popup_reminders)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentIntent(open).setOngoing(true).build()
         if (Build.VERSION.SDK_INT >= 29) startForeground(31, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else startForeground(31, n)
         handler.post(tick)
