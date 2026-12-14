@@ -71,13 +71,13 @@ class GalleryActivity : Activity() {
         grid.removeAllViews()
         val list = items.filter { filter == "all" || (filter == "video") == it.isVideo }
         if (list.isEmpty()) grid.addView(TextView(this).apply { text = "Nothing here yet. Allow photo and video access."; setTextColor(Theme.DIM) })
-        for (it in list.take(400)) {
+        for (item in list.take(400)) {
             val img = ImageView(this).apply {
                 scaleType = ImageView.ScaleType.CENTER_CROP; setBackgroundColor(Theme.PANEL)
-                setImageBitmap(thumb(it))
-                setOnClickListener { open(it) }
+                setImageBitmap(thumb(item))
+                setOnClickListener { open(item) }
             }
-            grid.addView(FrameLayout(this).apply { addView(img, FrameLayout.LayoutParams(-1, -1)); if (it.isVideo) addView(TextView(this@GalleryActivity).apply { text = "VIDEO"; textSize = 9f; setTextColor(Color.WHITE); setBackgroundColor(0x99000000.toInt()); setPadding(dp(4), dp(2), dp(4), dp(2)) }, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START)) },
+            grid.addView(FrameLayout(this).apply { addView(img, FrameLayout.LayoutParams(-1, -1)); if (item.isVideo) addView(TextView(this@GalleryActivity).apply { text = "VIDEO"; textSize = 9f; setTextColor(Color.WHITE); setBackgroundColor(0x99000000.toInt()); setPadding(dp(4), dp(2), dp(4), dp(2)) }, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START)) },
                 GridLayout.LayoutParams().apply { width = dp(108); height = dp(108); setMargins(dp(2), dp(2), dp(2), dp(2)) })
         }
     }

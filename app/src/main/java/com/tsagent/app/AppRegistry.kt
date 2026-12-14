@@ -18,6 +18,8 @@ object AppRegistry {
         App("notes", "Notes", "productivity", "Write and search notes. Same notes as Productivity.", NotesActivity::class.java),
         App("auth", "Authenticator", "security", "One-time sign-in codes for your accounts. Secrets are encrypted on this phone.", AuthenticatorActivity::class.java),
         App("qr", "QR scanner", "command", "Scan a QR code or barcode with the camera. Copy the text or open a link.", QrScannerActivity::class.java),
+        App("tslike", "TS Like", "app_tslike", "The TS Like site, opened as an app. Updates show without a new APK.", TsLikeActivity::class.java),
+        App("tschat", "TS Chat", "chat", "Messages and calls (its own app, opened when installed).", TsChatActivity::class.java),
         App("calc", "Calculator", "command", "Calculate with brackets, percent and decimals. Works offline.", CalcActivity::class.java),
         App("converter", "Converter", "command", "Length, weight, temperature and currency (you set the rate).", ConverterActivity::class.java)
     )

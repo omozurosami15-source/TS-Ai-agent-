@@ -701,3 +701,19 @@
 - Secrets are encrypted with an AES-GCM key kept in the Android Keystore. They are not stored in plain text.
 - Not done: adding by scanning a QR code (the QR scanner app exists; a link from it is the next step), and cloud sync (the encrypted backup does not include these secrets yet).
 - Not tested on a device. Check a code against a real account before relying on it.
+
+## TS Like and TS Chat added as apps (v125)
+- TS Like: opens the TS Like site (https://panel.tshost.shop) inside TS Agent (WebView). Links to other sites open in the browser. Its logo is from the TS Like project.
+- TS Chat: opens the TS Chat app (package com.tschat.app) if it is installed. If not, it shows how to build and install its APK. It is NOT merged into TS Agent's code yet.
+- Why TS Chat is not merged: it needs its own Firebase config (google-services.json), WebRTC, Room and KSP, and billing. Merging those into TS Agent is a large, risky change; it also includes private keys that must not be copied into this repo without a decision.
+- Not tested on a device.
+
+## Build fix from the failed run (v126)
+- BackgroundActivity: correct battery settings constant (ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).
+- BackgroundMode: platform reminder icon (android.R.drawable).
+- BootReceiver: duplicate class removed from Reminders.kt (BootReceiver.kt is kept); duplicate receiver and duplicate CAMERA permission removed from the manifest.
+- CalcEngine: rewritten as a small parser class (local functions were used before they were declared).
+- ConverterActivity: local class renamed from Unit (it clashed with Kotlin's Unit); Typeface imported.
+- GalleryActivity: loop variable renamed so lambdas do not shadow it.
+- Pages.kt: Activity imported for the menu icon helper.
+- VideoStudioActivity: caption result given an explicit type.

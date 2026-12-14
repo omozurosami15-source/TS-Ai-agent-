@@ -20,7 +20,7 @@
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.CAMERA" />
+
     <uses-permission android:name="com.termux.permission.RUN_COMMAND" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
@@ -97,6 +97,10 @@
         <activity android:name=".CalcActivity" android:exported="false" />
         <activity android:name=".ConverterActivity" android:exported="false" />
         <activity android:name=".QrScannerActivity" android:exported="false" />
+        <activity android:name=".WebAppActivity" android:exported="false" />
+        <activity android:name=".TsLikeActivity" android:exported="false" />
+        <activity android:name=".ExternalAppActivity" android:exported="false" />
+        <activity android:name=".TsChatActivity" android:exported="false" />
         <activity android:name=".AuthenticatorActivity" android:exported="false" />
         <service android:name=".AppLockService" android:exported="true" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:label="TS Agent App Lock">
             <intent-filter>
@@ -152,11 +156,6 @@
         </service>
 
         <receiver android:name=".ReminderReceiver" android:exported="false" />
-        <receiver android:name=".BootReceiver" android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-            </intent-filter>
-        </receiver>
 
         <service
             android:name=".AssistantService"

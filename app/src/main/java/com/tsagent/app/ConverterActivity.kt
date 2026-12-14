@@ -2,6 +2,7 @@ package com.tsagent.app
 
 import android.app.Activity
 import android.content.Context
+import android.graphics.Typeface
 import android.os.Bundle
 import android.text.InputType
 import android.view.Gravity
@@ -12,20 +13,20 @@ import android.widget.TextView
 
 /** Converter: length, weight, temperature, and currency with a rate you type in (no internet needed). */
 class ConverterActivity : Activity() {
-    private class Unit(val name: String, val toBase: (Double) -> Double, val fromBase: (Double) -> Double)
-    private val groups: Map<String, List<Unit>> = mapOf(
+    private class Conv(val name: String, val toBase: (Double) -> Double, val fromBase: (Double) -> Double)
+    private val groups: Map<String, List<Conv>> = mapOf(
         "LENGTH" to listOf(
-            Unit("metre", { it }, { it }), Unit("centimetre", { it / 100 }, { it * 100 }),
-            Unit("kilometre", { it * 1000 }, { it / 1000 }), Unit("foot", { it * 0.3048 }, { it / 0.3048 }),
-            Unit("inch", { it * 0.0254 }, { it / 0.0254 }), Unit("mile", { it * 1609.344 }, { it / 1609.344 })
+            Conv("metre", { it }, { it }), Conv("centimetre", { it / 100 }, { it * 100 }),
+            Conv("kilometre", { it * 1000 }, { it / 1000 }), Conv("foot", { it * 0.3048 }, { it / 0.3048 }),
+            Conv("inch", { it * 0.0254 }, { it / 0.0254 }), Conv("mile", { it * 1609.344 }, { it / 1609.344 })
         ),
         "WEIGHT" to listOf(
-            Unit("kilogram", { it }, { it }), Unit("gram", { it / 1000 }, { it * 1000 }),
-            Unit("pound", { it * 0.45359237 }, { it / 0.45359237 }), Unit("ounce", { it * 0.028349523 }, { it / 0.028349523 })
+            Conv("kilogram", { it }, { it }), Conv("gram", { it / 1000 }, { it * 1000 }),
+            Conv("pound", { it * 0.45359237 }, { it / 0.45359237 }), Conv("ounce", { it * 0.028349523 }, { it / 0.028349523 })
         ),
         "TEMPERATURE" to listOf(
-            Unit("celsius", { it }, { it }), Unit("fahrenheit", { (it - 32) * 5 / 9 }, { it * 9 / 5 + 32 }),
-            Unit("kelvin", { it - 273.15 }, { it + 273.15 })
+            Conv("celsius", { it }, { it }), Conv("fahrenheit", { (it - 32) * 5 / 9 }, { it * 9 / 5 + 32 }),
+            Conv("kelvin", { it - 273.15 }, { it + 273.15 })
         )
     )
     private var group = "LENGTH"
@@ -107,7 +108,7 @@ class ConverterActivity : Activity() {
         recalc(true)
     }
 
-    private fun chooser(units: List<Unit>, selected: Int, onPick: (Int) -> Unit): LinearLayout {
+    private fun chooser(units: List<Conv>, selected: Int, onPick: (Int) -> Unit): LinearLayout {
         val wrap = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val scroll = android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(wrap) }
         for ((i, u) in units.withIndex()) wrap.addView(AppUi.pill(this, u.name, i == selected) { onPick(i) },

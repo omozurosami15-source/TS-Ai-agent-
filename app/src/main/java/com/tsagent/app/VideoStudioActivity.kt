@@ -105,15 +105,15 @@ class VideoStudioActivity : Activity() {
         busy = "Looking at the video..."; draw()
         val language = lang.text.toString().trim().ifBlank { "English" }
         Thread {
-            val res = try {
+            val res: Pair<VideoStudio.Caption?, String> = try {
                 val fr = VideoStudio.frames(this, clip.uri)
                 if (fr.isEmpty()) throw Exception("Could not read frames from this video.")
-                VideoStudio.writeCaption(this, clip.name, clip.seconds, fr, "YouTube and TikTok", language)
-            } catch (e: Exception) { null to (e.message ?: "Failed") }
+                Pair(VideoStudio.writeCaption(this, clip.name, clip.seconds, fr, "YouTube and TikTok", language), "")
+            } catch (e: Exception) { Pair(null, e.message ?: "Failed") }
             runOnUiThread {
-                val cap = (res as? Pair<*, *>)?.first as? VideoStudio.Caption
-                if (cap != null) { caption = cap; busy = "Caption ready. Check it below."; }
-                else { busy = "Could not write the caption: " + (res.second as? String ?: "") }
+                val cap = res.first
+                if (cap != null) { caption = cap; busy = "Caption ready. Check it below." }
+                else { busy = "Could not write the caption: " + res.second }
                 draw()
             }
         }.start()

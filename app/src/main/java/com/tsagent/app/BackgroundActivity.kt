@@ -50,7 +50,7 @@ class BackgroundActivity : Activity() {
         col.addView(button("ALLOW UNRESTRICTED BATTERY USE", cyan) {
             try {
                 startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
-            } catch (e: Exception) { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATIONS)) }
+            } catch (e: Exception) { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
         })
 
         col.addView(text(if (notificationsAllowed()) "Notifications: allowed" else "Notifications: not allowed. They are needed to show the background notice.", 13f, if (notificationsAllowed()) green else amber).apply { setPadding(0, dp(10), 0, 0) })
