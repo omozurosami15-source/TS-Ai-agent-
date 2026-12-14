@@ -580,7 +580,7 @@ class PageLayer(private val act: MainActivity, private val kind: Int) : FrameLay
             background = NeonBg(border, fill, 8f, 1.4f)
             setOnClickListener { run() }
         }
-        r.addView(menuIcon(label, icon, color), LinearLayout.LayoutParams(dp(26), dp(26)).apply { marginEnd = dp(14) })
+        r.addView(act.menuIcon(label, icon, color), LinearLayout.LayoutParams(dp(26), dp(26)).apply { marginEnd = dp(14) })
         r.addView(tv(label, 15.5f, Color.WHITE, true).apply { maxLines = 1 }, LinearLayout.LayoutParams(0, -2, 1f))
         r.addView(Ico(act, I.CHEV, color, 2.6f), LinearLayout.LayoutParams(dp(18), dp(18)))
         press(r)

@@ -717,3 +717,8 @@
 - GalleryActivity: loop variable renamed so lambdas do not shadow it.
 - Pages.kt: Activity imported for the menu icon helper.
 - VideoStudioActivity: caption result given an explicit type.
+
+## Build fix, round 2 (v127)
+- BackgroundMode: the platform icon reference had a doubled "android." prefix; corrected.
+- GalleryActivity: the SHARE button inside the viewer used the wrong variable; it now shares the item being viewed.
+- Pages.kt: the menu icon helper is called on the activity (act.menuIcon), since it is an extension of Activity.

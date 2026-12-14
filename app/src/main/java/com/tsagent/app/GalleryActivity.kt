@@ -88,11 +88,14 @@ class GalleryActivity : Activity() {
         else contentResolver.openInputStream(it.uri)?.use { s -> BitmapFactory.Options().apply { inSampleSize = 4 }.let { o -> BitmapFactory.decodeStream(s, null, o) } }
     } catch (e: Exception) { null }
 
+    private var current: Item? = null
+
     private fun open(it: Item) {
+        current = it
         root.removeAllViews()
         val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         top.addView(TextView(this).apply { text = "‹ BACK"; setTextColor(Theme.G); textSize = 14f; setPadding(0, dp(8), dp(12), dp(8)); setOnClickListener { recreate() } })
-        top.addView(TextView(this).apply { text = "SHARE"; setTextColor(Theme.C); textSize = 14f; setPadding(dp(12), dp(8), 0, dp(8)); setOnClickListener { share(it) } }, LinearLayout.LayoutParams(0, -2, 1f))
+        top.addView(TextView(this).apply { text = "SHARE"; setTextColor(Theme.C); textSize = 14f; setPadding(dp(12), dp(8), 0, dp(8)); setOnClickListener { current?.let { c -> share(c) } } }, LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(top)
         if (it.isVideo) {
             val vv = VideoView(this)
