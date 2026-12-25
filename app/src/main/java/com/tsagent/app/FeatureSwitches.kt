@@ -25,7 +25,7 @@ object FeatureSwitches {
     const val OWNER_MODE = "owner_mode"
     private val keys = listOf(COMPANION, SARA_WATCH, OWNER_MODE)
 
-    private fun prefs(ctx: Context) = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private fun prefs(ctx: Context) = Profiles.prefs(ctx)
 
     /** The last value read; ON when nothing has been read yet. */
     fun isOn(ctx: Context, key: String): Boolean = prefs(ctx).getBoolean("sw_$key", true)

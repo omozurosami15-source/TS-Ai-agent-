@@ -36,7 +36,7 @@ class AutoReplyService : NotificationListenerService() {
         private val buying = Regex("(?i)price|how much|cost|order|buy|available|stock|কত|দাম|অর্ডার|কিনতে|আছে কি|পাওয়া যাবে")
         private val day = SimpleDateFormat("yyyy-MM-dd", Locale.US)
 
-        fun prefs(ctx: Context) = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+        fun prefs(ctx: Context) = Profiles.prefs(ctx)
         fun tag(ctx: Context): String = prefs(ctx).getString("ar_tag", TAG_DEFAULT)?.ifBlank { TAG_DEFAULT } ?: TAG_DEFAULT
         fun welcome(ctx: Context): String = prefs(ctx).getString("ar_welcome", WELCOME_DEFAULT)?.ifBlank { null } ?: WELCOME_DEFAULT
         fun enabledApps(ctx: Context): List<String> =

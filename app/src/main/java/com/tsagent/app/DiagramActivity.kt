@@ -1,5 +1,7 @@
 package com.tsagent.app
 
+import android.graphics.Typeface
+
 import android.app.Activity
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -24,7 +26,7 @@ class DiagramActivity : Activity() {
         super.onCreate(savedInstanceState)
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(20), dp(16), dp(24)) }
         col.addView(TextView(this).apply {
-            text = "DIAGRAM"; textSize = 22f; setTextColor(accent); gravity = Gravity.CENTER_HORIZONTAL
+            text = "Diagram"; textSize = 22f; setTextColor(Theme.G); gravity = Gravity.CENTER_HORIZONTAL; typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL); setShadowLayer(12f, 0f, 0f, Theme.G)
             setTypeface(typeface, android.graphics.Typeface.BOLD)
         })
         col.addView(TextView(this).apply {
@@ -35,7 +37,7 @@ class DiagramActivity : Activity() {
             hint = "e.g. order flow from cart to delivery"
             setTextColor(Color.WHITE); setHintTextColor(0xFF6E8E84.toInt()); textSize = 14f
             setPadding(dp(12), dp(10), dp(12), dp(10))
-            background = GradientDrawable().apply { setColor(0xFF081A16.toInt()); setStroke(dp(1), accent); cornerRadius = dp(12).toFloat() }
+            background = Glow.wrap(GradientDrawable().apply { setColor(0xFF081A16.toInt()); setStroke(dp(1), accent); cornerRadius = dp(12).toFloat() }, accent)
         }
         col.addView(input, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         col.addView(Button(this).apply { text = "DRAW"; isAllCaps = false; setOnClickListener { draw() } },

@@ -1,5 +1,7 @@
 package com.tsagent.app
 
+import android.graphics.drawable.GradientDrawable
+
 import android.app.Activity
 import android.content.Context
 import android.graphics.Typeface
@@ -36,10 +38,11 @@ class ConverterActivity : Activity() {
     private var fromIdx = 0
     private var toIdx = 1
     private fun dp(v: Int) = AppUi.dp(this, v)
-    private fun prefs(): android.content.SharedPreferences = getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private fun prefs(): android.content.SharedPreferences = Profiles.prefs(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        RecentLog.add(this, "Converter")
         col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(28)) }
         setContentView(ScrollView(this).apply { setBackgroundColor(Theme.BG); addView(col) })
         build()
@@ -47,13 +50,14 @@ class ConverterActivity : Activity() {
 
     private fun build() {
         col.removeAllViews()
-        col.addView(AppUi.titleBar(this, "CONVERTER", "Type a number in one box. The other box updates."))
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        for (g in listOf("LENGTH", "WEIGHT", "TEMPERATURE", "CURRENCY")) {
-            row.addView(AppUi.pill(this, g, group == g) { group = g; fromIdx = 0; toIdx = 1; build() },
-                LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(2), 0, dp(2), 0) })
-        }
-        col.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+        col.addView(AppUi.header(this, "CONVERTER", "Type a number in one box. The other box updates.", { finish() }))
+        val cats = listOf("LENGTH", "WEIGHT", "TEMPERATURE", "CURRENCY")
+        col.addView(TextView(this).apply {
+            text = "${group.lowercase().replaceFirstChar { it.uppercase() }} Converter  \u25BE"
+            textSize = 15f; setTextColor(Theme.TX); setTypeface(typeface, Typeface.BOLD); setPadding(dp(14), dp(12), dp(14), dp(12))
+            background = Glow.wrap(GradientDrawable().apply { setColor(0x66120C2A); setStroke(dp(2), Theme.G); cornerRadius = dp(16).toFloat() }, Theme.G)
+            setOnClickListener { group = cats[(cats.indexOf(group) + 1) % cats.size]; fromIdx = 0; toIdx = 1; build() }
+        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
 
         if (group == "CURRENCY") { currency(); return }
         val units = groups[group]!!
@@ -109,11 +113,15 @@ class ConverterActivity : Activity() {
     }
 
     private fun chooser(units: List<Conv>, selected: Int, onPick: (Int) -> Unit): LinearLayout {
-        val wrap = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val scroll = android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(wrap) }
-        for ((i, u) in units.withIndex()) wrap.addView(AppUi.pill(this, u.name, i == selected) { onPick(i) },
-            LinearLayout.LayoutParams(-2, -2).apply { setMargins(0, 0, dp(6), dp(6)) })
-        return LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(scroll) }
+        // the sheet's unit dropdown: "Meter (m) ▾"; tap to go to the next unit
+        val cur = units.getOrNull(selected)?.name ?: ""
+        val dd = TextView(this).apply {
+            text = "${cur.replaceFirstChar { it.uppercase() }}  \u25BE"; textSize = 15f; setTextColor(Theme.TX)
+            setTypeface(typeface, Typeface.BOLD); setPadding(dp(14), dp(12), dp(14), dp(12))
+            background = Glow.wrap(GradientDrawable().apply { setColor(0x66120C2A); setStroke(dp(2), Theme.G); cornerRadius = dp(16).toFloat() }, Theme.G)
+            setOnClickListener { onPick((selected + 1) % units.size) }
+        }
+        return LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(dd) }
     }
 
     private fun box(v: String) = EditText(this).apply {

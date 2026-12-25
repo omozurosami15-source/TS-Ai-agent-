@@ -19,7 +19,7 @@ class FilesActivity : Activity() {
         super.onCreate(savedInstanceState)
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(AppUi.dp(this@FilesActivity, 16), AppUi.dp(this@FilesActivity, 16), AppUi.dp(this@FilesActivity, 16), AppUi.dp(this@FilesActivity, 28)) }
         setContentView(ScrollView(this).apply { setBackgroundColor(Theme.BG); addView(col) })
-        col.addView(AppUi.titleBar(this, "FILES", "Everything TS Agent saved to Downloads/TS Agent"))
+        col.addView(AppUi.header(this, "FILES", "Everything TS Agent saved to Downloads/TS Agent", { finish() }))
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         col.addView(list)
         load()

@@ -33,6 +33,27 @@ object Security {
         "android.permission.BIND_ACCESSIBILITY_SERVICE", "android.permission.READ_CALL_LOG")
 
     /** Reasons this text looks like a scam. Empty list means nothing suspicious found. */
+    private val transferWords = listOf("sent", "received", "paid", "payment", "transferred", "credited", "debited", "cash in", "cash out", "balance", "successful", "completed", "পাঠিয়েছ", "পাঠালো", "পাঠানো", "পেয়েছ", "জমা", "উত্তোলন", "ব্যালেন্স", "সফল", "সম্পন্ন", "আপনার অ্যাকাউন্টে")
+    private val requestWords = listOf("otp", "pin", "ওটিপি", "পিন", "password", "পাসওয়ার্ড", "code", "কোড", "verify", "যাচাই")
+
+    /** True for a normal money notice: it describes a transfer that happened and does not ask for a code. */
+    fun isNormalTransfer(text: String): Boolean {
+        val l = text.lowercase()
+        val isTransfer = transferWords.any { l.contains(it) }
+        val asksForCode = requestWords.any { l.contains(it) }
+        return isTransfer && !asksForCode && !linkRx.containsMatchIn(text)
+    }
+
+    /** A scam alert needs a clear danger sign: a code or PIN request, a link or APK, or a threat with urgency. Money words alone never trigger it. */
+    fun shouldAlert(text: String, reasons: List<String>): Boolean {
+        if (isNormalTransfer(text)) return false
+        val asksCode = reasons.any { it.startsWith("asks for a code") }
+        val link = reasons.any { it.startsWith("contains a link") }
+        val threat = reasons.any { it.startsWith("threatens") } && reasons.any { it.startsWith("urgent") }
+        val prizeMoney = reasons.any { it.startsWith("prize") } && reasons.any { it.startsWith("asks to send money") }
+        return asksCode || link || threat || prizeMoney
+    }
+
     fun checkText(text: String): List<String> {
         val l = text.lowercase()
         val reasons = mutableListOf<String>()
@@ -54,27 +75,31 @@ object Security {
     }
 
     fun alert(ctx: Context, title: String, body: String) {
+        val chId = "security_v2"
         if (Build.VERSION.SDK_INT >= 26) {
             val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            val ch = NotificationChannel(CHANNEL, "Security alerts", NotificationManager.IMPORTANCE_HIGH).apply {
-                enableVibration(true)
-                setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+            // normal notification sound, no long alarm, no repeated vibration
+            val ch = NotificationChannel(chId, "Security alerts", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                enableVibration(false)
+                setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION), AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
             }
             nm.createNotificationChannel(ch)
         }
         val open = PendingIntent.getActivity(ctx, 2, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-        val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, CHANNEL) else Notification.Builder(ctx)
+        val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, chId) else Notification.Builder(ctx)
         b.setSmallIcon(android.R.drawable.ic_dialog_alert).setContentTitle(title).setContentText(body)
             .setStyle(Notification.BigTextStyle().bigText(body)).setContentIntent(open).setAutoCancel(true)
+        // the alert goes away on its own after 4 seconds (the shortest time we allow is 3 seconds)
+        if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(3000L)
         (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(body.hashCode(), b.build())
         // also keep it for the app screen, so it shows the next time the app opens
-        ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).edit().putString("security_pending", title + "\n" + body).apply()
+        Profiles.prefs(ctx).edit().putString("security_pending", title + "\n" + body).apply()
     }
 
     /** Keeps the last chat message so the user can ask for a draft reply. Shows a quiet note, no sound. */
     fun rememberMessage(ctx: Context, pkg: String, sender: String, body: String) {
-        val p = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+        val p = Profiles.prefs(ctx)
         if (p.getString("last_msg_body", "") == body) return
         p.edit().putString("last_msg_pkg", pkg).putString("last_msg_sender", sender).putString("last_msg_body", body).apply()
         val hist = (p.getString("msg_history", "") ?: "") + pkg.substringAfterLast('.') + " | " + sender + ": " + body.take(200) + "\n"
@@ -90,7 +115,7 @@ object Security {
     }
 
     fun showPending(ctx: Context): String? {
-        val p = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+        val p = Profiles.prefs(ctx)
         val text = p.getString("security_pending", null) ?: return null
         p.edit().remove("security_pending").apply()
         return text
@@ -101,11 +126,19 @@ object Security {
 class ScamListener : NotificationListenerService() {
     private val chatApps = setOf("com.whatsapp", "org.telegram.messenger", "com.imo.android.imoim", "com.facebook.orca")
 
+    private val trustedFinance = listOf("bkash", "nagad", "rocket", "upay", "dbbl", "bank", "brac", "ebl", "sbl", "city", "islami", "mtb", "dutch", "visa", "mastercard")
+    private val confirmWords = listOf("successful", "successfully", "completed", "received", "sent to", "sent you", "সফল", "সফলভাবে", "সম্পন্ন", "পেয়েছেন", "পাঠানো হয়েছে", "আপনি পাঠিয়েছেন")
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val extras = sbn.notification.extras ?: return
         val text = listOfNotNull(extras.getCharSequence("android.title"), extras.getCharSequence("android.text"))
             .joinToString(" ") { it.toString() }
         if (text.isBlank()) return
+        val pkg = sbn.packageName.lowercase()
+        // our own alerts, money apps and bank/wallet notices are not scams
+        if (pkg == packageName || trustedFinance.any { pkg.contains(it) }) return
+        // a normal money transfer notice (sent, received, paid) is not a scam
+        if (Security.isNormalTransfer(text)) return
         // chat messages: remember them and show a plain note. Nothing is sent automatically.
         if (sbn.packageName in chatApps && sbn.packageName != packageName) {
             val sender = extras.getCharSequence("android.title")?.toString() ?: "Someone"
@@ -113,7 +146,8 @@ class ScamListener : NotificationListenerService() {
             Security.rememberMessage(this, sbn.packageName, sender, body)
         }
         val reasons = Security.checkText(text)
-        if (reasons.isNotEmpty()) {
+        // a clear danger sign is needed; money words alone are not
+        if (Security.shouldAlert(text, reasons)) {
             Security.alert(this, "Possible scam from " + sbn.packageName, reasons.joinToString("; ") + "\n\"" + text.take(120) + "\"")
         }
     }

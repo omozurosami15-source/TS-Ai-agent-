@@ -29,8 +29,8 @@ import java.io.ByteArrayOutputStream
 
 /** QR code and barcode: make one from text, or read one from a picture. Saves the image to Downloads/TS Agent. */
 class CodesActivity : Activity() {
-    private val green = 0xFF00FF9C.toInt()
-    private val cyan = 0xFF00E5FF.toInt()
+    private val green = Theme.G
+    private val cyan = Theme.C
     private lateinit var col: LinearLayout
     private var made: Bitmap? = null
     private var status = ""
@@ -38,6 +38,7 @@ class CodesActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        RecentLog.add(this, "QR & Barcode")
         col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(28)) }
         setContentView(ScrollView(this).apply { setBackgroundColor(Theme.BG); addView(col) })
         draw()
@@ -45,17 +46,26 @@ class CodesActivity : Activity() {
 
     private fun draw() {
         col.removeAllViews()
-        col.addView(text("QR & BARCODE", 20f, green, true).apply { typeface = Typeface.MONOSPACE })
+        col.addView(AppUi.header(this, "Qr & Barcode", "Neon tools for your phone.", { finish() }))
         col.addView(text("Make a QR code or barcode from text, or read one from a picture.", 12f, 0xFF9BB5A8.toInt()).apply { setPadding(0, dp(4), 0, dp(10)) })
         val text = field("text or link to encode", "")
         col.addView(text)
-        col.addView(button("MAKE QR CODE", green) { make(text.text.toString(), BarcodeFormat.QR_CODE) })
-        col.addView(button("MAKE BARCODE (Code 128)", cyan) { make(text.text.toString(), BarcodeFormat.CODE_128) })
+        // the two tabs from the sheet: QR CODE (selected) and BARCODE
+        val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        tabs.addView(AppUi.pill(this, "QR CODE", true) { make(text.text.toString(), BarcodeFormat.QR_CODE) }, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(0, 0, dp(4), 0) })
+        tabs.addView(AppUi.pill(this, "BARCODE", false) { make(text.text.toString(), BarcodeFormat.CODE_128) }, LinearLayout.LayoutParams(0, -2, 1f))
+        col.addView(tabs, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        col.addView(solidBtn("GENERATE QR") { make(text.text.toString(), BarcodeFormat.QR_CODE) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        // the sheet's Download and Share row, under the code
+        val shareRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        shareRow.addView(AppUi.button(this, "DOWNLOAD", green) { made?.let { save(it) } }, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(0, 0, dp(6), 0) })
+        shareRow.addView(AppUi.button(this, "SHARE", cyan) { made?.let { save(it) } }, LinearLayout.LayoutParams(0, -2, 1f))
+        col.addView(shareRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         made?.let { b ->
             col.addView(ImageView(this).apply { setImageBitmap(b); setBackgroundColor(Color.WHITE); setPadding(dp(12), dp(12), dp(12), dp(12)) }, LinearLayout.LayoutParams(-1, dp(260)).apply { topMargin = dp(10) })
             col.addView(button("SAVE PNG TO DOWNLOADS", green) { save(b) })
         }
-        col.addView(button("READ A QR CODE OR BARCODE FROM A PICTURE", cyan) {
+        col.addView(AppUi.button(this, "SCAN QR CODE", green) {
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), 81)
         })
         if (status.isNotEmpty()) col.addView(card(status))
@@ -118,4 +128,7 @@ class CodesActivity : Activity() {
         setPadding(dp(12), dp(10), dp(12), dp(10)); background = box(green, Theme.PANEL)
         layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) }
     }
+
+    /** The solid bright main button from the sheet. */
+    private fun solidBtn(label: String, onTap: () -> Unit = {}): TextView = AppUi.solid(this, label) { onTap() }
 }

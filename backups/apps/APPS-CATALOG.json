@@ -1,0 +1,205 @@
+[
+ {
+  "name": "NovaAgent",
+  "kind": "Android + web",
+  "title": "Nova Agent",
+  "files": 15,
+  "review": "standard"
+ },
+ {
+  "name": "TS-AI-Autointelli-Dashboard",
+  "kind": "web app for store (ZIP)",
+  "title": "TS Autointelli Dashboard",
+  "files": 35,
+  "review": "REVIEW: accessibility/overlay permission"
+ },
+ {
+  "name": "TS-AI-Command",
+  "kind": "web app for store (ZIP)",
+  "title": "TS Command",
+  "files": 36,
+  "review": "REVIEW: accessibility/overlay permission"
+ },
+ {
+  "name": "TS-AI-Command-Room",
+  "kind": "web app for store (ZIP)",
+  "title": "TS Command Room",
+  "files": 35,
+  "review": "REVIEW: accessibility/overlay permission"
+ },
+ {
+  "name": "TS-AI-Control-Dashboard",
+  "kind": "web app for store (ZIP)",
+  "title": "TS Control Dashboard",
+  "files": 35,
+  "review": "REVIEW: accessibility/overlay permission"
+ },
+ {
+  "name": "TS-AI-Core",
+  "kind": "web app for store (ZIP)",
+  "title": "TS Core",
+  "files": 37,
+  "review": "REVIEW: accessibility/overlay permission"
+ },
+ {
+  "name": "TS-AI-Core-v42",
+  "kind": "web app for store (ZIP)",
+  "title": "TS Core v42",
+  "files": 35,
+  "review": "REVIEW: accessibility/overlay permission"
+ },
+ {
+  "name": "TS-AI-Design-Gallery",
+  "kind": "web app for store (ZIP)",
+  "title": "TS Design Gallery",
+  "files": 35,
+  "review": "REVIEW: accessibility/overlay permission"
+ },
+ {
+  "name": "TS-AI-Green-Chat",
+  "kind": "web app for store (ZIP)",
+  "title": "TS Green Chat",
+  "files": 34,
+  "review": "REVIEW: accessibility/overlay permission"
+ },
+ {
+  "name": "TS-AI-Holo",
+  "kind": "web app for store (ZIP)",
+  "title": "TS Holo",
+  "files": 36,
+  "review": "REVIEW: accessibility/overlay permission"
+ },
+ {
+  "name": "TS-AI-Lumi",
+  "kind": "web app for store (ZIP)",
+  "title": "TS Lumi",
+  "files": 35,
+  "review": "REVIEW: accessibility/overlay permission"
+ },
+ {
+  "name": "TS-AI-Mobile",
+  "kind": "web app for store (ZIP)",
+  "title": "TS Mobile",
+  "files": 35,
+  "review": "REVIEW: accessibility/overlay permission"
+ },
+ {
+  "name": "TS-AI-Neon-Voice",
+  "kind": "web app for store (ZIP)",
+  "title": "TS Neon Voice",
+  "files": 35,
+  "review": "REVIEW: accessibility/overlay permission"
+ },
+ {
+  "name": "TS-AI-OS-HUD (1)",
+  "kind": "web app for store (ZIP)",
+  "title": "TS OS HUD",
+  "files": 35,
+  "review": "REVIEW: accessibility/overlay permission"
+ },
+ {
+  "name": "TS-AI-Olive-Alex",
+  "kind": "web app for store (ZIP)",
+  "title": "TS Olive Alex",
+  "files": 35,
+  "review": "REVIEW: accessibility/overlay permission"
+ },
+ {
+  "name": "TS-AI-Operations-Room",
+  "kind": "web app for store (ZIP)",
+  "title": "TS Operations Room",
+  "files": 35,
+  "review": "REVIEW: accessibility/overlay permission"
+ },
+ {
+  "name": "TS-AI-Robot-Bridge",
+  "kind": "web app for store (ZIP)",
+  "title": "TS Robot Bridge",
+  "files": 35,
+  "review": "REVIEW: accessibility/overlay permission"
+ },
+ {
+  "name": "TS-AI-Robot-Desk",
+  "kind": "web app for store (ZIP)",
+  "title": "TS Robot Desk",
+  "files": 35,
+  "review": "REVIEW: accessibility/overlay permission"
+ },
+ {
+  "name": "TS-AI-Voice-Dashboard",
+  "kind": "web app for store (ZIP)",
+  "title": "TS Voice Dashboard",
+  "files": 35,
+  "review": "REVIEW: accessibility/overlay permission"
+ },
+ {
+  "name": "TS-Earn-Grow-FINAL",
+  "kind": "web app for store (ZIP)",
+  "title": "TS Earn &amp; Grow",
+  "files": 56,
+  "review": "standard"
+ },
+ {
+  "name": "TS-Subtitle-Maker-COMPLETE",
+  "kind": "web app for store (ZIP)",
+  "title": "TS Subtitle Maker",
+  "files": 81,
+  "review": "standard"
+ },
+ {
+  "name": "TS-Web-Studio-COMPLETE",
+  "kind": "web app for store (ZIP)",
+  "title": "TS Web Studio",
+  "files": 49,
+  "review": "standard"
+ },
+ {
+  "name": "TSAgentAndroid",
+  "kind": "Android + web",
+  "title": "TS Agent Mobile",
+  "files": 24,
+  "review": "standard"
+ },
+ {
+  "name": "TSAgentDesktop",
+  "kind": "web app for store (ZIP)",
+  "title": "TS Agent PC",
+  "files": 13,
+  "review": "standard"
+ },
+ {
+  "name": "TSControlRoom",
+  "kind": "Android + web",
+  "title": "TS Control Room",
+  "files": 31,
+  "review": "standard"
+ },
+ {
+  "name": "ts-clipboard-pro",
+  "kind": "native Android (build with CI)",
+  "title": "",
+  "files": 21,
+  "review": "REVIEW: accessibility/overlay permission"
+ },
+ {
+  "name": "ts-expense",
+  "kind": "native Android (build with CI)",
+  "title": "",
+  "files": 118,
+  "review": "standard"
+ },
+ {
+  "name": "ts-qr-studio",
+  "kind": "native Android (build with CI)",
+  "title": "",
+  "files": 72,
+  "review": "standard"
+ },
+ {
+  "name": "ts-scan-pro",
+  "kind": "native Android (build with CI)",
+  "title": "",
+  "files": 45,
+  "review": "standard"
+ }
+]

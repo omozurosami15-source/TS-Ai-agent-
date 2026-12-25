@@ -14,7 +14,7 @@ import android.content.Context
  * The intelligence still comes from the provider and key you use: a plan does not add a new foundation model.
  */
 object PlanAi {
-    private fun prefs(ctx: Context) = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private fun prefs(ctx: Context) = Profiles.prefs(ctx)
 
     /** Set only while the plan screen tests a plan's AI, so a plan can be tried before it is the default. */
     @Volatile var forced: Int = 0

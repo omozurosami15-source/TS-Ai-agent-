@@ -18,8 +18,8 @@ import android.widget.Toast
  * Stored in the same place as the shortcuts in Settings, so both show the same list.
  */
 class CommandLibraryActivity : Activity() {
-    private val green = 0xFF00FF9C.toInt()
-    private val cyan = 0xFF00E5FF.toInt()
+    private val green = Theme.G
+    private val cyan = Theme.C
     private lateinit var col: LinearLayout
     private var editing: String? = null
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -33,13 +33,13 @@ class CommandLibraryActivity : Activity() {
 
     private fun draw() {
         col.removeAllViews()
-        col.addView(text("COMMAND LIBRARY", 20f, green, true).apply { typeface = Typeface.MONOSPACE })
+        col.addView(AppUi.header(this, "Command Library", "Save a phrase and the command it runs.", { finish() }))
         col.addView(text("Save a phrase and the command it runs. Say or type the phrase to run it, offline. Example: kaj shuru = open youtube", 12f, 0xFF9BB5A8.toInt()).apply { setPadding(0, dp(4), 0, dp(12)) })
 
         val phrase = field("phrase, e.g. kaj shuru", editing ?: "")
         val command = field("command, e.g. open youtube", editing?.let { p -> CommandLibrary.list(this).firstOrNull { it.first == p.trim().lowercase() }?.second } ?: "")
         col.addView(phrase); col.addView(command)
-        col.addView(button(if (editing == null) "SAVE NEW COMMAND" else "SAVE CHANGES", green) {
+        col.addView(AppUi.solid(this, if (editing == null) "SAVE NEW COMMAND" else "SAVE CHANGES") {
             if (CommandLibrary.save(this, phrase.text.toString(), command.text.toString())) {
                 editing = null; toast("Saved"); draw()
             } else toast("Write a phrase and a command (they must be different)")
@@ -58,7 +58,7 @@ class CommandLibraryActivity : Activity() {
                 orientation = LinearLayout.HORIZONTAL
                 addView(smallButton("RUN", green) { run(c) }, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = dp(4) })
                 addView(smallButton("EDIT", cyan) { editing = p; draw() }, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(4), 0, dp(4), 0) })
-                addView(smallButton("DELETE", 0xFFFF3B5C.toInt()) { CommandLibrary.remove(this@CommandLibraryActivity, p); toast("Deleted"); draw() }, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(4) })
+                addView(smallButton("DELETE", Theme.RED) { CommandLibrary.remove(this@CommandLibraryActivity, p); toast("Deleted"); draw() }, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(4) })
             })
         }
     }

@@ -15,7 +15,7 @@ import org.json.JSONObject
 /** Clipboard app: keeps the copies you save here (up to 100). Copy one back with a tap. Only what you save is kept. */
 class ClipboardActivity : Activity() {
     private lateinit var list: LinearLayout
-    private fun prefs() = getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private fun prefs() = Profiles.prefs(this)
     private fun items(): JSONArray = try { JSONArray(prefs().getString("clip_hist", "[]")) } catch (e: Exception) { JSONArray() }
     private fun save(a: JSONArray) = prefs().edit().putString("clip_hist", a.toString()).apply()
 
@@ -23,7 +23,7 @@ class ClipboardActivity : Activity() {
         super.onCreate(savedInstanceState)
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(AppUi.dp(this@ClipboardActivity, 16), AppUi.dp(this@ClipboardActivity, 16), AppUi.dp(this@ClipboardActivity, 16), AppUi.dp(this@ClipboardActivity, 28)) }
         setContentView(ScrollView(this).apply { setBackgroundColor(Theme.BG); addView(col) })
-        col.addView(AppUi.titleBar(this, "CLIPBOARD", "Save what you copy. Tap an item to copy it again."))
+        col.addView(AppUi.header(this, "CLIPBOARD", "Save what you copy. Tap an item to copy it again.", { finish() }))
         col.addView(AppUi.button(this, "SAVE WHAT IS ON THE CLIPBOARD NOW", Theme.G) { saveNow() }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = AppUi.dp(this@ClipboardActivity, 12) })
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         col.addView(list)

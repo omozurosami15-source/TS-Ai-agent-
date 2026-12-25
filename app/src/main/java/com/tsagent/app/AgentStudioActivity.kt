@@ -17,9 +17,9 @@ import org.json.JSONObject
 
 /** Agent Studio: custom agents, skills, agent teams, the marketplace, and the offline switch. */
 class AgentStudioActivity : Activity() {
-    private val green = 0xFF00FF9C.toInt()
-    private val cyan = 0xFF00E5FF.toInt()
-    private val amber = 0xFFFFB02E.toInt()
+    private val green = Theme.G
+    private val cyan = Theme.C
+    private val amber = Theme.A
     private var tab = "agents"
     private var result: String? = null
     private lateinit var col: LinearLayout
@@ -34,7 +34,25 @@ class AgentStudioActivity : Activity() {
 
     private fun draw() {
         col.removeAllViews()
-        col.addView(text("AGENT STUDIO", 20f, green, true).apply { typeface = Typeface.MONOSPACE })
+        col.addView(AppUi.header(this, "Agent Studio", "Build your own AI agent and add skills.", { finish() }))
+        val cards = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        cards.addView(TextView(this).apply {
+            text = "+\nCreate\nNew Agent"; textSize = 15f; gravity = android.view.Gravity.CENTER; setTextColor(Theme.G); setTypeface(typeface, android.graphics.Typeface.BOLD)
+            background = AppUi.card(this@AgentStudioActivity, radius = 18)
+        }, LinearLayout.LayoutParams(0, dp(150), 1f).apply { setMargins(0, 0, dp(8), 0) })
+        val robot = android.widget.ImageView(this).apply {
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            val bmp = try { assets.open("icons/agent.png").use { android.graphics.BitmapFactory.decodeStream(it) } } catch (e: Exception) { null }
+            if (bmp != null) setImageBitmap(bmp)
+        }
+        cards.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER
+            background = AppUi.card(this@AgentStudioActivity, radius = 18)
+            addView(robot, LinearLayout.LayoutParams(dp(70), dp(70)))
+            addView(TextView(this@AgentStudioActivity).apply { text = "TS Agent"; textSize = 14f; setTextColor(Theme.TX); setTypeface(typeface, android.graphics.Typeface.BOLD); gravity = android.view.Gravity.CENTER })
+            addView(TextView(this@AgentStudioActivity).apply { text = "● Active"; textSize = 11f; setTextColor(Theme.G); gravity = android.view.Gravity.CENTER })
+        }, LinearLayout.LayoutParams(0, dp(150), 1f))
+        col.addView(cards, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         col.addView(text("Build your own agents and skills, chain them into teams, or add a ready agent. Everything is saved on this phone.", 12f, 0xFF9BB5A8.toInt()).apply { setPadding(0, dp(4), 0, dp(10)) })
         col.addView(button(if (AgentStudio.offline(this)) "OFFLINE MODE: ON (AI paused, phone tools still work) — tap to turn off" else "OFFLINE MODE: OFF — tap to pause AI", if (AgentStudio.offline(this)) amber else green) {
             AgentStudio.setOffline(this, !AgentStudio.offline(this)); draw()
@@ -61,7 +79,7 @@ class AgentStudioActivity : Activity() {
         if (list.isEmpty()) col.addView(text("No agents yet. Add one above or from MARKET.", 12f, 0xFF6F8577.toInt()))
         for (a in list) {
             col.addView(card("${a.optString("name")}\n${a.optString("instructions").take(160)}") { testAgent(a.optString("name")) })
-            col.addView(button("DELETE " + a.optString("name"), 0xFFFF3B5C.toInt()) { deleteNamed("ag_agents", a.optString("name")) })
+            col.addView(button("DELETE " + a.optString("name"), Theme.RED) { deleteNamed("ag_agents", a.optString("name")) })
         }
         col.addView(label("TEST INPUT"))
         val input = field("text to give the agent", "", 2)
@@ -75,7 +93,24 @@ class AgentStudioActivity : Activity() {
     private var testName: String? = null
     private fun testAgent(name: String) { testName = name; toast("Give the text in the box above, then tap RUN") }
 
+    /** Ready skills, written the way the main AI works: plan, do, check, then the result in plain steps. */
+    private val presetSkills = listOf(
+        "ওয়েবসাইট বানানো" to "একটি সম্পূর্ণ, রেসপন্সিভ ওয়েবসাইট বানাও। ধাপ: ১) প্রয়োজন বুঝে নাও ২) পেজের তালিকা দাও ৩) প্রতিটি ফাইল সম্পূর্ণ কোডে লেখো ৪) শেষে একটি পরীক্ষার তালিকা দাও।",
+        "ডিজাইন" to "একটি ডিজাইন তৈরি করো: রং, ফন্ট, স্পেসিং ও পেজের গঠন দাও। শেষে কেন এই ডিজাইন কাজ করবে তা দুই লাইনে বলো।",
+        "SEO" to "দেওয়া লেখার জন্য SEO করো: একটি শিরোনাম, মেটা বর্ণনা, মূল শব্দ ৫টি, এবং উন্নতির ৩টি পরামর্শ দাও।",
+        "কোড পরীক্ষা" to "দেওয়া কোডের ভুল খুঁজে বের করো। প্রতিটা ভুলের কারণ ও ঠিক করা কোড দাও। শেষে একটি ছোট পরীক্ষার ধাপ লেখো।",
+        "রিল/টিকটক স্ক্রিপ্ট" to "একটি ছোট ভিডিওর স্ক্রিপ্ট লেখো: ১) প্রথম ৩ সেকেন্ডের আকর্ষণীয় হুক ২) প্রতিটা দৃশ্যের জন্য: কী দেখাবে, স্ক্রিনের লেখা (ছোট, বড় অক্ষরে), ভয়েসের কথা ৩) শেষে একটি পরিষ্কার কল-টু-অ্যাকশন (যেমন: কমেন্ট করুন, সেভ করে রাখুন) ৪) ৫টি হ্যাশট্যাগ। ভাষা বাংলা, সংখ্যাগুলো বড় ও স্পষ্ট করে লেখো।"
+    )
+
+    private fun presetRow() {
+        col.addView(label("READY SKILLS (tap to send to the chat)"))
+        for ((name, prompt) in presetSkills) col.addView(button(name, Theme.G) {
+            startActivity(android.content.Intent(this, ChatPageActivity::class.java).putExtra("prefill", prompt))
+        })
+    }
+
     private fun skills() {
+        presetRow()
         col.addView(label("NEW SKILL (steps run in order)"))
         val name = field("skill name", ""); val steps = field("one step per line, e.g. summarize the text\\ntranslate it to Bangla", "", 4)
         col.addView(name); col.addView(steps)
@@ -91,7 +126,7 @@ class AgentStudioActivity : Activity() {
         if (list.isEmpty()) col.addView(text("No skills yet.", 12f, 0xFF6F8577.toInt()))
         for (s in list) {
             col.addView(card("${s.optString("name")}  (${s.optJSONArray("steps")?.length() ?: 0} steps)") { runSkill(s) })
-            col.addView(button("DELETE " + s.optString("name"), 0xFFFF3B5C.toInt()) { deleteNamed("ag_skills", s.optString("name")) })
+            col.addView(button("DELETE " + s.optString("name"), Theme.RED) { deleteNamed("ag_skills", s.optString("name")) })
         }
         col.addView(label("TEST INPUT (tap a skill above to run it on this text)"))
         skillInput = field("text to give the skill", "", 2)
@@ -126,7 +161,7 @@ class AgentStudioActivity : Activity() {
         if (list.isEmpty()) col.addView(text("No teams yet.", 12f, 0xFF6F8577.toInt()))
         for (t in list) {
             col.addView(card("${t.optString("name")}  (${t.optJSONArray("agents")?.length() ?: 0} agents)") { runTeam(t) })
-            col.addView(button("DELETE " + t.optString("name"), 0xFFFF3B5C.toInt()) { deleteNamed("ag_teams", t.optString("name")) })
+            col.addView(button("DELETE " + t.optString("name"), Theme.RED) { deleteNamed("ag_teams", t.optString("name")) })
         }
         col.addView(label("TEST INPUT (tap a team above to run it on this text)"))
         teamInput = field("text to give the team", "", 2)

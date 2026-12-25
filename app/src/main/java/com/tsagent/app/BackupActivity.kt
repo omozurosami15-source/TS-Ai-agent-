@@ -16,8 +16,8 @@ import android.widget.Toast
 
 /** Backup and restore page. Backups are encrypted with a passphrase you choose; restore replaces the current settings. */
 class BackupActivity : Activity() {
-    private val green = 0xFF00FF9C.toInt()
-    private val cyan = 0xFF00E5FF.toInt()
+    private val green = Theme.G
+    private val cyan = Theme.C
     private lateinit var col: LinearLayout
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
@@ -25,11 +25,11 @@ class BackupActivity : Activity() {
         super.onCreate(savedInstanceState)
         col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(28)) }
         setContentView(ScrollView(this).apply { setBackgroundColor(Theme.BG); addView(col) })
-        col.addView(text("BACKUP & RESTORE", 20f, green, true).apply { typeface = Typeface.MONOSPACE })
+        col.addView(AppUi.header(this, "Backup & Restore", "Neon tools for your phone.", { finish() }))
         col.addView(text("Saves settings, notes, customers, business data and website projects, encrypted with your passphrase. Keep the passphrase safe: without it the backup cannot be opened.", 13f, 0xFF9BB5A8.toInt()).apply { setPadding(0, dp(4), 0, dp(14)) })
         col.addView(button("CREATE ENCRYPTED BACKUP", green) { askPass(true) })
         col.addView(button("RESTORE FROM BACKUP", cyan) { askPass(false) })
-        col.addView(text("Restore replaces the current settings and data on this phone.", 12f, 0xFFFFB02E.toInt()).apply { setPadding(0, dp(12), 0, 0) })
+        col.addView(text("Restore replaces the current settings and data on this phone.", 12f, Theme.A).apply { setPadding(0, dp(12), 0, 0) })
     }
 
     private fun askPass(create: Boolean) {
@@ -86,10 +86,10 @@ class BackupActivity : Activity() {
         text = s; textSize = size; setTextColor(color)
         if (bold) setTypeface(typeface, Typeface.BOLD)
     }
-    private fun box(stroke: Int, fill: Int) = GradientDrawable().apply { setColor(fill); setStroke(dp(2), stroke); cornerRadius = dp(12).toFloat() }
+    private fun box(stroke: Int, fill: Int) = GradientDrawable().apply { setColor(fill); setStroke(dp(2), stroke); cornerRadius = dp(18).toFloat() }
     private fun button(label: String, color: Int, onTap: () -> Unit) = TextView(this).apply {
-        text = label; textSize = 13.5f; setTextColor(Color.WHITE); typeface = Typeface.MONOSPACE; gravity = Gravity.CENTER_VERTICAL
-        setPadding(dp(14), dp(12), dp(14), dp(12)); background = box(color, Theme.PANEL)
+        text = label; textSize = 13.5f; setTextColor(Theme.BG); setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
+        setPadding(dp(14), dp(14), dp(14), dp(14)); background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(color, Theme.C)).apply { cornerRadius = dp(26).toFloat() }
         setOnClickListener { onTap() }
         layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) }
     }

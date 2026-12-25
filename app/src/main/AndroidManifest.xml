@@ -14,11 +14,14 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <uses-permission android:name="com.termux.permission.RUN_COMMAND" />
@@ -40,7 +43,7 @@
     </queries>
 
 
-    <application
+    <application android:name=".TsAgentApp" android:allowBackup="false" android:fullBackupContent="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="TS Agent"
@@ -56,12 +59,6 @@
         <activity android:name=".PremiumActivity" android:exported="false" />
         <activity android:name=".PlanTwoActivity" android:exported="false" />
         <activity android:name=".PlanThreeActivity" android:exported="false" />
-        <activity android:name=".PlanFourActivity" android:exported="false" />
-        <activity android:name=".PlanFiveActivity" android:exported="false" />
-        <activity android:name=".PlanSixActivity" android:exported="false" />
-        <activity android:name=".PlanSevenActivity" android:exported="false" />
-        <activity android:name=".PlanEightActivity" android:exported="false" />
-        <activity android:name=".PlanNineActivity" android:exported="false" />
         <activity android:name=".BuilderActivity" android:exported="false" />
         <activity android:name=".AvatarActivity" android:exported="false" />
         <activity android:name=".BusinessActivity" android:exported="false" />
@@ -89,6 +86,93 @@
         <activity android:name=".SubtitleActivity" android:exported="false" />
         <activity android:name=".ShortsActivity" android:exported="false" />
         <activity android:name=".VideoGenActivity" android:exported="false" />
+        <activity android:name=".LoginActivity" android:exported="true" android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="tsagent" android:host="auth" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".DriveBackupActivity" android:exported="false" />
+        <activity android:name=".VideoCompressActivity" android:exported="false" />
+        <activity android:name=".AudioCutActivity" android:exported="false" />
+        <activity android:name=".ProfilesActivity" android:exported="false" />
+        <activity android:name=".Animate3DActivity" android:exported="false" />
+        <activity android:name=".Animate3DViewActivity" android:exported="false" />
+        <service android:name=".NarratorService" android:exported="true" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:label="TS Agent Voice Guide">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/narrator_accessibility" />
+        </service>
+        <activity android:name=".NarratorActivity" android:exported="false" />
+        <activity android:name=".MealTimesActivity" android:exported="false" />
+        <receiver android:name=".MealReceiver" android:exported="false" />
+        <receiver android:name=".ScheduledRunReceiver" android:exported="false" />
+        <receiver android:name=".WatchdogReceiver" android:exported="false" />
+        <service android:name=".TelegramService" android:exported="false" android:foregroundServiceType="dataSync" />
+        <receiver android:name=".DailyJobReceiver" android:exported="false" />
+        <receiver android:name=".RoutineReceiver" android:exported="false" />
+        <receiver android:name=".AnimJobReceiver" android:exported="false" />
+        <activity android:name=".EyesActivity" android:exported="false" />
+        <activity android:name=".ModelPickActivity" android:exported="false" />
+        <activity android:name=".TaskListActivity" android:exported="false" />
+        <activity android:name=".EncodeActivity" android:exported="false" />
+        <activity android:name=".CourseActivity" android:exported="false" />
+        <activity android:name=".MiniAppStoreActivity" android:exported="false" />
+        <activity android:name=".ListManagerActivity" android:exported="false" />
+        <activity android:name=".WarrantyActivity" android:exported="false" />
+        <activity android:name=".SubscriptionActivity" android:exported="false" />
+        <activity android:name=".DocumentsActivity" android:exported="false" />
+        <activity android:name=".DevToolsActivity" android:exported="false" />
+        <activity android:name=".ExpenseActivity" android:exported="false" />\n        <activity android:name=".PasswordCheckActivity" android:exported="false" />\n        <activity android:name=".HabitActivity" android:exported="false" />\n        <activity android:name=".InvoiceActivity" android:exported="false" />\n        <activity android:name=".RecentActivityActivity" android:exported="false" />
+        <activity android:name=".PdfToolsActivity" android:exported="false" />\n        <activity android:name=".StorageAnalyzerActivity" android:exported="false" />\n        <activity android:name=".ApiTesterActivity" android:exported="false" />\n        <activity android:name=".SpeechToTextActivity" android:exported="false" />\n        <activity android:name=".BackgroundRemoverActivity" android:exported="false" />
+        <activity android:name=".DocumentScannerActivity" android:exported="false" />\n        <activity android:name=".DocumentAnalyzerActivity" android:exported="false" />\n        <activity android:name=".SocialToolsActivity" android:exported="false" />\n        <activity android:name=".CustomerActivity" android:exported="false" />\n        <activity android:name=".StockActivity" android:exported="false" />\n        <activity android:name=".ProfitLossActivity" android:exported="false" />\n        <activity android:name=".BusinessListActivity" android:exported="false" />\n        <activity android:name=".WebAppViewerActivity" android:exported="false" />
+        <activity android:name=".HomeLayoutActivity" android:exported="false" />
+        <activity android:name=".TsContactsActivity" android:exported="false" />\n        <activity android:name=".TsNotificationsActivity" android:exported="false" />\n        <service android:name=".TsChatListenService" android:exported="false" android:foregroundServiceType="dataSync" />
+        <activity android:name=".ImageMakerActivity" android:exported="false" />
+        <activity android:name=".PermissionPolicyActivity" android:exported="false" />
+        <activity android:name=".TaskMonitorActivity" android:exported="false" />
+        <activity android:name=".MemoryActivity" android:exported="false" />
+        <activity android:name=".ScheduleActivity" android:exported="false" />\n        <activity android:name=".BrowserSandboxActivity" android:exported="false" />\n        <activity android:name=".AgentRolesActivity" android:exported="false" />
+        <activity android:name=".AdminDashboardActivity" android:exported="false" />
+        <activity android:name=".BackupCheckActivity" android:exported="false" />
+        <activity android:name=".AutoRestoreActivity" android:exported="false" />
+        <activity android:name=".ApiGuideActivity" android:exported="false" />
+        <activity android:name=".TranscribeActivity" android:exported="false" />
+        <activity android:name=".ReportActivity" android:exported="false" />
+        <activity android:name=".SourceCheckActivity" android:exported="false" />
+        <activity android:name=".FileToolsActivity" android:exported="false" />
+        <activity android:name=".ToolsBatch1Activity" android:exported="false" />
+        <activity android:name=".ToolsBatch2Activity" android:exported="false" />
+        <activity android:name=".AutoJobsActivity" android:exported="false" />
+        <activity android:name=".AgentDashboardActivity" android:exported="false" />
+        <activity android:name=".WorkspaceActivity" android:exported="false" />
+        <activity android:name=".ChatsActivity" android:exported="false" />
+        <activity android:name=".FileManagerPlusActivity" android:exported="false" />
+        <activity android:name=".PersonalAssistantActivity" android:exported="false" />
+        <activity android:name=".DevTools2Activity" android:exported="false" />
+        <activity android:name=".TelegramAutoActivity" android:exported="false" />
+        <activity android:name=".ResearchBizContentActivity" android:exported="false" />
+        <activity android:name=".StoreActivity" android:exported="false" />
+        <activity android:name=".UserDashboardActivity" android:exported="false" />
+        <activity android:name=".ToolRegistryActivity" android:exported="false" />
+        <activity android:name=".SimpleGuideActivity" android:exported="false" />
+        <activity android:name=".PrivacyActivity" android:exported="false" />
+        <activity android:name=".DashboardHomeActivity" android:exported="false" />
+        <activity android:name=".N8nActivity" android:exported="false" />
+        <activity android:name=".ConnectorsActivity" android:exported="false" />
+        <activity android:name=".AppCatalogActivity" android:exported="false" />
+        <activity android:name=".AppHostActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".MyOrdersActivity" android:exported="false" />
+        <activity android:name=".VoiceStudioActivity" android:exported="false" />
+        <activity android:name=".ChartStudioActivity" android:exported="false" />
+        <activity android:name=".ContentPipelineActivity" android:exported="false" />
+        <activity android:name=".BatchContentActivity" android:exported="false" />
+        <activity android:name=".ServerSettingsActivity" android:exported="false" />
+        <activity android:name=".PromoStudioActivity" android:exported="false" />
+        <activity android:name=".PublishCenterActivity" android:exported="false" />
         <activity android:name=".AppsHubActivity" android:exported="false" />
         <activity android:name=".GalleryActivity" android:exported="false" />
         <activity android:name=".ScreenRecorderActivity" android:exported="false" />
@@ -131,14 +215,6 @@
             </intent-filter>
         </service>
         <activity android:name=".ChatPageActivity" android:exported="false" />
-        <activity android:name=".PlanTenActivity" android:exported="false" />
-        <activity android:name=".PlanElevenActivity" android:exported="false" />
-        <activity android:name=".PlanTwelveActivity" android:exported="false" />
-        <activity android:name=".PlanThirteenActivity" android:exported="false" />
-        <activity android:name=".PlanFourteenActivity" android:exported="false" />
-        <activity android:name=".PlanFifteenActivity" android:exported="false" />
-        <activity android:name=".PlanSixteenActivity" android:exported="false" />
-        <activity android:name=".PlanSeventeenActivity" android:exported="false" />
         <activity android:name=".VisionLabActivity" android:exported="false" />
         <activity android:name=".DiagramActivity" android:exported="false" />
 
@@ -193,6 +269,5 @@
             </intent-filter>
         </receiver>
         <receiver android:name=".AlarmRing" android:exported="false" />
-        <receiver android:name=".DailyJobRing" android:exported="false" />
     </application>
 </manifest>

@@ -23,7 +23,7 @@ class ScreenRecorderActivity : Activity() {
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(dp(20), dp(24), dp(20), dp(24)) }
         col.setBackgroundColor(Theme.BG)
         setContentView(col)
-        col.addView(AppUi.titleBar(this, "SCREEN RECORDER", "Records what is on the screen to Downloads/TS Agent. Android asks you to allow it each time."))
+        col.addView(AppUi.header(this, "SCREEN RECORDER", "Records what is on the screen to Downloads/TS Agent. Android asks you to allow it each time.", { finish() }))
         col.addView(TextView(this).apply { text = "Records what is on the screen (video only) to Downloads/TS Agent. Android asks you to allow it each time. A notification with a STOP button stays on while it records."; textSize = 12f; setTextColor(Theme.DIM); setPadding(0, dp(6), 0, dp(18)) })
         status = TextView(this).apply { textSize = 15f; setTextColor(Theme.TX); gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(12)) }
         col.addView(status)

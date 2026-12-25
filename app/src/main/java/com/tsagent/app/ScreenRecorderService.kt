@@ -24,6 +24,8 @@ class ScreenRecorderService : Service() {
         const val ACTION_PAUSE = "ts.rec.pause"
         const val ACTION_RESUME = "ts.rec.resume"
         const val ACTION_OPEN = "ts.rec.open"
+        const val ACTION_SHOT = "ts.rec.shot"
+        const val ACTION_TOOLS = "ts.rec.tools"
         @Volatile var running = false
         @Volatile var paused = false
     }
@@ -43,6 +45,10 @@ class ScreenRecorderService : Service() {
             ACTION_PAUSE -> pauseRec()
             ACTION_RESUME -> resumeRec()
             ACTION_OPEN -> startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            ACTION_TOOLS -> startActivity(Intent(this, ToolsHubActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            ACTION_SHOT -> AgentService.instance?.takeShotToFile(this) { ok ->
+                android.os.Handler(mainLooper).post { android.widget.Toast.makeText(this, if (ok) "Screenshot saved to Downloads/TS Agent" else "Screenshot needs the accessibility service on", android.widget.Toast.LENGTH_SHORT).show() }
+            }
         }
         return START_NOT_STICKY
     }
@@ -61,7 +67,8 @@ class ScreenRecorderService : Service() {
         val n = Notification.Builder(this, ch).setSmallIcon(android.R.drawable.ic_menu_camera)
             .setContentTitle("Screen recording").setContentText(text).setOngoing(true)
             .addAction(pauseAct)
-            .addAction(action("Open", 34, ACTION_OPEN))
+            .addAction(action("Shot", 35, ACTION_SHOT))
+            .addAction(action("Tools", 36, ACTION_TOOLS))
             .addAction(action("Exit", 31, ACTION_STOP)).build()
         if (Build.VERSION.SDK_INT >= 29) startForeground(41, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
         else startForeground(41, n)
@@ -72,7 +79,8 @@ class ScreenRecorderService : Service() {
             Notification.Builder(this, ch).setSmallIcon(android.R.drawable.ic_menu_camera)
                 .setContentTitle("Screen recording").setContentText(if (paused) "Paused" else "Recording the screen").setOngoing(true)
                 .addAction(if (paused) action("Resume", 32, ACTION_RESUME) else action("Pause", 33, ACTION_PAUSE))
-                .addAction(action("Open", 34, ACTION_OPEN))
+                .addAction(action("Shot", 35, ACTION_SHOT))
+                .addAction(action("Tools", 36, ACTION_TOOLS))
                 .addAction(action("Exit", 31, ACTION_STOP)).build())
     }
 

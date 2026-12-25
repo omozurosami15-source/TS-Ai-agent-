@@ -13,7 +13,7 @@ object Headlines {
     private const val DEFAULT_FEED = "https://feeds.bbci.co.uk/news/rss.xml"
 
     private fun feeds(ctx: Context): List<String> {
-        val saved = (ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).getString("feeds", "") ?: "")
+        val saved = (Profiles.prefs(ctx).getString("feeds", "") ?: "")
             .lines().map { it.trim() }.filter { it.startsWith("https://") }
         return saved.ifEmpty { listOf(DEFAULT_FEED) }
     }

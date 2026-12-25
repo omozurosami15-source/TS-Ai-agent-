@@ -42,9 +42,9 @@ import kotlin.math.abs
 class AssistantService : Service() {
     companion object {
         @Volatile var instance: AssistantService? = null
-        private const val CH = "assistant"
+        private const val CH = "assistant_sound_v2"
 
-        private fun enabled(ctx: Context) = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).getBoolean("float", true)
+        private fun enabled(ctx: Context) = Profiles.prefs(ctx).getBoolean("float", true)
 
         /** Call while the app is visible. Starts the service if the floating assistant is enabled and permissions are granted. */
         fun ensure(ctx: Context) {
@@ -60,7 +60,7 @@ class AssistantService : Service() {
 
     private val d by lazy { resources.displayMetrics.density }
     private val main = Handler(Looper.getMainLooper())
-    private val prefs by lazy { getSharedPreferences("cfg", Context.MODE_PRIVATE) }
+    private val prefs by lazy { Profiles.prefs(this) }
     private var wm: WindowManager? = null
     private var box: LinearLayout? = null
     private var params: WindowManager.LayoutParams? = null
@@ -112,7 +112,7 @@ class AssistantService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == "stop") { stopSelf(); return START_NOT_STICKY }
         getSystemService(NotificationManager::class.java)
-            .createNotificationChannel(NotificationChannel(CH, "Floating assistant", NotificationManager.IMPORTANCE_LOW))
+            .createNotificationChannel(NotificationChannel(CH, "TS Agent alerts", NotificationManager.IMPORTANCE_DEFAULT).apply { enableVibration(true); setShowBadge(true) })
         val stopPi = PendingIntent.getService(this, 2, Intent(this, AssistantService::class.java).setAction("stop"),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val open = PendingIntent.getActivity(this, 3, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
@@ -164,7 +164,7 @@ class AssistantService : Service() {
             setTextColor(Theme.TX); typeface = Typeface.MONOSPACE; textSize = 11.5f
             maxWidth = (230 * d).toInt(); maxLines = 4
             setPadding((10 * d).toInt(), (6 * d).toInt(), (10 * d).toInt(), (6 * d).toInt())
-            background = GradientDrawable().apply { setColor(0xEE02100A.toInt()); setStroke((1 * d).toInt(), Theme.G); cornerRadius = 6 * d }
+            background = Glow.wrap(GradientDrawable().apply { setColor(0xEE02100A.toInt()); setStroke((1 * d).toInt(), Theme.G); cornerRadius = 6 * d }, Theme.G)
             visibility = View.GONE
         }
         orb = FloatOrbView(this)
@@ -172,7 +172,7 @@ class AssistantService : Service() {
         fun chip(label: CharSequence, color: Int, onClick: () -> Unit) = TextView(this).apply {
             text = label; setTextColor(color); typeface = Typeface.MONOSPACE; textSize = 10.5f
             setPadding((10 * d).toInt(), (4 * d).toInt(), (10 * d).toInt(), (4 * d).toInt())
-            background = GradientDrawable().apply { setColor(0xCC02100A.toInt()); setStroke((1 * d).toInt(), color); cornerRadius = 12 * d }
+            background = Glow.wrap(GradientDrawable().apply { setColor(0xCC02100A.toInt()); setStroke((1 * d).toInt(), color); cornerRadius = 12 * d }, color)
             setOnClickListener { onClick() }
         }
         row.addView(chip(Glyphs.label(this@AssistantService, Glyphs.SQUARE, Theme.RED, "ABORT"), Theme.RED) { Agent.cancelled = true; tts?.stop(); Voice.stop(); recognizer?.cancel(); orb.state = 0 },
@@ -234,7 +234,7 @@ class AssistantService : Service() {
     /** Remembers where the orb was dropped, so it opens in the same place. */
     private fun savePosition() {
         val p = params ?: return
-        getSharedPreferences("cfg", MODE_PRIVATE).edit().putInt("orb_x", p.x).putInt("orb_y", p.y).apply()
+        Profiles.prefs(this).edit().putInt("orb_x", p.x).putInt("orb_y", p.y).apply()
     }
 
     /** Places the orb: at the saved place, or in the middle of the screen the first time. */
@@ -243,7 +243,7 @@ class AssistantService : Service() {
         val p = params ?: return
         val w = if (b.width > 0) b.width else (54 * d).toInt()
         val h = if (b.height > 0) b.height else (54 * d).toInt()
-        val sp = getSharedPreferences("cfg", MODE_PRIVATE)
+        val sp = Profiles.prefs(this)
         if (sp.contains("orb_x")) {
             p.x = sp.getInt("orb_x", 0); p.y = sp.getInt("orb_y", 0)
             try { wm?.updateViewLayout(b, p) } catch (x: Exception) {}

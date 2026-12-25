@@ -20,7 +20,10 @@ class QuickWidget : AppWidgetProvider() {
         val rv = RemoteViews(ctx.packageName, R.layout.widget_quick)
         val (inc, out, _) = AutoReplyService.totals(ctx, 1)
         val open = BizStore.objs(ctx, "biz_orders").count { !it.optBoolean("paid") }
-        rv.setTextViewText(R.id.widget_stats, "Today: $inc messages, $out replies, $open unpaid orders")
+        val trialH = Entitlements.trialLeftMs(ctx) / 3600_000L
+        val trial = if (Entitlements.trialActive(ctx)) "trial $trialH h left" else "trial ended"
+        val showTrial = Profiles.prefs(ctx).getBoolean("widget_show_trial", true)
+        rv.setTextViewText(R.id.widget_stats, "TS Agent ${Config.APP_VERSION_NAME} · $inc messages, $out replies, $open unpaid" + (if (showTrial) " · $trial" else ""))
         rv.setOnClickPendingIntent(R.id.btn_chat, pi(ctx, ChatPageActivity::class.java, 1))
         rv.setOnClickPendingIntent(R.id.btn_reply, pi(ctx, AutoReplyActivity::class.java, 2))
         rv.setOnClickPendingIntent(R.id.btn_business, pi(ctx, BizManagerActivity::class.java, 3))

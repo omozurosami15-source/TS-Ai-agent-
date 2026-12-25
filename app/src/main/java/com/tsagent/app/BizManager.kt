@@ -20,7 +20,7 @@ import java.util.Locale
 
 /** Business data kept on this phone: products, orders with payment status, income and expenses, daily report, invoice. */
 object BizStore {
-    private fun p(ctx: Context) = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private fun p(ctx: Context) = Profiles.prefs(ctx)
     fun list(ctx: Context, key: String): JSONArray = try { JSONArray(p(ctx).getString(key, "[]")) } catch (e: Exception) { JSONArray() }
     fun save(ctx: Context, key: String, arr: JSONArray) { p(ctx).edit().putString(key, arr.toString()).apply() }
     fun objs(ctx: Context, key: String): List<JSONObject> { val a = list(ctx, key); return (0 until a.length()).map { a.getJSONObject(it) } }
@@ -41,8 +41,8 @@ object BizStore {
 
 /** Business manager page: products, orders, payments, income and expenses, daily report, invoices. */
 class BizManagerActivity : Activity() {
-    private val green = 0xFF00FF9C.toInt()
-    private val cyan = 0xFF00E5FF.toInt()
+    private val green = Theme.G
+    private val cyan = Theme.C
     private lateinit var col: LinearLayout
     private var tab = "orders"
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -66,7 +66,7 @@ class BizManagerActivity : Activity() {
 
     private fun draw() {
         col.removeAllViews()
-        col.addView(text("BUSINESS MANAGER", 20f, green, true).apply { typeface = Typeface.MONOSPACE })
+        col.addView(AppUi.header(this, "Business Manager", "Neon tools for your phone.", { finish() }))
         col.addView(text("Data stays on this phone. Tap an item to mark it.", 12f, 0xFF9BB5A8.toInt()).apply { setPadding(0, dp(4), 0, dp(10)) })
         col.addView(button(if (Lock.enabled(this)) "PIN LOCK: ON (tap to turn off)" else "PIN LOCK: OFF (tap to set a PIN)", cyan) {
             if (Lock.enabled(this)) { Lock.off(this); toast("PIN lock off"); draw(); return@button }

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head><script src="ts-bridge.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0F2A">
+  <title>TS Web Studio</title>
+  <link rel="icon" href="assets/app_icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="phone">
+
+  <!-- SPLASH -->
+  <div class="splash" id="splash">
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+    <img class="splash-logo" src="assets/splash_logo.png" alt="TS Web Studio">
+    <div class="spinner"></div>
+    <p class="loading" data-i18n="loading">Loading...</p>
+  </div>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <button class="bar-btn" id="topLeft" aria-label="Menu"></button>
+    <div class="top-title" id="topTitle">TS Web <span>Studio</span></div>
+    <div class="bar-right" id="topRight"></div>
+  </header>
+  <div class="nav-loader" id="navLoader"><i></i></div>
+
+  <main class="content">
+
+    <!-- HOME -->
+    <section class="screen" data-screen="home" data-title="TS Web Studio">
+      <div class="hero">
+        <div class="hero-text">
+          <h2 data-i18n="heroTitle">Premium Scripts &amp; Web Tools</h2>
+          <p data-i18n="heroSub">Ready Script, Tools, and More in One Place</p>
+        </div>
+        <img src="assets/laptop.png" alt="">
+      </div>
+      <div class="grid">
+        <button class="tile" data-go="scripts"><span class="ti" data-icon="code"></span><span data-i18n="scriptsCollection">Scripts Collection</span></button>
+        <button class="tile" data-go="tools"><span class="ti" data-icon="box"></span><span data-i18n="webTools">Web Tools</span></button>
+        <button class="tile" data-go="services"><span class="ti" data-icon="grid"></span><span data-i18n="ourServices">Our Services</span></button>
+        <button class="tile" data-go="downloads"><span class="ti" data-icon="download"></span><span data-i18n="downloads">Downloads</span></button>
+        <button class="tile" data-go="free"><span class="ti" data-icon="crown"></span><span data-i18n="premium">Premium</span></button>
+        <button class="tile" data-go="support"><span class="ti" data-icon="headset"></span><span data-i18n="support">Support</span></button>
+      </div>
+      <button class="freebar" data-go="scripts">
+        <span class="ti" data-icon="crown"></span>
+        <span class="fb-text"><strong data-i18n="freeTitle">100% Free Access</strong><small data-i18n="freeSub">All scripts &amp; tools • Start Now</small></span>
+        <span class="ti chev-ic" data-icon="chevronRight"></span>
+      </button>
+    </section>
+
+    <!-- SCRIPTS -->
+    <section class="screen" data-screen="scripts" data-title="Scripts Collection" data-right="search">
+      <div class="searchbar" id="sSearchBar" hidden>
+        <span class="ti" data-icon="search"></span>
+        <input id="sSearch" placeholder="Search scripts..." autocomplete="off">
+      </div>
+      <div class="chips" id="catChips">
+        <button class="chip on" data-cat="all" data-i18n="all">All</button>
+        <button class="chip" data-cat="web" data-i18n="web">Web</button>
+        <button class="chip" data-cat="bot" data-i18n="bot">Bot</button>
+        <button class="chip" data-cat="panel" data-i18n="panel">Panel</button>
+        <button class="chip" data-cat="others" data-i18n="others">Others</button>
+      </div>
+      <div class="list" id="scriptList"></div>
+    </section>
+
+    <!-- WEB TOOLS -->
+    <section class="screen" data-screen="tools" data-title="Web Tools">
+      <div class="grid2" id="toolGrid"></div>
+    </section>
+    <section class="screen" data-screen="tool" data-title="Tool">
+      <div class="card" id="toolBody"></div>
+    </section>
+
+    <!-- SERVICES -->
+    <section class="screen" data-screen="services" data-title="Our Services">
+      <div class="list" id="serviceList"></div>
+    </section>
+
+    <!-- DOWNLOADS -->
+    <section class="screen" data-screen="downloads" data-title="Downloads">
+      <div class="list" id="dlList"></div>
+    </section>
+
+    <!-- FAVORITES -->
+    <section class="screen" data-screen="favorites" data-title="Favorites">
+      <div class="list" id="favList"></div>
+    </section>
+
+    <!-- FREE ACCESS (was Premium) -->
+    <section class="screen" data-screen="free" data-title="Premium Service">
+      <div class="free-hero">
+        <span class="ti big" data-icon="crown"></span>
+        <h3 data-i18n="freeHeroTitle">Everything is Free</h3>
+        <p data-i18n="freeHeroSub">No payment. No lock. Use all features.</p>
+      </div>
+      <ul class="checks">
+        <li data-i18n="f1">Scripts Collection</li>
+        <li data-i18n="f2">Web Tools (Utility Tools)</li>
+        <li data-i18n="f3">User Panel / Account</li>
+        <li data-i18n="f4">Download System</li>
+        <li data-i18n="f5">Support (Telegram / Live Chat)</li>
+      </ul>
+      <button class="btn-glow wide" data-go="scripts" data-i18n="browse">Browse Scripts</button>
+    </section>
+
+    <!-- SUPPORT -->
+    <section class="screen" data-screen="support" data-title="Support">
+      <div class="list" id="supportList"></div>
+      <h4 class="sect" data-i18n="faq">FAQ</h4>
+      <div class="list" id="faqList"></div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="screen" data-screen="profile" data-title="Profile">
+      <div class="profile-card">
+        <div class="avatar" id="avatar">TS</div>
+        <div class="pf-info">
+          <input id="pfName" placeholder="Your name" maxlength="30">
+          <small class="muted" data-i18n="pfHint">Saved on this device</small>
+        </div>
+      </div>
+      <div class="set-list">
+        <div class="set-row" id="rowTheme">
+          <span class="ti" data-icon="moon"></span>
+          <span class="set-label" data-i18n="theme">Theme</span>
+          <span class="val" id="valTheme">Dark</span>
+          <span class="ti chev-ic" data-icon="chevronRight"></span>
+        </div>
+        <div class="set-row" id="rowLang">
+          <span class="ti" data-icon="globe"></span>
+          <span class="set-label" data-i18n="language">Language</span>
+          <span class="val" id="valLang">English</span>
+          <span class="ti chev-ic" data-icon="chevronRight"></span>
+        </div>
+        <div class="set-row" data-go="favorites">
+          <span class="ti" data-icon="heart"></span>
+          <span class="set-label" data-i18n="favorites">Favorites</span>
+          <span class="val" id="valFav">0</span>
+          <span class="ti chev-ic" data-icon="chevronRight"></span>
+        </div>
+        <div class="set-row" data-go="support">
+          <span class="ti" data-icon="headset"></span>
+          <span class="set-label" data-i18n="support">Support</span>
+          <span class="ti chev-ic" data-icon="chevronRight"></span>
+        </div>
+        <div class="set-row" id="rowAbout">
+          <span class="ti" data-icon="info"></span>
+          <span class="set-label" data-i18n="about">About App</span>
+          <span class="ti chev-ic" data-icon="chevronRight"></span>
+        </div>
+      </div>
+      <div class="card about" id="aboutCard" hidden>
+        <img src="assets/app_icon.png" alt="">
+        <h3>TS Web Studio</h3>
+        <p class="muted">Web Tools • Scripts • Services · v1.0 · Free</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-btn on" data-tab="home"><span class="ti" data-icon="home"></span><span data-i18n="navHome">Home</span></button>
+    <button class="nav-btn" data-tab="tools"><span class="ti" data-icon="box"></span><span data-i18n="navTools">Tools</span></button>
+    <button class="nav-btn" data-tab="scripts"><span class="ti" data-icon="code"></span><span data-i18n="navScripts">Scripts</span></button>
+    <button class="nav-btn" data-tab="favorites"><span class="ti" data-icon="heart"></span><span data-i18n="navFav">Favorites</span></button>
+    <button class="nav-btn" data-tab="profile"><span class="ti" data-icon="user"></span><span data-i18n="navProfile">Profile</span></button>
+  </nav>
+
+  <!-- NOTIFICATIONS SHEET -->
+  <div class="modal" id="notifModal" hidden>
+    <div class="sheet">
+      <div class="sheet-head"><h3 data-i18n="notifications">Notifications</h3><button class="bar-btn" id="notifClose" aria-label="Close"><span class="ti" data-icon="x"></span></button></div>
+      <div class="list" id="notifList"></div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+</div>
+<script src="js/app.js"></script>
+</body>
+</html>

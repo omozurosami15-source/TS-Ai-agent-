@@ -6,7 +6,7 @@ import android.content.Context
 object Persona {
     /** Empty unless companion mode is on, the plan allows it and owner mode is unlocked. */
     fun companionBlock(act: Context): String {
-        val prefs = act.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+        val prefs = Profiles.prefs(act)
         if (!Entitlements.companion(act) || !FeatureSwitches.visible(act, FeatureSwitches.COMPANION) || !prefs.getBoolean("comp_on", false) || !OwnerAuth.unlocked(act)) return ""
         val owner = Entitlements.isOwner(act)
         val custom = prefs.getString("comp_name", "")?.trim().orEmpty()

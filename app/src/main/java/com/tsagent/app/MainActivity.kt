@@ -71,7 +71,7 @@ class MainActivity : Activity() {
     private var tts: TextToSpeech? = null
     private var recognizer: SpeechRecognizer? = null
     private val main = Handler(Looper.getMainLooper())
-    private val prefs by lazy { getSharedPreferences("cfg", Context.MODE_PRIVATE) }
+    private val prefs by lazy { Profiles.prefs(this) }
     private val buf = SpannableStringBuilder()
     private var pendingAttachment: File? = null
     private var planMode = false
@@ -144,7 +144,7 @@ class MainActivity : Activity() {
                 else pl.ifEmpty { "free" }.uppercase(Locale.US)
             statusPanel.set(String.format(Locale.US, "%02d:%02d:%02d", s / 3600, s / 60 % 60, s % 60), on,
                 if (!OwnerAuth.isSet(this@MainActivity)) "TAP TO SET" else if (OwnerAuth.unlocked(this@MainActivity)) "ON" else "LOCKED",
-                planName, prefs.getString("coins_text", "not linked") ?: "not linked",
+                planName, Entitlements.coinsLabel(this@MainActivity),
                 if (prefs.getBoolean("comp_on", false) && OwnerAuth.unlocked(this@MainActivity)) "ON" else "OFF")
             main.postDelayed(this, 1000)
         }
@@ -152,6 +152,24 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         Theme.init(this)
+        CrashLog.install(this)
+        Entitlements.ensureTrial(this)
+        if (intent?.getBooleanExtra("open_settings", false) == true) main.post { showSettings() }
+        intent?.getStringExtra("open_page")?.let { page ->
+            main.post {
+                when (page) {
+                    "PROFILE" -> openPage(Pg.PROFILE)
+                    "VOICE" -> openPage(Pg.VOICE)
+                    "TOOLS" -> openPage(Pg.TOOLS)
+                    "HISTORY" -> openPage(Pg.HISTORY)
+                    "SETTINGS" -> showSettings()
+                    else -> {}
+                }
+            }
+        }
+        AutoRestore.startIfDue(this)
+        Voice.init(this)
+        MealReminders.arm(this)
         super.onCreate(savedInstanceState)
         java.io.File(filesDir, "trace.txt").writeText("")
         trace("onCreate start")
@@ -299,15 +317,20 @@ class MainActivity : Activity() {
         // ===== Home screen (follows the Figma design) =====
         // header: photo, name, tagline, SETTINGS and SETUP
         val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        header.addView(AvatarView(this), LinearLayout.LayoutParams(dp(74), dp(74)).apply { marginEnd = dp(8) })
+        // the robot logo in a glowing ring, as in the reference design
+        val robotLogo = android.widget.ImageView(this).apply {
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER; setPadding(dp(6), dp(6), dp(6), dp(6))
+            background = NeonBg(Theme.G, 0xDD02100A.toInt(), 40f, 1.6f)
+            val bmp = try { assets.open("icons/robot_logo.png").use { android.graphics.BitmapFactory.decodeStream(it) } } catch (e: Exception) { null }
+            if (bmp != null) setImageBitmap(bmp)
+        }
+        header.addView(robotLogo, LinearLayout.LayoutParams(dp(68), dp(68)).apply { marginEnd = dp(10) })
         val titleCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val gt = GlitchTitle(this, "MISS SARA")
+        val gt = GlitchTitle(this, "TS Agent")
         titleView = gt
         titleCol.addView(gt)
         titleCol.addView(TextView(this).apply {
-            val sp = SpannableStringBuilder("Your AI Assistant ").append(Glyphs.span(this@MainActivity, Glyphs.HEART, Theme.M))
-            sp.setSpan(ForegroundColorSpan(Theme.M), sp.length - 1, sp.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            text = sp; textSize = 12.5f; setTextColor(Theme.C); typeface = Typeface.DEFAULT_BOLD; maxLines = 1
+            text = "Your AI Assistant & Productivity Hub"; textSize = 12f; setTextColor(Theme.DIM); typeface = Typeface.DEFAULT; maxLines = 1
         })
         header.addView(titleCol, LinearLayout.LayoutParams(0, -2, 1f))
         val btnBox = LinearLayout(this).apply {
@@ -338,8 +361,90 @@ class MainActivity : Activity() {
         })
         pressFx(setupBtn)
         btnBox.addView(setupBtn, LinearLayout.LayoutParams(-1, -2))
-        header.addView(btnBox)
+        // side drawer: SETTINGS, SETUP and the page buttons live here, not on the home screen
+        val drawer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(18), dp(14), dp(18))
+            background = NeonBg(Theme.G, 0xF502100A.toInt(), 10f)
+        }
+        val drawerLp = { LinearLayout.LayoutParams(-1, dp(58)).apply { bottomMargin = dp(8) } }
+        val drawerPanel = FrameLayout(this).apply { visibility = View.GONE }
+        drawerPanel.addView(View(this).apply { setBackgroundColor(0x99000000.toInt()); setOnClickListener { drawerPanel.visibility = View.GONE } }, FrameLayout.LayoutParams(-1, -1))
+        drawerPanel.addView(ScrollView(this).apply { setBackgroundColor(0x00000000); addView(drawer) }, FrameLayout.LayoutParams(dp(290), -1, Gravity.START))
+        root.addView(drawerPanel, FrameLayout.LayoutParams(-1, -1))
+        drawer.addView(TextView(this).apply { text = "MENU"; textSize = 14f; setTextColor(Theme.G); typeface = Typeface.DEFAULT_BOLD; setPadding(dp(4), 0, 0, dp(12)) })
+        drawer.addView(btnBox, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+        val menuBtn = TextView(this).apply {
+            text = "\u2630"; textSize = 20f; setTextColor(Theme.G); gravity = Gravity.CENTER
+            background = NeonBg(Theme.G, 0xDD02100A.toInt(), 8f, 1.4f)
+            setOnClickListener { drawerPanel.visibility = if (drawerPanel.visibility == View.GONE) View.VISIBLE else View.GONE }
+        }
+        header.addView(menuBtn, LinearLayout.LayoutParams(dp(42), dp(42)).apply { marginStart = dp(8) })
         content.addView(header)
+        // "Hello" card: a greeting and the robot, as in the reference design
+        val greet = FrameLayout(this).apply {
+            background = NeonBg(Theme.G, 0xCC02100A.toInt(), 18f, 1.6f)
+            setPadding(dp(16), dp(14), dp(12), dp(14))
+            val name = Profiles.prefs(this).getString("user_name", "")?.ifBlank { null } ?: "there"
+            addView(LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(TextView(this@MainActivity).apply { text = "Hello, $name!"; textSize = 20f; setTextColor(Theme.TX); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) })
+                addView(TextView(this@MainActivity).apply { text = "How can I help you today?"; textSize = 13f; setTextColor(Theme.DIM); setPadding(0, dp(4), 0, 0) })
+            }, FrameLayout.LayoutParams(-1, -2, Gravity.START or Gravity.CENTER_VERTICAL).apply { marginEnd = dp(96) })
+            val robotBig = android.widget.ImageView(this@MainActivity).apply {
+                scaleType = android.widget.ImageView.ScaleType.FIT_END
+                val bmp = try { assets.open("icons/robot_logo.png").use { android.graphics.BitmapFactory.decodeStream(it) } } catch (e: Exception) { null }
+                if (bmp != null) setImageBitmap(bmp)
+            }
+            addView(robotBig, FrameLayout.LayoutParams(dp(96), dp(96), Gravity.END or Gravity.CENTER_VERTICAL))
+        }
+        content.addView(greet, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10); bottomMargin = dp(6) })
+        // version and an overview of the features, shown on the home screen
+        val left = Entitlements.trialLeftMs(this) / 3600_000L
+        content.addView(TextView(this).apply {
+            text = Config.APP_LABEL + " v" + Config.APP_VERSION_NAME + "  ·  " + PlanRights.Feature.values().size + " ফিচার  ·  " +
+                (if (Entitlements.trialActive(this@MainActivity)) "৩ দিনের ফ্রি ট্রায়াল: আর $left ঘণ্টা (সব ফিচার ফ্রি)" else "ফ্রি ট্রায়াল শেষ")
+            textSize = 12f; setTextColor(Theme.C); gravity = Gravity.CENTER
+        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        // six status cards from the photo: uptime, accessibility, owner, plan, coins, companion
+        val statusBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8), dp(8), dp(8), dp(8)); background = NeonBg(Theme.G, 0xCC02100A.toInt(), 16f, 1.4f) }
+        val upMin = (android.os.SystemClock.elapsedRealtime() / 60000L)
+        val accOn = AgentService.instance != null
+        val ownerSet = prefs.getBoolean("owner_unlocked", false)
+        val coins = Entitlements.coinsLabel(this@MainActivity)
+        val companion = if (Entitlements.can(this, PlanRights.Feature.COMPANION)) "ON" else "OFF"
+        val cells = listOf(
+            "UPTIME" to "${upMin / 60}h ${upMin % 60}m", "ACCESSIBILITY" to (if (accOn) "ON" else "OFF"), "OWNER" to (if (ownerSet) "SET" else "TAP TO SET"),
+            "PLAN" to Entitlements.label(this), "COINS" to coins, "COMPANION" to companion)
+        for (row in cells.chunked(3)) {
+            statusBox.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                for ((k, v) in row) addView(LinearLayout(this@MainActivity).apply {
+                    orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(4), dp(8), dp(4), dp(8))
+                    addView(TextView(this@MainActivity).apply { text = k; textSize = 9f; setTextColor(Theme.DIM); gravity = Gravity.CENTER })
+                    addView(TextView(this@MainActivity).apply { text = v; textSize = 12f; setTextColor(Theme.G); gravity = Gravity.CENTER; typeface = Typeface.DEFAULT_BOLD })
+                }, LinearLayout.LayoutParams(0, -2, 1f))
+            }, LinearLayout.LayoutParams(-1, -2))
+        }
+        content.addView(statusBox, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        // today's numbers (no buttons): messages, replies and unpaid orders
+        val statsBox = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; setPadding(dp(12), dp(12), dp(12), dp(12))
+            background = NeonBg(Theme.C, 0xCC02100A.toInt(), 16f, 1.4f)
+        }
+        val (inc, outg, _) = try { AutoReplyService.totals(this, 1) } catch (e: Exception) { Triple(0, 0, 0) }
+        val unpaid = try { BizStore.objs(this, "biz_orders").count { !it.optBoolean("paid") } } catch (e: Exception) { 0 }
+        for ((k, v) in listOf("MESSAGES" to inc, "REPLIES" to outg, "UNPAID" to unpaid)) {
+            statsBox.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+                addView(TextView(this@MainActivity).apply { text = v.toString(); textSize = 20f; setTextColor(Theme.G); typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER })
+                addView(TextView(this@MainActivity).apply { text = k; textSize = 10f; setTextColor(Theme.DIM); gravity = Gravity.CENTER })
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+        }
+        content.addView(statsBox, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
+        content.addView(TextView(this).apply {
+            text = "Open the menu (☰) for settings, tools and every page."
+            textSize = 12f; setTextColor(Theme.DIM); gravity = Gravity.CENTER; setPadding(0, dp(4), 0, dp(12))
+        }, LinearLayout.LayoutParams(-1, -2))
         // the old "online" badge is kept (it feeds ACCESSIBILITY in the status strip)
         online = TextView(this)
 
@@ -362,40 +467,25 @@ class MainActivity : Activity() {
         // main stage: animated plan background + real 3D plan object (only with a plan) and the HUD on top
         val stageFrame = FrameLayout(this)
         plan3d = Plan3DView(this).apply { visibility = View.GONE; setBackdrop(true) }
+        stageFrame.addView(VoiceOrbView(this).apply { active = true }, FrameLayout.LayoutParams(-1, -1))
+        stageFrame.addView(TextView(this).apply {
+            text = "AI CORE"; textSize = 11f; setTextColor(Theme.G); gravity = Gravity.CENTER; setTypeface(typeface, Typeface.BOLD)
+            setPadding(dp(10), dp(6), dp(10), dp(6)); background = NeonBg(Theme.G, 0xCC02100A.toInt(), 14f, 1.4f)
+        }, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = dp(10); marginEnd = dp(10) })
         stageFrame.addView(plan3d, FrameLayout.LayoutParams(-1, -1))
         reviewBtn = TextView(this).apply {
             text = "REVIEW  ›"; typeface = Typeface.DEFAULT_BOLD; textSize = 12f; setTextColor(Color.WHITE)
             setPadding(dp(10), dp(6), dp(10), dp(6)); visibility = View.GONE
             background = NeonBg(Theme.C, 0xDD02100A.toInt(), 8f, 1.4f)
             setOnClickListener {
-                if (Entitlements.can(this@MainActivity, PlanRights.Feature.PREMIUM_DESIGN)) { when (Entitlements.dashboardPlanNumber(this@MainActivity)) {
-                    1 -> startActivity(Intent(this@MainActivity, PremiumActivity::class.java))
-                    2 -> startActivity(Intent(this@MainActivity, PlanTwoActivity::class.java))
-                    3 -> startActivity(Intent(this@MainActivity, PlanThreeActivity::class.java))
-                    4 -> startActivity(Intent(this@MainActivity, PlanFourActivity::class.java))
-                    5 -> startActivity(Intent(this@MainActivity, PlanFiveActivity::class.java))
-                    6 -> startActivity(Intent(this@MainActivity, PlanSixActivity::class.java))
-                    7 -> startActivity(Intent(this@MainActivity, PlanSevenActivity::class.java))
-                    8 -> startActivity(Intent(this@MainActivity, PlanEightActivity::class.java))
-                    9 -> startActivity(Intent(this@MainActivity, PlanNineActivity::class.java))
-                    10 -> startActivity(Intent(this@MainActivity, PlanTenActivity::class.java))
-                    11 -> startActivity(Intent(this@MainActivity, PlanElevenActivity::class.java))
-                    12 -> startActivity(Intent(this@MainActivity, PlanTwelveActivity::class.java))
-                    13 -> startActivity(Intent(this@MainActivity, PlanThirteenActivity::class.java))
-                    14 -> startActivity(Intent(this@MainActivity, PlanFourteenActivity::class.java))
-                    15 -> startActivity(Intent(this@MainActivity, PlanFifteenActivity::class.java))
-                    16 -> startActivity(Intent(this@MainActivity, PlanSixteenActivity::class.java))
-                    17 -> startActivity(Intent(this@MainActivity, PlanSeventeenActivity::class.java))
-                    else -> openPlanReview()
-                } }
-                else openPlanReview()
+                startActivity(Intent(this@MainActivity, PremiumActivity::class.java))
             }
         }
-        stageFrame.addView(reviewBtn, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { topMargin = dp(8); marginStart = dp(8) })
+        drawer.addView(reviewBtn, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         planThemeLabel = TextView(this).apply {
             textSize = 9f; typeface = mono; setTextColor(Theme.C)
             setPadding(dp(7), dp(4), dp(7), dp(4)); alpha = 0f
-            background = GradientDrawable().apply { setColor(0xAA00120C.toInt()); setStroke(dp(1), Theme.C); cornerRadius = dp(5).toFloat() }
+            background = Glow.wrap(GradientDrawable().apply { setColor(0xAA00120C.toInt()); setStroke(dp(1), Theme.C); cornerRadius = dp(5).toFloat() }, Theme.C)
         }
         stage = StageView(this)
         stage.onNode = { i ->
@@ -496,12 +586,12 @@ class MainActivity : Activity() {
         }
         val nav = LinearLayout(this).apply { setPadding(0, dp(6), 0, 0) }
         val navLp = { LinearLayout.LayoutParams(0, dp(64), 1f).apply { marginEnd = dp(4) } }
-        nav.addView(navBtn("HOME", 0xFF2D8CFF.toInt(), NavIconView(this, 0, 0xFF5AA9FF.toInt()), true) { openPage(Pg.NONE); flashIn(stage) }, navLp())
-        nav.addView(navBtn("VOICE MODE", 0xFFD13CFF.toInt(), mic, false) { openPage(Pg.VOICE) }, navLp())
-        nav.addView(navBtn("AI TOOLS", 0xFF28E070.toInt(), NavIconView(this, 1, 0xFF3DF08A.toInt()), false) { openPage(Pg.TOOLS) }, navLp())
-        nav.addView(navBtn("HISTORY", 0xFFFFA726.toInt(), NavIconView(this, 2, 0xFFFFB84D.toInt()), false) { openPage(Pg.HISTORY) }, navLp())
-        nav.addView(navBtn("PROFILE", 0xFF22D3EE.toInt(), NavIconView(this, 3, 0xFF3FE0F5.toInt()), false) { openPage(Pg.PROFILE) }, navLp().apply { marginEnd = 0 })
-        content.addView(nav)
+        drawer.addView(navBtn("HOME", 0xFF2D8CFF.toInt(), NavIconView(this, 0, 0xFF5AA9FF.toInt()), true) { openPage(Pg.NONE); flashIn(stage) }, drawerLp())
+        if (HomeLayout.isShown(this, "VOICE")) drawer.addView(navBtn("VOICE MODE", 0xFFD13CFF.toInt(), mic, false) { openPage(Pg.VOICE) }, drawerLp())
+        if (HomeLayout.isShown(this, "ACADEMY")) drawer.addView(navBtn("LEARNING ACADEMY", 0xFF3EE6FF.toInt(), NavIconView(this, 2, 0xFF3EE6FF.toInt()), false) { startActivity(Intent(this, CourseActivity::class.java)) }, drawerLp())
+        if (HomeLayout.isShown(this, "AITOOLS")) drawer.addView(navBtn("AI TOOLS", 0xFF28E070.toInt(), NavIconView(this, 1, 0xFF3DF08A.toInt()), false) { openPage(Pg.TOOLS) }, drawerLp())
+        if (HomeLayout.isShown(this, "HISTORY")) drawer.addView(navBtn("HISTORY", 0xFFFFA726.toInt(), NavIconView(this, 2, 0xFFFFB84D.toInt()), false) { openPage(Pg.HISTORY) }, drawerLp())
+        if (HomeLayout.isShown(this, "PROFILE")) drawer.addView(navBtn("PROFILE", 0xFF22D3EE.toInt(), NavIconView(this, 3, 0xFF3FE0F5.toInt()), false) { openPage(Pg.PROFILE) }, drawerLp().apply { marginEnd = 0 })
         content.addView(TextView(this).apply {
             text = "──────   TS Agent v16  •  Smart AI for You   ──────"
             textSize = 10.5f; setTextColor(Theme.C); gravity = Gravity.CENTER; typeface = Typeface.DEFAULT_BOLD
@@ -768,7 +858,7 @@ class MainActivity : Activity() {
         val motion = if (prefs.getBoolean("reduce_motion", false)) "ON" else "OFF"
         val float = if (prefs.getBoolean("float", true)) "ON" else "OFF"
         val style = if (prefs.getString("design_style", "photo") == "video") "VIDEO" else "PHOTO"
-        val items = arrayOf("Reduce motion: $motion", "Floating assistant bubble: $float", "Restore default home", "Plan design set: $style (tap to change)", "Theme: " + (if (Theme.light) "LIGHT" else "DARK") + " (tap to change)")
+        val items = arrayOf("Reduce motion: $motion", "Floating assistant bubble: $float", "Restore default home", "Plan design set: $style (tap to change)", "Theme: " + (if (Theme.light) "LIGHT" else "DARK") + " (tap to change)", "Colour style: " + Theme.styleNames[Theme.style] + " (tap to change)")
         NeonMenu.show(this, "Appearance", items) { i ->
             when (i) {
                 0 -> { prefs.edit().putBoolean("reduce_motion", !prefs.getBoolean("reduce_motion", false)).apply(); pgAppearance() }
@@ -781,6 +871,7 @@ class MainActivity : Activity() {
                 2 -> confirmRestoreHome()
                 3 -> { prefs.edit().putString("design_style", if (prefs.getString("design_style", "photo") == "video") "photo" else "video").apply(); pgAppearance() }
                 4 -> { Theme.toggle(this); recreate() }
+                5 -> { Theme.nextStyle(this); recreate() }
             }
         }
     }
@@ -1486,7 +1577,7 @@ class MainActivity : Activity() {
     private fun styleSettings(v: View) {
         when (v) {
             is Button -> {
-                v.background = GradientDrawable().apply { setColor(0x1A00FF9C.toInt()); setStroke(dp(1), Theme.C); cornerRadius = dp(8).toFloat() }
+                v.background = Glow.wrap(GradientDrawable().apply { setColor(0x1A00FF9C.toInt()); setStroke(dp(1), Theme.C); cornerRadius = dp(8).toFloat() }, Theme.C)
                 v.setTextColor(Theme.C)
                 v.textSize = 12f
                 v.isAllCaps = false
@@ -1495,7 +1586,7 @@ class MainActivity : Activity() {
                 v.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) }
             }
             is EditText -> {
-                v.background = GradientDrawable().apply { setColor(0xCC02100A.toInt()); setStroke(dp(1), Theme.DIM); cornerRadius = dp(8).toFloat() }
+                v.background = Glow.wrap(GradientDrawable().apply { setColor(0xCC02100A.toInt()); setStroke(dp(1), Theme.DIM); cornerRadius = dp(8).toFloat() }, Theme.DIM)
                 v.textSize = 13f
                 v.setPadding(dp(12), dp(10), dp(12), dp(10))
                 v.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) }
@@ -1680,7 +1771,7 @@ class MainActivity : Activity() {
             val ed = prefs.edit()
             if (api.text.isNotBlank()) ed.putString("apikey", api.text.toString().trim())
             listOf("openai" to keyOpenai, "gemini" to keyGemini, "grok" to keyGrok, "custom" to keyCustom)
-                .forEach { (p, f) -> if (f.text.isNotBlank()) ed.putString("key_$p", mergedKeys("key_$p", f.text.toString())) }
+                .forEach { (p, f) -> if (f.text.isNotBlank()) ed.putString("key_$p", "enc:" + SecretVault.encryptString(mergedKeys("key_$p", f.text.toString()))) }
             ed.putString("llm_base", baseCustom.text.toString().trim())
             ed.apply()
         }
@@ -1983,7 +2074,7 @@ class MainActivity : Activity() {
                 val ed = prefs.edit()
                 if (api.text.isNotBlank()) ed.putString("apikey", api.text.toString().trim())
                 listOf("openai" to keyOpenai, "gemini" to keyGemini, "grok" to keyGrok, "custom" to keyCustom)
-                    .forEach { (p, f) -> if (f.text.isNotBlank()) ed.putString("key_$p", mergedKeys("key_$p", f.text.toString())) }
+                    .forEach { (p, f) -> if (f.text.isNotBlank()) ed.putString("key_$p", "enc:" + SecretVault.encryptString(mergedKeys("key_$p", f.text.toString()))) }
                 ed.putString("llm_base", baseCustom.text.toString().trim())
                 ed.putString("token", tok.text.toString().trim())
                 ed.putString("chat", chat.text.toString().trim())

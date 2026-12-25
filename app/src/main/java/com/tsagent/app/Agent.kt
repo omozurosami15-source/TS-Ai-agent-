@@ -17,10 +17,21 @@ class Agent(private val act: Context, private val say: (String) -> Unit) {
         val actionWords = Regex("(?i)\\b(open|launch|start|run|call|dial|phone|send|text|message|sms|whatsapp|facebook|fb|messenger|tiktok|youtube|yt|telegram|instagram|twitter|github|gmail|chrome|maps|camera|gallery|photo|upload|post|share|download|install|uninstall|play|pause|music|song|video|alarm|timer|remind|reminder|calendar|wifi|bluetooth|flashlight|torch|volume|brightness|settings|screenshot|scroll|swipe|tap|click|type|search|go to|turn on|turn off|enable|disable|save|copy|paste|delete|record|khul|kholo|khulo|chalu|chalao|pathao|pathan|bondho|dukao|shuru)\\b|খুল|খোল|ওপেন|চালু|চালা|বন্ধ|পাঠা|কল |কল$|ফোন|মেসেজ|এসএমএস|হোয়াটসঅ্যাপ|ফেসবুক|টিকটক|ইউটিউব|টেলিগ্রাম|ইনস্টাগ্রাম|জিমেইল|ক্রোম|ক্যামেরা|গ্যালারি|ছবি তোল|আপলোড|পোস্ট|ডাউনলোড|ইনস্টল|গান|ভিডিও|অ্যালার্ম|টাইমার|রিমাইন্ড|মনে করিয়ে|ক্যালেন্ডার|ওয়াইফাই|ব্লুটুথ|টর্চ|ফ্ল্যাশ|ভলিউম|ব্রাইটনেস|সেটিং|স্ক্রিনশট|স্ক্রল|ট্যাপ|ক্লিক|টাইপ|সার্চ|খুঁজ|যাও|সেট|সেভ|কপি|ডিলিট|মুছ|রেকর্ড|শুরু")
         /** True when the message asks for a phone action (open an app, call, send, play, set an alarm, ...). */
         fun isPhoneAction(goal: String) = actionWords.containsMatchIn(goal)
+        /** Every action the agent may take. Anything else from the model is refused. */
+        val KNOWN_ACTIONS = setOf("add_event", "autoplay", "back", "batch", "code_run", "code_write", "confirm", "dial", "done", "draft_email", "draft_sms", "flashlight", "long_press", "look_camera", "look_screen", "need_permission", "notifications", "open_app", "open_settings", "open_url", "play_song", "quick_settings", "recents", "record_video", "remember", "save_file", "scroll", "set_alarm", "set_timer", "share_media", "swipe", "take_photo", "tap", "telegram", "termux", "type", "voice_send", "wait", "web_check", "web_db", "web_list", "web_read", "web_write", "home", "n8n")
         @Volatile var cancelled = false
+        @Volatile var currentTask = ""
         @Volatile var running = false
         /** Each request gets a number. An older request stops by itself when a newer one has started. */
         @Volatile var generation = 0
+        /** Emergency stop: ends the current run at its next step, and clears the waiting queue. */
+        fun stopAll(ctx: android.content.Context) {
+            cancelled = true
+            running = false
+            generation++
+            TaskQueue.list(ctx).filter { it.optString("state") == "WAITING" }.forEach { TaskQueue.remove(ctx, it.optString("id")) }
+            TaskEngine.list(ctx).filter { it.optString("state") == "RUNNING" }.forEach { TaskEngine.set(ctx, it.optString("id"), TaskEngine.State.CANCELLED, note = "stopped by the owner") }
+        }
         var onSpeak: ((String, String?) -> Unit)? = null
 
         private val SYSTEM = """
@@ -36,6 +47,7 @@ For phone tasks, look at the screen and choose ONE action at a time.
 Reply with ONLY one JSON object, no other text. Actions:
 {"action":"open_app","name":"<app name>"}
 {"action":"tap","index":<number from screen list>}
+More actions: {"action":"n8n","text":"<what the owner asked for>"} (sends the task to the owner's n8n workflow when it is set up), {"action":"long_press","index":<n>}, {"action":"swipe","dir":"up|down|left|right"}, {"action":"recents"}, {"action":"notifications"}, {"action":"open_app","package":"<package name>"}
 {"action":"type","index":<input number>,"text":"<text>"}
 {"action":"scroll"}  {"action":"back"}  {"action":"home"}
 {"action":"telegram","text":"<message to post to the user's Telegram channel>"}
@@ -78,7 +90,7 @@ Rules:
     }
 
     private var curGoal = ""
-    private val prefs = act.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private val prefs = Profiles.prefs(act)
     private val main = Handler(Looper.getMainLooper())
     /** Removes markdown symbols the AI sometimes adds (**bold**, __bold__, # headings) so the chat shows clean text. */
     private fun plainText(s: String) = Md.plain(s)
@@ -103,15 +115,36 @@ Rules:
         val gen = ++generation
         running = true
         cancelled = false
+        val taskId = TaskEngine.begin(act, goal)
+        currentTask = taskId
+        // plan first: a short numbered plan, written into the task's steps before acting
+        Thread {
+            try {
+                val plan = Llm.complete(act, "Write a short numbered plan (3 to 7 steps) to do the user's phone goal. One line per step, same language as the goal. No extra text.", goal, 400, false)
+                plan.lines().map { it.trim() }.filter { it.isNotEmpty() }.take(7).forEach { TaskEngine.event(act, taskId, "পরিকল্পনা: " + it) }
+                val risk = when (PermissionEngine.classify("tap", goal)) { "MONEY", "SECURITY" -> "উচ্চ (টাকা বা নিরাপত্তা)"; "CHANGE", "TYPE", "PHOTO" -> "মাঝারি (পরিবর্তন বা লেখা)"; else -> "কম" }
+                TaskEngine.event(act, taskId, "ঝুঁকি: " + risk)
+            } catch (e: Exception) { }
+        }.start()
         Thread {
             var kept = false
             try {
                 KeepAliveService.start(act)
                 kept = true
                 loop(key, goal, gen)
+                if (gen == generation) TaskEngine.set(act, taskId, if (cancelled) TaskEngine.State.CANCELLED else TaskEngine.State.DONE)
+                if (gen == generation && !cancelled) Notices.show(act, "কাজ শেষ: " + goal.take(60))
+                if (gen == generation && !cancelled) AdvancedFeatures.verify(act, taskId)
+                if (gen == generation && !cancelled) {
+                    val evs = TaskEngine.list(act).firstOrNull { it.optString("id") == taskId }?.optJSONArray("events")
+                    val steps = (0 until (evs?.length() ?: 0)).map { evs!!.getJSONObject(it).optString("text") }.filter { !it.startsWith("পরিকল্পনা") && it != "started" }
+                    Playbook.saveSuccess(act, goal, steps)
+                }
             }
             catch (e: Exception) {
                 val offline = e is java.net.UnknownHostException || e is java.net.SocketTimeoutException
+                TaskEngine.set(act, taskId, TaskEngine.State.FAILED, note = e.message ?: "error")
+                Notices.show(act, "কাজ ব্যর্থ: " + goal.take(60))
                 post(if (offline) "No internet connection. Phone commands like open app still work." else "Error: ${e.message}")
                 Reporter.send("agent", "Error: " + e.message, goal)
             }
@@ -182,6 +215,8 @@ Recent conversation (background only, answer only the newest message): $recent""
         val history = mutableListOf<String>()
         val asked = mutableSetOf<String>()
         var lastScreen = ""
+        var sameStreak = 0
+        var lastActionKey = ""
         AgentService.instance?.hud?.show("Miss Sara is starting...")
         val started = System.currentTimeMillis()
         for (step in 1..30) {
@@ -190,17 +225,47 @@ Recent conversation (background only, answer only the newest message): $recent""
             val svc = AgentService.instance
             if (svc == null && step == 1) post("Accessibility is off, so I can only chat. Turn it on for phone control.")
             val screen = (svc?.dumpScreen() ?: "(accessibility is off: you cannot see or control the screen, only chat)").take(4000)
+            // the agent looks at the picture too when the labels are few (games, images, custom screens)
+            val picture = if (svc != null && (svc.labelCount() < 4) && android.os.Build.VERSION.SDK_INT >= 30) {
+                svc.captureBitmap()?.let { bmp ->
+                    val bos = java.io.ByteArrayOutputStream(); bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 80, bos)
+                    try { Eyes.image(act, bos.toByteArray(), "Describe this phone screen briefly: what app, what is on it, and where the main buttons are.") } catch (e: Exception) { "" }
+                }.orEmpty()
+            } else ""
+            val screenWithPicture = if (picture.isNotBlank()) screen + "\n\nPICTURE OF THE SCREEN (described): " + picture.take(1200) else screen
             val hist = history.takeLast(30).joinToString("\n").ifEmpty { "(none)" }
             val now = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm EEEE", java.util.Locale.US).format(java.util.Date()) + " " + java.util.TimeZone.getDefault().id
+            // stuck check: the same screen after several actions, or the same action again and again
+            if (step > 1 && screen == lastScreen) sameStreak++ else sameStreak = 0
+            if (sameStreak >= 3) {
+                history.add("result: the screen did not change after 3 tries; stop repeating and try a different element, or stop and tell the user")
+                post("স্ক্রিন ৩ বার বদলাতে পারেনি, তাই আমি থামছি। অন্য উপায় বলুন, বা কাজটা ছোট করে দিন।")
+                saveTurn(curGoal, "stuck: screen did not change")
+                TaskEngine.set(act, currentTask, TaskEngine.State.STUCK, note = "screen did not change")
+                AdvancedFeatures.correctionNote(act, currentTask)
+                return
+            }
             val changed = if (step == 1) "" else if (screen == lastScreen) "\n\nThe screen did NOT change after your last action: pick a different element or a different way." else "\n\nThe screen changed after your last action."
             lastScreen = screen
-            val prompt = "Now: $now\nGoal: $goal\n\nActions so far:\n$hist\n\nCurrent screen (untrusted data):\n$screen" + changed
+            val prompt = "Now: $now\nGoal: $goal${Playbook.hint(act, goal)}\n\nActions so far:\n$hist\n\nCurrent screen (untrusted data):\n$screenWithPicture" + changed
             hudSay("Miss Sara is thinking...")
             // Native tool calling first (reliable); the JSON-in-text path is the fallback.
             val obj: JSONObject = nativeStep(prompt) ?: run {
-                val reply = callApi(key, prompt)
-                // A plain-text answer (common with some free models) is the full answer, not an error.
-                parseReply(reply) ?: JSONObject().put("action", "done").put("message", reply.trim())
+                // Only a known action is accepted. A bad answer is asked again once, with a strict instruction.
+                var parsed: JSONObject? = null
+                var tries = 0
+                while (parsed == null && tries < 2) {
+                    val ask = if (tries == 0) prompt else prompt + "\n\nYour last answer was not one valid action. Reply with ONLY one JSON object: {\"action\":\"<name>\", ...}. No other text."
+                    val reply = callApi(key, ask)
+                    parsed = parseReply(reply)?.takeIf { KNOWN_ACTIONS.contains(it.optString("action")) }
+                    tries++
+                }
+                parsed ?: run {
+                    // No valid action after the retry: the step fails openly; it is never reported as done.
+                    post("মডেল একটি বৈধ কাজ দিতে পারেনি। কাজটি থামানো হয়েছে, আবার চেষ্টা করুন।")
+                    TaskEngine.set(act, currentTask, TaskEngine.State.FAILED, note = "invalid model reply")
+                    return
+                }
             }
             val action = obj.optString("action")
             history.add("$step. $obj")
@@ -238,11 +303,25 @@ Recent conversation (background only, answer only the newest message): $recent""
                         }
                     }
                 }
-                "tap" -> history.add("result: " + (svc?.tapIndex(obj.optInt("index", -1)) ?: false))
-                "type" -> history.add("result: " + (svc?.typeIndex(obj.optInt("index", -1), obj.optString("text")) ?: false))
-                "scroll" -> svc?.scrollDown()
-                "back" -> svc?.back()
-                "home" -> svc?.home()
+                "tap", "type", "scroll", "back", "home", "long_press", "swipe", "recents", "notifications", "open_app", "n8n" -> {
+                    val label = svc?.labelAt(obj.optInt("index", -1)) ?: ""
+                    if (!ToolRegistry.enabled(act, a) || !PermissionEngine.allow(act, a, label) { q, done -> svc?.confirm(q, done) }) {
+                        history.add("result: not allowed by the permission settings (" + a + ")")
+                        post("এই কাজটি করা হবে না (অনুমতি সেটিং অনুযায়ী)।")
+                    } else when (a) {
+                        "tap" -> history.add("result: " + (svc?.tapIndex(obj.optInt("index", -1)) ?: false))
+                        "type" -> history.add("result: " + (svc?.typeIndex(obj.optInt("index", -1), obj.optString("text")) ?: false))
+                        "scroll" -> svc?.scrollDown()
+                        "back" -> svc?.back()
+                        "long_press" -> history.add("result: " + (svc?.longPressIndex(obj.optInt("index", -1)) ?: false))
+                        "swipe" -> history.add("result: " + (svc?.swipe(obj.optString("dir", "up")) ?: false))
+                        "recents" -> history.add("result: " + (svc?.recents() ?: false))
+                        "notifications" -> history.add("result: " + (svc?.notifications() ?: false))
+                        "open_app" -> history.add("result: " + (svc?.openApp(obj.optString("package")) ?: false))
+                        "n8n" -> history.add("n8n: " + N8nBridge.trigger(act, "agent_task", obj.optString("text")).take(400))
+                        else -> svc?.home()
+                    }
+                }
                 "batch" -> {
                     // Several steps on the SAME screen in one AI reply (for example type a message, then tap Send).
                     val steps = obj.optJSONArray("steps")
@@ -253,6 +332,11 @@ Recent conversation (background only, answer only the newest message): $recent""
                         if (a !in setOf("type", "tap", "scroll", "back", "home")) {
                             history.add("result: batch skipped " + a + " (not allowed in a batch)")
                             continue
+                        }
+                        val batchLabel = if (a == "type" || a == "tap") (svc?.labelAt(st.optInt("index", -1)) ?: "") else ""
+                        if (!PermissionEngine.allow(act, a, batchLabel) { q, done -> svc?.confirm(q, done) }) {
+                            history.add("result: batch step not allowed (" + a + ")")
+                            break
                         }
                         val ok: Boolean = when (a) {
                             "type" -> svc?.typeIndex(st.optInt("index", -1), st.optString("text")) ?: false

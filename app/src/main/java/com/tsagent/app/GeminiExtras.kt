@@ -7,7 +7,7 @@ import org.json.JSONObject
 
 /** Gemini features: deep thinking, live web search (Google Search grounding), and reading PDFs and images directly. */
 object Gemini {
-    private fun p(ctx: Context) = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private fun p(ctx: Context) = Profiles.prefs(ctx)
 
     fun textPart(s: String): JSONObject = JSONObject().put("text", s)
     fun inlinePart(mime: String, bytes: ByteArray): JSONObject =

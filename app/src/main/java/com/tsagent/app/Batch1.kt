@@ -4,7 +4,7 @@ import android.content.Context
 
 /** Batch 1 of the phone helpers: reply draft (you approve), expense notes, storage report. */
 object Batch1 {
-    private fun p(ctx: Context) = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private fun p(ctx: Context) = Profiles.prefs(ctx)
 
     /** Writes a short reply to the last chat message. Shows it; nothing is sent. */
     fun draft(ctx: Context, onText: (String) -> Unit) {

@@ -16,7 +16,7 @@ import org.json.JSONArray
 
 /** Background mode: a foreground service that stays alive, so scheduled posts, actions, the briefing and auto reply keep working with the app closed. */
 object BackgroundMode {
-    private fun p(ctx: Context) = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private fun p(ctx: Context) = Profiles.prefs(ctx)
     fun enabled(ctx: Context) = p(ctx).getBoolean("bg_on", false)
 
     fun setEnabled(ctx: Context, on: Boolean) {

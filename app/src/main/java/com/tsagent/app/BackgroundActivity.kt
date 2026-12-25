@@ -18,9 +18,9 @@ import android.widget.Toast
 
 /** Background mode page: turn it on, allow it to run without battery limits, and allow notifications. */
 class BackgroundActivity : Activity() {
-    private val green = 0xFF00FF9C.toInt()
-    private val cyan = 0xFF00E5FF.toInt()
-    private val amber = 0xFFFFB02E.toInt()
+    private val green = Theme.G
+    private val cyan = Theme.C
+    private val amber = Theme.A
     private lateinit var col: LinearLayout
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
@@ -35,16 +35,48 @@ class BackgroundActivity : Activity() {
 
     private fun draw() {
         col.removeAllViews()
-        col.addView(text("BACKGROUND MODE", 20f, green, true).apply { typeface = Typeface.MONOSPACE })
+        col.addView(AppUi.header(this, "Background Mode", "Neon tools for your phone.", { finish() }))
         col.addView(text("Keeps scheduled posts, calls, emails, the morning briefing and auto reply running when the app is closed. A notification stays on while it runs.", 13f, 0xFF9BB5A8.toInt()).apply { setPadding(0, dp(4), 0, dp(12)) })
 
         val on = BackgroundMode.enabled(this)
-        col.addView(button(if (on) "BACKGROUND MODE: ON (tap to turn off)" else "BACKGROUND MODE: OFF (tap to turn on)", if (on) green else 0xFFFF3B5C.toInt()) {
-            if (!on && !notificationsAllowed()) { askNotifications(); return@button }
-            BackgroundMode.setEnabled(this, !on); draw()
-        })
+        // the big power ring from the sheet, with a glow; tap it to turn on or off
+        val ring = TextView(this).apply {
+            text = "\u23FB"; textSize = 60f; gravity = android.view.Gravity.CENTER
+            setTextColor(if (on) Theme.G else Theme.DIM); setShadowLayer(if (on) 26f else 0f, 0f, 0f, Theme.G)
+            background = Glow.wrap(GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x66120C2A); setStroke(dp(4), if (on) Theme.G else Theme.DIM) }, if (on) Theme.G else Theme.DIM)
+            setOnClickListener {
+                if (!on && !notificationsAllowed()) { askNotifications(); return@setOnClickListener }
+                BackgroundMode.setEnabled(this@BackgroundActivity, !on); draw()
+            }
+        }
+        col.addView(ring, LinearLayout.LayoutParams(dp(170), dp(170)).apply { gravity = android.view.Gravity.CENTER_HORIZONTAL; topMargin = dp(12) })
+        val service = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL; setPadding(dp(14), dp(12), dp(14), dp(12))
+            background = Glow.wrap(GradientDrawable().apply { setColor(0x66120C2A); setStroke(dp(2), Theme.G); cornerRadius = dp(18).toFloat() }, Theme.G)
+            addView(TextView(this@BackgroundActivity).apply { text = "\u266A"; textSize = 26f; setTextColor(Theme.G); gravity = android.view.Gravity.CENTER }, LinearLayout.LayoutParams(dp(44), dp(44)))
+            addView(LinearLayout(this@BackgroundActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(TextView(this@BackgroundActivity).apply { text = if (on) "Service Active" else "Service Off"; textSize = 16f; setTextColor(Theme.G); setTypeface(typeface, Typeface.BOLD) })
+                addView(TextView(this@BackgroundActivity).apply { text = "A notification stays on while it runs."; textSize = 12f; setTextColor(Theme.DIM) })
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+        }
+        col.addView(service, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        // the status pill under it, like the sheet
+        col.addView(TextView(this).apply {
+            text = if (on) "BACKGROUND MODE: ON (tap the ring to turn off)" else "BACKGROUND MODE: OFF (tap the ring to turn on)"
+            textSize = 13f; gravity = android.view.Gravity.CENTER; setTypeface(typeface, Typeface.BOLD); setTextColor(Theme.G)
+            setPadding(dp(14), dp(12), dp(14), dp(12)); background = Glow.wrap(GradientDrawable().apply { setColor(0x66120C2A); setStroke(dp(2), Theme.G); cornerRadius = dp(26).toFloat() }, Theme.G)
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
 
         val pm = getSystemService(PowerManager::class.java)
+        // the sheet's Auto Features: three switches, saved as settings
+        col.addView(text("Auto Features", 15f, Theme.TX, true).apply { setPadding(0, dp(14), 0, dp(6)) })
+        val autoPrefs = Profiles.prefs(this)
+        for ((label, key) in listOf("Auto Reply" to "auto_reply_on", "Auto Post" to "auto_post_on", "Auto Action" to "auto_action_on")) {
+            col.addView(AppUi.toggle(this, label, autoPrefs.getBoolean(key, key != "auto_action_on")) { next ->
+                autoPrefs.edit().putBoolean(key, next).apply(); draw()
+            }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        }
         val unrestricted = pm.isIgnoringBatteryOptimizations(packageName)
         col.addView(text(if (unrestricted) "Battery: unrestricted (good)" else "Battery: limited. Phones may stop background work. Allow it below.", 13f, if (unrestricted) green else amber).apply { setPadding(0, dp(10), 0, 0) })
         col.addView(button("ALLOW UNRESTRICTED BATTERY USE", cyan) {

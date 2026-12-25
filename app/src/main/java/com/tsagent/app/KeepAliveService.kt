@@ -29,6 +29,21 @@ class KeepAliveService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    private var wake: android.os.PowerManager.WakeLock? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        try {
+            wake = getSystemService(android.os.PowerManager::class.java)
+                .newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "TSAgent:work").apply { setReferenceCounted(false); acquire(6 * 60 * 60 * 1000L) }
+        } catch (e: Exception) { }
+    }
+
+    override fun onDestroy() {
+        try { wake?.let { if (it.isHeld) it.release() } } catch (e: Exception) { }
+        super.onDestroy()
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == "abort") { Agent.cancelled = true; return START_NOT_STICKY }
         getSystemService(NotificationManager::class.java)

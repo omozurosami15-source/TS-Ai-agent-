@@ -16,7 +16,7 @@ object OwnerInfo {
     }
 
     fun memory(ctx: Context): String =
-        if (OwnerAuth.unlocked(ctx)) (ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).getString("memory", "") ?: "") else ""
+        if (OwnerAuth.unlocked(ctx)) (Profiles.prefs(ctx).getString("memory", "") ?: "") else ""
 
     /** Facts only, as a block to add to a prompt. Empty when the owner is locked. */
     fun factsBlock(ctx: Context): String = facts(ctx).let { if (it.isBlank()) "" else "\n\n$it" }

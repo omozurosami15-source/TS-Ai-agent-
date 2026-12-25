@@ -18,9 +18,10 @@ class CalcActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        RecentLog.add(this, "Calculator")
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(20)) }
         setContentView(ScrollView(this).apply { setBackgroundColor(Theme.BG); addView(col) })
-        col.addView(AppUi.titleBar(this, "CALCULATOR", "Tap the keys. = gives the answer."))
+        col.addView(AppUi.header(this, "CALCULATOR", "Tap the keys. = gives the answer.", { finish() }))
         shown = TextView(this).apply { textSize = 20f; setTextColor(Theme.DIM); gravity = Gravity.END; minLines = 1; setPadding(dp(8), dp(4), dp(8), dp(4)) }
         result = TextView(this).apply { textSize = 40f; setTextColor(Theme.G); gravity = Gravity.END; setTypeface(typeface, Typeface.BOLD); minLines = 1; setPadding(dp(8), 0, dp(8), dp(14)) }
         col.addView(shown, LinearLayout.LayoutParams(-1, -2))
@@ -42,6 +43,7 @@ class CalcActivity : Activity() {
     private fun key(k: String): TextView {
         val isOp = k in listOf("÷", "×", "-", "+", "%", "=")
         val isTop = k in listOf("C", "⌫", "(", ")")
+        if (k == "=") return AppUi.solid(this, k) { press(k) }.apply { textSize = 22f; gravity = Gravity.CENTER; setTextColor(Theme.BG) }
         return AppUi.pill(this, k, false) { press(k) }.apply {
             textSize = 20f; gravity = Gravity.CENTER
             setTextColor(if (isOp) Theme.G else if (isTop) Theme.C else Theme.TX)

@@ -10,7 +10,7 @@ import java.net.URL
 import java.net.URLEncoder
 
 class CommandRunner(private val act: Context, private val say: (String) -> Unit) {
-    private val prefs = act.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private val prefs = Profiles.prefs(act)
 
     companion object {
         private val KNOWN = mapOf(
@@ -140,7 +140,7 @@ class CommandRunner(private val act: Context, private val say: (String) -> Unit)
 
         /** Blocking call: run on a background thread. */
         fun sendTelegram(ctx: Context, text: String): String {
-            val prefs = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+            val prefs = Profiles.prefs(ctx)
             val token = prefs.getString("token", null)
             val chat = prefs.getString("chat", null)
             if (token == null || chat == null) return "First run tgsetup"
@@ -356,8 +356,8 @@ class CommandRunner(private val act: Context, private val say: (String) -> Unit)
             l in setOf("daily off", "দৈনিক বন্ধ", "রোজ বন্ধ") -> say(DailyJobs.off(act))
             // Ramadan: days until it starts, prayer alarms, and turning off pet words in Ramadan.
             l in setOf("ramadan", "রোজা", "রোজা কতদিন", "রোজা কবে") -> Thread { say(Ramadan.daysUntil()) }.start()
-            l in setOf("রোজা মোড চালু", "ramadan mode on") -> { act.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE).edit().putBoolean("ramadan_mode", true).apply(); say("Ramadan mode on. I will not use pet words.") }
-            l in setOf("রোজা মোড বন্ধ", "ramadan mode off") -> { act.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE).edit().putBoolean("ramadan_mode", false).apply(); say("Ramadan mode off.") }
+            l in setOf("রোজা মোড চালু", "ramadan mode on") -> { Profiles.prefs(act).edit().putBoolean("ramadan_mode", true).apply(); say("Ramadan mode on. I will not use pet words.") }
+            l in setOf("রোজা মোড বন্ধ", "ramadan mode off") -> { Profiles.prefs(act).edit().putBoolean("ramadan_mode", false).apply(); say("Ramadan mode off.") }
             l.startsWith("prayer alarms") || l.startsWith("নামাজের অ্যালার্ম") -> Thread {
                 val city = if (l.startsWith("prayer alarms")) t.substring(13).trim() else t.substring("নামাজের অ্যালার্ম".length).trim()
                 say(AppAlarms.scheduleToday(act, city))

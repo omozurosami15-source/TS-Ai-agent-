@@ -4,7 +4,7 @@ import android.content.Context
 
 /** Your own shortcuts: a phrase you say and the command it runs. Kept on the phone, works offline. */
 object Shortcuts {
-    private fun prefs(ctx: Context) = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private fun prefs(ctx: Context) = Profiles.prefs(ctx)
 
     fun all(ctx: Context): List<Pair<String, String>> =
         (prefs(ctx).getString("shortcuts", "") ?: "").lines().mapNotNull { line ->
@@ -36,7 +36,7 @@ object CommandLibrary {
     fun list(ctx: Context): List<Pair<String, String>> = Shortcuts.all(ctx)
 
     fun remove(ctx: Context, phrase: String) {
-        val p = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+        val p = Profiles.prefs(ctx)
         val kept = (p.getString("shortcuts", "") ?: "").lines().filter { line ->
             val parts = line.split("=>", limit = 2)
             !(parts.size == 2 && parts[0].trim().lowercase() == phrase.trim().lowercase())

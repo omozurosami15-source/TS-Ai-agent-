@@ -32,11 +32,11 @@ class AppsHubActivity : Activity() {
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(14), dp(14), dp(28)) }
         setContentView(ScrollView(this).apply { setBackgroundColor(Theme.BG); addView(col) })
 
-        col.addView(TextView(this).apply { text = "APPS"; textSize = 22f; setTextColor(Theme.G); typeface = Typeface.MONOSPACE; setTypeface(typeface, Typeface.BOLD) })
+        col.addView(AppUi.header(this, "Apps", "Your tools and apps. Get more from the store.", { finish() }))
         search = EditText(this).apply {
             hint = "search apps"; setTextColor(Theme.TX); setHintTextColor(Theme.DIM); textSize = 15f
             setPadding(dp(14), dp(10), dp(14), dp(10))
-            background = GradientDrawable().apply { setColor(Theme.PANEL); setStroke(dp(2), Theme.G); cornerRadius = dp(22).toFloat() }
+            background = Glow.wrap(GradientDrawable().apply { setColor(Theme.PANEL); setStroke(dp(2), Theme.G); cornerRadius = dp(22).toFloat() }, Theme.G)
             addTextChangedListener(object : android.text.TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
                 override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) { showInstalled() }
@@ -45,10 +45,42 @@ class AppsHubActivity : Activity() {
         }
         col.addView(search, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10); bottomMargin = dp(12) })
 
-        col.addView(AppUi.button(this, "GET MORE APPS  (App store)", Theme.C) { startActivity(Intent(this, AppStoreActivity::class.java)) }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        val banner = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(16))
+            background = Glow.wrap(GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF2B1B6B.toInt(), 0xFF0B2A6B.toInt(), 0xFF140B3A.toInt())).apply { cornerRadius = dp(20).toFloat() }, 0xFF8A5CFF.toInt())
+            setOnClickListener { startActivity(Intent(this@AppsHubActivity, AppStoreActivity::class.java)) }
+            addView(android.widget.ImageView(this@AppsHubActivity).apply {
+                scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                val bmp = try { assets.open("designs/06_apps_store_banner.png").use { android.graphics.BitmapFactory.decodeStream(it) } } catch (e: Exception) { null }
+                if (bmp != null) setImageBitmap(bmp)
+            }, LinearLayout.LayoutParams(-1, dp(110)).apply { bottomMargin = dp(10) })
+            addView(TextView(this@AppsHubActivity).apply { text = "Get More Apps"; textSize = 18f; setTextColor(Theme.TX); setTypeface(typeface, Typeface.BOLD) })
+            addView(TextView(this@AppsHubActivity).apply { text = "from TS Agent"; textSize = 14f; setTextColor(0xFFD9CCFF.toInt()); setPadding(0, dp(2), 0, dp(10)) })
+            addView(TextView(this@AppsHubActivity).apply {
+                text = "OPEN STORE  \u2192"; textSize = 12f; setTextColor(Theme.G); setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
+                setPadding(dp(14), dp(8), dp(14), dp(8))
+                background = Glow.wrap(GradientDrawable().apply { setColor(0x66120C2A); setStroke(dp(2), Theme.G); cornerRadius = dp(20).toFloat() }, Theme.G)
+            }, LinearLayout.LayoutParams(-2, -2))
+        }
+        col.addView(banner, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+        if (false) col.addView(AppUi.solid(this, "GET MORE APPS  (App store)") { startActivity(Intent(this, AppStoreActivity::class.java)) }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        // apps published by the owner from the website (loads in the background)
+        val publishedBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        col.addView(publishedBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        Thread {
+            val list = PublishedApps.fetch()
+            if (list.isEmpty()) return@Thread
+            val token = try { SecretVault.decryptString(Profiles.prefs(this).getString("auth_token_enc", "").orEmpty()) } catch (e: Exception) { null }
+            runOnUiThread {
+                publishedBox.addView(label("উপলব্ধ অ্যাপ"))
+                for (app in list) publishedBox.addView(PublishedApps.card(this, app, token, { dp(it) }), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+            }
+        }.start()
         col.addView(label("TS AGENT"))
         val own = GridLayout(this).apply { columnCount = 4 }
-        for (app in AppRegistry.installed(this)) own.addView(tile(app.name, { icon(app.icon) }, { startActivity(Intent(this@AppsHubActivity, app.open)) }))
+        for (app in AppRegistry.installed(this)) {
+            try { own.addView(tile(app.name, { icon(app.icon) }, { startActivity(Intent(this@AppsHubActivity, app.open)) })) } catch (e: Exception) { }
+        }
         col.addView(own)
 
         col.addView(label("INSTALLED ON THIS PHONE"))
@@ -70,11 +102,11 @@ class AppsHubActivity : Activity() {
         val q = search.text.toString().trim().lowercase()
         val pm = packageManager
         for ((name, info) in installed.filter { q.isEmpty() || it.first.lowercase().contains(q) }) {
-            installedGrid.addView(tile(name, { info.loadIcon(pm) }, {
+            try { installedGrid.addView(tile(name, { info.loadIcon(pm) }, {
                 val pkg = info.activityInfo.packageName
                 val intent = pm.getLaunchIntentForPackage(pkg)
                 if (intent != null) startActivity(intent) else Toast.makeText(this, "Cannot open $name", Toast.LENGTH_SHORT).show()
-            }))
+            })) } catch (e: Exception) { }
         }
     }
 

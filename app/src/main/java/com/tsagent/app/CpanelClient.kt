@@ -15,7 +15,7 @@ import java.net.URLEncoder
 object CpanelClient {
     data class Site(val name: String, val host: String, val user: String, val token: String, val root: String)
 
-    private fun prefs(ctx: Context) = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private fun prefs(ctx: Context) = Profiles.prefs(ctx)
 
     fun sites(ctx: Context): List<Site> {
         val raw = prefs(ctx).getString("cp_secret_sites", "") ?: ""
@@ -106,7 +106,7 @@ object CpanelClient {
             call(s, "create_database", mapOf("name" to db), true, "Mysql")
             call(s, "create_user", mapOf("name" to dbUser, "password" to pass), true, "Mysql")
             call(s, "set_privileges_on_database", mapOf("user" to dbUser, "database" to db, "privileges" to "ALL PRIVILEGES"), true, "Mysql")
-            ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).edit()
+            Profiles.prefs(ctx).edit()
                 .putString("cp_secret_db_" + s.name + "_" + short, dbUser + "|" + pass).apply()
             "Database $db and user $dbUser created. Password saved on this phone only."
         } catch (e: Exception) { "Could not reach cPanel: ${e.message}" }

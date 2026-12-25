@@ -4,7 +4,7 @@ import android.content.Context
 
 /** Emergency stop: halts the running agent, speech, auto reply and scheduled sends in one tap. Nothing new runs until it is resumed. */
 object SafetyStop {
-    private fun p(ctx: Context) = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private fun p(ctx: Context) = Profiles.prefs(ctx)
 
     fun stop(ctx: Context) {
         Agent.cancelled = true

@@ -24,9 +24,9 @@ import java.net.URL
  * The app waits for the job, downloads the MP4 and saves it to Downloads/TS Agent.
  */
 class VideoGenActivity : Activity() {
-    private val green = 0xFF00FF9C.toInt()
-    private val cyan = 0xFF00E5FF.toInt()
-    private val amber = 0xFFFFB02E.toInt()
+    private val green = Theme.G
+    private val cyan = Theme.C
+    private val amber = Theme.A
     private val main = Handler(Looper.getMainLooper())
     private lateinit var col: LinearLayout
     private lateinit var prompt: EditText
@@ -38,6 +38,7 @@ class VideoGenActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        RecentLog.add(this, "Video Generator")
         if (!Entitlements.can(this, PlanRights.Feature.AI_TOOLS)) { finish(); return }
         col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(28)) }
         setContentView(ScrollView(this).apply { setBackgroundColor(Theme.BG); addView(col) })
@@ -48,7 +49,7 @@ class VideoGenActivity : Activity() {
 
     private fun draw() {
         col.removeAllViews()
-        col.addView(text("VIDEO GENERATOR", 20f, green, true).apply { typeface = Typeface.MONOSPACE })
+        col.addView(AppUi.header(this, "Video Generator", "Neon tools for your phone.", { finish() }))
         col.addView(text("Describe the video. It is made on the server, takes a few minutes, and is saved to Downloads/TS Agent. Each video costs about the rate of the model per second, so start with 5 seconds.", 12f, 0xFF9BB5A8.toInt()).apply { setPadding(0, dp(4), 0, dp(10)) })
         prompt = EditText(this).apply {
             hint = "e.g. a cup of tea steaming on a wooden table, soft morning light, slow camera push-in"
@@ -66,7 +67,8 @@ class VideoGenActivity : Activity() {
             }, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
         }
         col.addView(row)
-        col.addView(button(if (busy) "MAKING YOUR VIDEO..." else "MAKE VIDEO", green) { if (!busy) start() })
+        col.addView(DesignStrip.build(this, listOf("video_generator_style_1.png","video_generator_style_2.png","video_generator_style_3.png","video_generator_style_4.png")) { }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        col.addView(solidBtn(if (busy) "MAKING YOUR VIDEO..." else "GENERATE VIDEO") { if (!busy) start() })
         if (busy) col.addView(button("STOP WAITING", amber) { cancel = true; busy = false; status = "Stopped. The job may still finish on the server."; draw() })
         if (status.isNotEmpty()) col.addView(card(status))
     }
@@ -149,4 +151,7 @@ class VideoGenActivity : Activity() {
         setOnClickListener { onTap() }
         layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) }
     }
+
+    /** The solid bright main button from the sheet. */
+    private fun solidBtn(label: String, onTap: () -> Unit = {}): TextView = AppUi.solid(this, label) { onTap() }
 }

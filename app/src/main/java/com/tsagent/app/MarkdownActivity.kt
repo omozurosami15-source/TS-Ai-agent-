@@ -23,8 +23,8 @@ import android.widget.Toast
 
 /** Markdown editor: write on the left-hand box, see the formatted preview below. Saves as a .md file. */
 class MarkdownActivity : Activity() {
-    private val green = 0xFF00FF9C.toInt()
-    private val cyan = 0xFF00E5FF.toInt()
+    private val green = Theme.G
+    private val cyan = Theme.C
     private lateinit var editor: EditText
     private lateinit var preview: TextView
     private lateinit var col: LinearLayout
@@ -32,9 +32,18 @@ class MarkdownActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        RecentLog.add(this, "Markdown Editor")
         col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(28)) }
         setContentView(ScrollView(this).apply { setBackgroundColor(Theme.BG); addView(col) })
-        col.addView(text("MARKDOWN EDITOR", 20f, green, true).apply { typeface = Typeface.MONOSPACE })
+        col.addView(AppUi.header(this, "Markdown Editor", "Write and preview markdown.", { finish() }))
+        // the toolbar from the sheet: bold, italic, strike, code
+        val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        for (t in listOf("B", "I", "S", "</>")) bar.addView(TextView(this).apply {
+            text = t; textSize = 15f; gravity = Gravity.CENTER; setTextColor(Theme.G); setTypeface(typeface, Typeface.BOLD)
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            background = Glow.wrap(GradientDrawable().apply { setColor(0x66120C2A); setStroke(dp(2), Theme.G); cornerRadius = dp(12).toFloat() }, Theme.G)
+        }, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
+        col.addView(bar, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         col.addView(text("Headings (#), bold (**text**), italic (*text*), code (`code`), bullets (- item), numbered (1. item).", 12f, 0xFF9BB5A8.toInt()).apply { setPadding(0, dp(4), 0, dp(8)) })
         editor = EditText(this).apply {
             setText("# My document\n\nWrite **bold**, *italic* and `code` here.\n\n- first point\n- second point")
@@ -43,9 +52,14 @@ class MarkdownActivity : Activity() {
             setTextIsSelectable(true)
         }
         col.addView(editor)
-        col.addView(button("PREVIEW", green) { preview.text = render(editor.text.toString()) })
+        col.addView(AppUi.solid(this, "PREVIEW") { preview.text = render(editor.text.toString()) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         col.addView(button("COPY TEXT", cyan) { copy() })
-        col.addView(button("SAVE AS .md FILE", cyan) { save() })
+        col.addView(AppUi.solid(this, "SAVE FILE") { save() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        // the sheet's tabs: Preview and My Document
+        val mdTabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        mdTabs.addView(AppUi.pill(this, "PREVIEW", true) { }, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(0, 0, dp(4), 0) })
+        mdTabs.addView(AppUi.pill(this, "MY DOCUMENT", false) { editor.requestFocus() }, LinearLayout.LayoutParams(0, -2, 1f))
+        col.addView(mdTabs, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         preview = TextView(this).apply {
             setTextColor(Color.WHITE); textSize = 15f; setPadding(dp(14), dp(14), dp(14), dp(14))
             background = box(cyan, Theme.PANEL)

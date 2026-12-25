@@ -16,7 +16,7 @@ import java.util.Calendar
 object Business {
     private const val CH = "ts_business"
     private const val BRIEF_ID = 7001
-    private fun prefs(ctx: Context) = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private fun prefs(ctx: Context) = Profiles.prefs(ctx)
 
     fun ensureChannel(ctx: Context) {
         if (Build.VERSION.SDK_INT >= 26) {

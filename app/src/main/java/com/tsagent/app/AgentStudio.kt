@@ -9,7 +9,7 @@ import org.json.JSONObject
  * the offline switch, and a built-in marketplace of ready agents you can add with one tap. Everything is stored on this phone.
  */
 object AgentStudio {
-    private fun p(ctx: Context) = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private fun p(ctx: Context) = Profiles.prefs(ctx)
     fun list(ctx: Context, key: String): JSONArray = try { JSONArray(p(ctx).getString(key, "[]")) } catch (e: Exception) { JSONArray() }
     fun save(ctx: Context, key: String, a: JSONArray) { p(ctx).edit().putString(key, a.toString()).apply() }
     fun objs(ctx: Context, key: String): List<JSONObject> { val a = list(ctx, key); return (0 until a.length()).map { a.getJSONObject(it) } }

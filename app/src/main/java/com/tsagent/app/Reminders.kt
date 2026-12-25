@@ -15,7 +15,7 @@ object Reminders {
     const val DEFAULT_LINES = "13:30 Have you eaten, {call}? Take a short break and eat something.\n21:00 Dinner time, {call}. Did you eat?\n23:30 It is late, {call}. Time to rest soon. Sleep well."
     private const val MAX = 6
 
-    private fun prefs(ctx: Context) = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private fun prefs(ctx: Context) = Profiles.prefs(ctx)
     fun enabled(ctx: Context) = prefs(ctx).getBoolean("rem_on", false)
     fun setEnabled(ctx: Context, on: Boolean) {
         prefs(ctx).edit().putBoolean("rem_on", on).apply()

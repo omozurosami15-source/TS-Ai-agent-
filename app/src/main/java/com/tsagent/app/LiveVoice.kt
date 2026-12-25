@@ -38,9 +38,9 @@ class LiveVoice(private val ctx: Context, private val onStatus: (String) -> Unit
 
     fun start(system: String, voice: String = "Puck") {
         if (running) return
-        val key = (ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).getString("key_gemini", "") ?: "").trim()
+        val key = (Profiles.prefs(ctx).getString("key_gemini", "") ?: "").trim()
         if (key.isEmpty()) { onStatus("Add a Gemini key in Settings first."); return }
-        val model = (ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).getString("live_model", "") ?: "").trim().ifBlank { DEFAULT_MODEL }
+        val model = (Profiles.prefs(ctx).getString("live_model", "") ?: "").trim().ifBlank { DEFAULT_MODEL }
         running = true
         Thread {
             try {

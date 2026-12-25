@@ -4,7 +4,7 @@ import android.content.Context
 
 /** Which apps are locked, and short-term unlocks. The PIN itself is checked with Lock (salted PBKDF2). */
 object AppLock {
-    private fun p(ctx: Context) = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private fun p(ctx: Context) = Profiles.prefs(ctx)
     private val unlockedUntil = HashMap<String, Long>()
 
     fun locked(ctx: Context): MutableSet<String> = (p(ctx).getStringSet("applock_pkgs", emptySet()) ?: emptySet()).toMutableSet()

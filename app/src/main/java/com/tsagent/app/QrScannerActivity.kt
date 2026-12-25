@@ -51,7 +51,7 @@ class QrScannerActivity : Activity() {
         super.onCreate(savedInstanceState)
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(20)) }
         setContentView(ScrollView(this).apply { setBackgroundColor(Theme.BG); addView(col) })
-        col.addView(AppUi.titleBar(this, "QR SCANNER", "Point the camera at a QR code or a barcode."))
+        col.addView(AppUi.header(this, "QR SCANNER", "Point the camera at a QR code or a barcode.", { finish() }))
         preview = TextureView(this).apply { surfaceTextureListener = listener }
         col.addView(preview, LinearLayout.LayoutParams(-1, dp(340)))
         status = TextView(this).apply { textSize = 13f; setTextColor(Theme.DIM); gravity = Gravity.CENTER; setPadding(0, dp(10), 0, dp(10)) }

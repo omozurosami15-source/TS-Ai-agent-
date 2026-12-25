@@ -52,6 +52,7 @@ class ThumbnailActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        RecentLog.add(this, "Thumbnail Studio")
         if (!Entitlements.can(this, PlanRights.Feature.AI_TOOLS)) { finish(); return }
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(16), dp(18), dp(32)) }
         root.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF0B0F2A.toInt(), 0xFF1E0B3A.toInt(), 0xFF05070F.toInt()))
@@ -67,11 +68,33 @@ class ThumbnailActivity : Activity() {
         root.addView(head)
 
         // preview card
-        preview = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setBackgroundColor(card) }
+        preview = ImageView(this).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP; setBackgroundColor(card)
+            // until a thumbnail is made, show the sample from the photo pack
+            val sample = try { assets.open("designs/01_thumbnail_studio_sample.png").use { android.graphics.BitmapFactory.decodeStream(it) } } catch (e: Exception) { null }
+            if (sample != null) setImageBitmap(sample)
+        }
         val previewBox = FrameLayout2(this).apply { addView(preview, android.widget.FrameLayout.LayoutParams(-1, -1)); addView(text("YOUR THUMBNAIL WILL APPEAR HERE", 11f, soft, true).apply { gravity = Gravity.CENTER }, android.widget.FrameLayout.LayoutParams(-1, -1, Gravity.CENTER)) }
         root.addView(previewBox, LinearLayout.LayoutParams(-1, dp(190)).apply { topMargin = dp(16) })
 
         // title and topic
+        // the sheet's source tabs: Upload, Text, Sticker
+        val srcRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        for ((i, name) in listOf("Upload", "Text", "Sticker").withIndex()) srcRow.addView(TextView(this).apply {
+            text = name; textSize = 13f; gravity = Gravity.CENTER; setTypeface(typeface, Typeface.BOLD)
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+            setTextColor(if (i == 1) Theme.BG else Theme.G)
+            background = Glow.wrap(GradientDrawable().apply { setColor(if (i == 1) Theme.G else 0x66120C2A); setStroke(dp(2), Theme.G); cornerRadius = dp(14).toFloat() }, Theme.G)
+        }, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
+        root.addView(srcRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        // the sheet's three steps, as chips
+        val steps = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        for (t in listOf("1 Title", "2 What's Video?", "3 Add Photo")) steps.addView(TextView(this).apply {
+            text = t; textSize = 12f; gravity = Gravity.CENTER; setTextColor(Theme.G); setTypeface(typeface, Typeface.BOLD)
+            setPadding(dp(6), dp(10), dp(6), dp(10))
+            background = Glow.wrap(GradientDrawable().apply { setColor(0x66120C2A); setStroke(dp(2), Theme.G); cornerRadius = dp(14).toFloat() }, Theme.G)
+        }, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
+        root.addView(steps, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         root.addView(section("1  Title on the thumbnail"))
         title = field("e.g. 5 MONEY MISTAKES", "")
         root.addView(title)
@@ -85,8 +108,17 @@ class ThumbnailActivity : Activity() {
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), 52)
         }, LinearLayout.LayoutParams(-1, -2))
 
-        // style chips
-        root.addView(section("4  Style"))
+        // style chips (the sheet: Bold, Clean, Cinematic, Neon as a row)
+        root.addView(section("Style"))
+        val styleRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        for (name in listOf("Bold", "Clean", "Cinematic", "Neon")) styleRow.addView(TextView(this).apply {
+            text = name; textSize = 13f; gravity = Gravity.CENTER; setTypeface(typeface, Typeface.BOLD)
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+            setTextColor(if (name == "Bold") Theme.BG else Theme.G)
+            background = Glow.wrap(GradientDrawable().apply { setColor(if (name == "Bold") Theme.G else 0x66120C2A); setStroke(dp(2), Theme.G); cornerRadius = dp(14).toFloat() }, Theme.G)
+        }, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
+        root.addView(styleRow)
+        // style chips (the earlier list, kept for the choice)
         chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         drawChips()
         root.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(chips) })
@@ -95,7 +127,7 @@ class ThumbnailActivity : Activity() {
         root.addView(TextView(this).apply {
             text = "CREATE THUMBNAIL"; textSize = 16f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
             setTypeface(typeface, Typeface.BOLD); setPadding(dp(14), dp(16), dp(14), dp(16))
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(violet, pink, orange)).apply { cornerRadius = dp(30).toFloat() }
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Theme.C, Theme.M, Theme.A)).apply { cornerRadius = dp(30).toFloat() }
             setOnClickListener { generate() }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(22) })
         status = text("", 13f, soft).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, 0) }

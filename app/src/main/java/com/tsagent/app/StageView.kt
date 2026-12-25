@@ -34,7 +34,7 @@ class StageView(ctx: Context) : View(ctx) {
 
     private val d = resources.displayMetrics.density
     private val nodes = listOf(
-        "MEMORY" to 0xFF00FF9C.toInt(), "CHAT" to 0xFF00E5FF.toInt(),
+        "MEMORY" to Theme.G, "CHAT" to Theme.C,
         "SOUL" to 0xFFFF2BD6.toInt()
     )
     private val labels = arrayOf("READY", "LISTENING", "SPEAKING", "THINKING")
@@ -59,7 +59,7 @@ class StageView(ctx: Context) : View(ctx) {
     private var ringLen = 1f
     private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.MONOSPACE }
     private var t = 0f
-    private var cur = 0xFF00FF9C.toInt()
+    private var cur = Theme.G
     private var cx = 0f
     private var cy = 0f
     private var rad = 0f
@@ -104,9 +104,9 @@ class StageView(ctx: Context) : View(ctx) {
             paint.style = Paint.Style.FILL; paint.shader = null
             paint.color = 0xDD100A00.toInt()
             c.drawRoundRect(r, 10 * d, 10 * d, paint)
-            paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f * d; paint.color = withAlpha(0xFFFFB02E.toInt(), 40)
+            paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f * d; paint.color = withAlpha(Theme.A, 40)
             c.drawRoundRect(r, 10 * d, 10 * d, paint)
-            paint.strokeWidth = 1.5f * d; paint.color = 0xFFFFB02E.toInt()
+            paint.strokeWidth = 1.5f * d; paint.color = Theme.A
             c.drawRoundRect(r, 10 * d, 10 * d, paint)
             val cwid = 22f * d; val ccx = r.left + 24f * d; val ccy = r.centerY()
             val crown = Path()
@@ -124,7 +124,7 @@ class StageView(ctx: Context) : View(ctx) {
         }
         t += 0.016f
         val target = when (state) {
-            1 -> 0xFF00E5FF.toInt(); 2 -> 0xFFFF2BD6.toInt(); 3 -> 0xFFFFB02E.toInt(); else -> 0xFF00FF9C.toInt()
+            1 -> Theme.C; 2 -> 0xFFFF2BD6.toInt(); 3 -> Theme.A; else -> Theme.G
         }
         cur = blend(cur, target, 0.07f)
         val fast = if (state == 0) 1f else 2.2f

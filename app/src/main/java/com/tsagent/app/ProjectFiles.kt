@@ -85,19 +85,25 @@ object Project {
 
 /** Saves a file into Downloads/TS Agent (Android 10 and up) so the user can open or send it. */
 object FileOut {
+    /** Each profile except the main one keeps its own sub-folder, e.g. Downloads/TS Agent/Work. */
+    fun folderOf(ctx: Context): String {
+        val id = Profiles.currentId(ctx)
+        return if (id == "main") "" else "/" + Profiles.currentName(ctx).filter { it.isLetterOrDigit() || it == ' ' || it == '-' || it == '_' }.trim().ifBlank { "profile" }.take(30)
+    }
+
     fun save(ctx: Context, name: String, bytes: ByteArray): Uri? {
         return try {
             if (Build.VERSION.SDK_INT >= 29) {
                 val v = ContentValues().apply {
                     put(MediaStore.MediaColumns.DISPLAY_NAME, name)
                     put(MediaStore.MediaColumns.MIME_TYPE, Project.mimeFor(name))
-                    put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/TS Agent")
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/TS Agent" + folderOf(ctx))
                 }
                 val uri = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: return null
                 ctx.contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: return null
                 uri
             } else {
-                val dir = ctx.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: return null
+                val dir = File(ctx.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: return null, folderOf(ctx).removePrefix("/")).apply { mkdirs() }
                 val f = File(dir, name); f.writeBytes(bytes); Uri.fromFile(f)
             }
         } catch (e: Exception) { null }

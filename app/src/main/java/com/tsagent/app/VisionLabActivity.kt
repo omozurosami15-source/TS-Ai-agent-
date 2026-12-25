@@ -31,7 +31,7 @@ class VisionLabActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(20), dp(16), dp(24)) }
-        col.addView(label("VISION LAB", 22f, accent, bold = true))
+        col.addView(AppUi.header(this, "Vision Lab", "Ask about a picture: describe, read or analyse it.", { finish() }))
         col.addView(label("Pick a picture, then ask what it shows.", 13f, 0xFFB8D8CC.toInt()))
         preview = ImageView(this).apply {
             scaleType = ImageView.ScaleType.FIT_CENTER

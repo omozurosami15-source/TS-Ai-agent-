@@ -30,7 +30,7 @@ class AppStoreActivity : Activity() {
 
     private fun show() {
         col.removeAllViews()
-        col.addView(AppUi.titleBar(this, "APP STORE", "Install the apps you want. Remove the ones you do not use."))
+        col.addView(AppUi.header(this, "App Store", "Install the apps you want. Remove the ones you do not use.", { finish() }))
         for (app in AppRegistry.apps) {
             val on = AppRegistry.isInstalled(this, app.id)
             val card = LinearLayout(this).apply {

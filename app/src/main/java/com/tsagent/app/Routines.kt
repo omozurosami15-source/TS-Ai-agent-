@@ -9,13 +9,13 @@ import android.os.Looper
 object Routines {
     private fun load(ctx: Context): LinkedHashMap<String, String> {
         val m = LinkedHashMap<String, String>()
-        (ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).getString("routines", "") ?: "")
+        (Profiles.prefs(ctx).getString("routines", "") ?: "")
             .lines().filter { it.contains("=") }.forEach { m[it.substringBefore("=")] = it.substringAfter("=") }
         return m
     }
 
     private fun save(ctx: Context, m: Map<String, String>) {
-        ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).edit()
+        Profiles.prefs(ctx).edit()
             .putString("routines", m.entries.joinToString("\n") { "${it.key}=${it.value}" }).apply()
     }
 

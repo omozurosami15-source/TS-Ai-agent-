@@ -38,7 +38,7 @@ class WatchService : Service() {
         private const val NID = 41
         const val DEFAULT_BLOCK = "com.bitwarden.mobile\ncom.x8bit.bitwarden\ncom.lastpass.lpandroid\ncom.google.android.apps.walletnfcrel\ncom.android.vending\ncom.bKash.customerapp\ncom.konasl.nagad"
 
-        private fun prefs(ctx: Context) = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+        private fun prefs(ctx: Context) = Profiles.prefs(ctx)
         fun enabled(ctx: Context) = prefs(ctx).getBoolean("watch_on", false)
         fun start(ctx: Context) { try { ctx.startForegroundService(Intent(ctx, WatchService::class.java)) } catch (e: Exception) {} }
         fun stop(ctx: Context) { ctx.stopService(Intent(ctx, WatchService::class.java)) }
@@ -50,7 +50,7 @@ class WatchService : Service() {
     }
 
     private val main = Handler(Looper.getMainLooper())
-    private val prefs by lazy { getSharedPreferences("cfg", Context.MODE_PRIVATE) }
+    private val prefs by lazy { Profiles.prefs(this) }
     private var tts: TextToSpeech? = null
     private var worker: Thread? = null
     @Volatile private var alive = false

@@ -56,7 +56,7 @@ private fun pgA(c: Int, a: Int) = (c and 0xFFFFFF) or (a shl 24)
 object Hist {
     class Item(val type: String, val title: String, val q: String, var a: String, val ts: Long)
 
-    private fun p(ctx: Context) = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private fun p(ctx: Context) = Profiles.prefs(ctx)
 
     @Synchronized
     private fun load(ctx: Context): JSONArray = try { JSONArray(p(ctx).getString("hist_log", "[]")) } catch (e: Exception) { JSONArray() }
@@ -406,7 +406,7 @@ class VoiceHero(ctx: Context) : View(ctx) {
 class PageLayer(private val act: MainActivity, private val kind: Int) : FrameLayout(act) {
     private val d = resources.displayMetrics.density
     private val main = Handler(Looper.getMainLooper())
-    private val prefs = act.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private val prefs = Profiles.prefs(act)
     private var ticker: Runnable? = null
     private var navMic: MicView? = null
     private var histFilter = "ALL"
@@ -543,32 +543,68 @@ class PageLayer(private val act: MainActivity, private val kind: Int) : FrameLay
             col.addView(menuRow(iconFor(label, icon), label, color, Theme.G, 0xCC03120C.toInt(), run), LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(8) })
         }
         row(I.PERSON, "Personal Information", cy) { act.pgEditName() }
+        row(I.PERSON, "Google Drive backup", cy) { act.startActivity(android.content.Intent(act, DriveBackupActivity::class.java)) }
+        row(I.GLOBE, "Video compressor", cy) { act.startActivity(android.content.Intent(act, VideoCompressActivity::class.java)) }
+        row(I.GLOBE, "Audio cutter", cy) { act.startActivity(android.content.Intent(act, AudioCutActivity::class.java)) }
+        row(I.PERSON, "Profiles", cy) { act.startActivity(android.content.Intent(act, ProfilesActivity::class.java)) }
+        row(I.GLOBE, "3D animation", cy) { act.startActivity(android.content.Intent(act, Animate3DActivity::class.java)) }
+        row(I.GLOBE, "মুদ্রা: " + (if (Money.currency(act) == "BDT") "৳ টাকা" else "$ ডলার") + " (বদলাতে ট্যাপ)", cy) { Money.toggle(act); act.openPage(Pg.PROFILE) }
+        row(I.PERSON, "খাবার ও ঘুমের সময়", cy) { act.startActivity(android.content.Intent(act, MealTimesActivity::class.java)) }
+        row(I.PERSON, "ভয়েস গাইড (বাংলা)", cy) { act.startActivity(android.content.Intent(act, NarratorActivity::class.java)) }
+        row(I.GLOBE, "দৃষ্টি (ছবি, ভিডিও, স্ক্রিন)", cy) { act.startActivity(android.content.Intent(act, EyesActivity::class.java)) }
+        row(I.GLOBE, "কোডিং মডেল বাছাই", cy) { act.startActivity(android.content.Intent(act, ModelPickActivity::class.java)) }
+        row(I.GLOBE, "Task List", cy) { act.startActivity(android.content.Intent(act, TaskListActivity::class.java)) }
+        row(I.GLOBE, "Encode and Decode", cy) { act.startActivity(android.content.Intent(act, EncodeActivity::class.java)) }
+        row(I.GLOBE, "কোর্স (শেখা)", cy) { act.startActivity(android.content.Intent(act, CourseActivity::class.java)) }
+        row(I.GLOBE, "Mini App Store", cy) { act.startActivity(android.content.Intent(act, MiniAppStoreActivity::class.java)) }
+        row(I.GLOBE, "Recent Activity", cy) { act.startActivity(android.content.Intent(act, RecentActivityActivity::class.java)) }
+        row(I.GLOBE, "Custom Home (হোম মেনু)", cy) { act.startActivity(android.content.Intent(act, HomeLayoutActivity::class.java)) }
+        row(I.GLOBE, "Logo & Image Maker", cy) { act.startActivity(android.content.Intent(act, ImageMakerActivity::class.java)) }
+        row(I.GLOBE, "অনুমতি সেটিং (এজেন্ট)", cy) { act.startActivity(android.content.Intent(act, PermissionPolicyActivity::class.java)) }
+        row(I.GLOBE, "কাজের অবস্থা (এজেন্ট)", cy) { act.startActivity(android.content.Intent(act, TaskMonitorActivity::class.java)) }
+        row(I.GLOBE, "মেমোরি (এজেন্ট)", cy) { act.startActivity(android.content.Intent(act, MemoryActivity::class.java)) }
+        row(I.GLOBE, "নির্ধারিত কাজ ও সারি", cy) { act.startActivity(android.content.Intent(act, ScheduleActivity::class.java)) }
+        row(I.GLOBE, "ব্রাউজার স্যান্ডবক্স", cy) { act.startActivity(android.content.Intent(act, BrowserSandboxActivity::class.java)) }
+        row(I.GLOBE, "AI এজেন্টরা (Research, Developer, File, Content)", cy) { act.startActivity(android.content.Intent(act, AgentRolesActivity::class.java)) }
+        row(I.GLOBE, "অ্যাডমিন ড্যাশবোর্ড", cy) { act.startActivity(android.content.Intent(act, AdminDashboardActivity::class.java)) }
+        row(I.GLOBE, "ব্যাকআপ যাচাই", cy) { act.startActivity(android.content.Intent(act, BackupCheckActivity::class.java)) }
+        row(I.GLOBE, "নিজে থেকে পুনরুদ্ধার ও অ্যাপ তালিকা", cy) { act.startActivity(android.content.Intent(act, AutoRestoreActivity::class.java)) }
+        row(I.GLOBE, "API কী: সহজ গাইড", cy) { act.startActivity(android.content.Intent(act, ApiGuideActivity::class.java)) }
+        row(I.GLOBE, "ভিডিও ও ভয়েসের লেখা", cy) { act.startActivity(android.content.Intent(act, TranscribeActivity::class.java)) }
+        row(I.GLOBE, "ব্যবসার রিপোর্ট (Excel / PDF)", cy) { act.startActivity(android.content.Intent(act, ReportActivity::class.java)) }
+        row(I.GLOBE, "সোর্স যাচাই", cy) { act.startActivity(android.content.Intent(act, SourceCheckActivity::class.java)) }
+        row(I.GLOBE, "ফাইল সরঞ্জাম (ZIP, ডুপ্লিকেট)", cy) { act.startActivity(android.content.Intent(act, FileToolsActivity::class.java)) }
+        row(I.GLOBE, "সরঞ্জাম: সারসংক্ষেপ, ক্যালেন্ডার, ফাইল", cy) { act.startActivity(android.content.Intent(act, ToolsBatch1Activity::class.java)) }
+        row(I.GLOBE, "সরঞ্জাম ২: অ্যালার্ম, ক্লিপবোর্ড, এক্সপোর্ট", cy) { act.startActivity(android.content.Intent(act, ToolsBatch2Activity::class.java)) }
+        row(I.GLOBE, "স্বয়ংক্রিয় কাজ ও উইজেট", cy) { act.startActivity(android.content.Intent(act, AutoJobsActivity::class.java)) }
+        row(I.GLOBE, "এজেন্ট ড্যাশবোর্ড", cy) { act.startActivity(android.content.Intent(act, AgentDashboardActivity::class.java)) }
+        row(I.GLOBE, "TS AGENT · AI Workspace", cy) { act.startActivity(android.content.Intent(act, WorkspaceActivity::class.java)) }
+        row(I.GLOBE, "সব চ্যাট (পিন, ফোল্ডার, খোঁজা)", cy) { act.startActivity(android.content.Intent(act, ChatsActivity::class.java)) }
+        row(I.GLOBE, "ফাইল ম্যানেজার (তথ্য, গোছানো, ZIP, মোছা)", cy) { act.startActivity(android.content.Intent(act, FileManagerPlusActivity::class.java)) }
+        row(I.GLOBE, "ব্যক্তিগত সহকারী (সাপ্তাহিক, মেইল খসড়া, মিটিং)", cy) { act.startActivity(android.content.Intent(act, PersonalAssistantActivity::class.java)) }
+        row(I.GLOBE, "ফোন এজেন্ট (অ্যাপ খোলা, টাইমার, রুটিন)", cy) { act.startActivity(android.content.Intent(act, PhoneToolsActivity::class.java)) }
+        row(I.GLOBE, "ডেভেলপার সরঞ্জাম ২ (XML, Markdown, SQL, CSS)", cy) { act.startActivity(android.content.Intent(act, DevTools2Activity::class.java)) }
+        row(I.GLOBE, "Telegram অটো রিপ্লাই (Business বট)", cy) { act.startActivity(android.content.Intent(act, TelegramAutoActivity::class.java)) }
+        row(I.GLOBE, "গবেষণা, ব্যবসা, কনটেন্ট সরঞ্জাম", cy) { act.startActivity(android.content.Intent(act, ResearchBizContentActivity::class.java)) }
+        row(I.GLOBE, "মার্কেটপ্লেস (অ্যাপ কেনা, অর্ডার)", cy) { act.startActivity(android.content.Intent(act, StoreActivity::class.java)) }
+        row(I.GLOBE, "আমার ড্যাশবোর্ড (অ্যাপ, অর্ডার, সহায়তা)", cy) { act.startActivity(android.content.Intent(act, UserDashboardActivity::class.java)) }
+        row(I.GLOBE, "টুল তালিকা (এজেন্ট টুল চালু/বন্ধ)", cy) { act.startActivity(android.content.Intent(act, ToolRegistryActivity::class.java)) }
+        row(I.GLOBE, "সহজ গাইড (সব ফিচার সহজ ভাষায়)", cy) { act.startActivity(android.content.Intent(act, SimpleGuideActivity::class.java)) }
+        row(I.GLOBE, "আমার ডেটা (ZIP নামানো, মোছা)", cy) { act.startActivity(android.content.Intent(act, PrivacyActivity::class.java)) }
+        row(I.GLOBE, "n8n অটোমেশন (ওয়ার্কফ্লো)", cy) { act.startActivity(android.content.Intent(act, N8nActivity::class.java)) }
+        row(I.PERSON, "Account & login", cy) { act.startActivity(android.content.Intent(act, LoginActivity::class.java)) }
         row(I.GLOBE, "Plans", cy) { act.pgPlans() }
         row(I.CHAT, "Auto Reply", cy) { act.startActivity(android.content.Intent(act, AutoReplyActivity::class.java)) }
         row(I.GLOBE, "Business", cy) { act.startActivity(android.content.Intent(act, BusinessActivity::class.java)) }
-        row(I.GLOBE, "Phone tools", cy) { act.startActivity(android.content.Intent(act, PhoneToolsActivity::class.java)) }
         row(I.GLOBE, "Business manager", cy) { act.startActivity(android.content.Intent(act, BizManagerActivity::class.java)) }
         row(I.GLOBE, "Backup & restore", cy) { act.startActivity(android.content.Intent(act, BackupActivity::class.java)) }
-        row(I.GLOBE, "Productivity", cy) { act.startActivity(android.content.Intent(act, ProductivityActivity::class.java)) }
-        row(I.GLOBE, "Command library", cy) { act.startActivity(android.content.Intent(act, CommandLibraryActivity::class.java)) }
-        row(I.GLOBE, "Agent studio", cy) { act.startActivity(android.content.Intent(act, AgentStudioActivity::class.java)) }
-        row(I.GLOBE, "Background mode", cy) { act.startActivity(android.content.Intent(act, BackgroundActivity::class.java)) }
-        row(I.GLOBE, "Live voice (Gemini)", cy) { act.startActivity(android.content.Intent(act, LiveVoiceActivity::class.java)) }
-        row(I.GLOBE, "Search settings (pin your favourites)", cy) { act.startActivity(android.content.Intent(act, SettingsSearchActivity::class.java)) }
-        row(I.GLOBE, "Thumbnail studio", cy) { act.startActivity(android.content.Intent(act, ThumbnailActivity::class.java)) }
-        row(I.GLOBE, "Video studio", cy) { act.startActivity(android.content.Intent(act, VideoStudioActivity::class.java)) }
-        row(I.GLOBE, "Tools hub", cy) { act.startActivity(android.content.Intent(act, ToolsHubActivity::class.java)) }
-        row(I.GLOBE, "QR & barcode", cy) { act.startActivity(android.content.Intent(act, CodesActivity::class.java)) }
-        row(I.GLOBE, "Markdown editor", cy) { act.startActivity(android.content.Intent(act, MarkdownActivity::class.java)) }
-        row(I.GLOBE, "Subtitles", cy) { act.startActivity(android.content.Intent(act, SubtitleActivity::class.java)) }
-        row(I.GLOBE, "Shorts maker", cy) { act.startActivity(android.content.Intent(act, ShortsActivity::class.java)) }
-        row(I.GLOBE, "Video generator", cy) { act.startActivity(android.content.Intent(act, VideoGenActivity::class.java)) }
         row(I.GLOBE, "Apps", cy) { act.startActivity(android.content.Intent(act, AppsHubActivity::class.java)) }
         row(I.GLOBE, "App lock", cy) { act.startActivity(android.content.Intent(act, AppLockActivity::class.java)) }
         row(I.SHIELDCHK, "Security", cy) { act.pgSecurity() }
-        row(I.BELL, "Notifications", 0xFFFFB02E.toInt()) { act.pgNotif() }
+        row(I.BELL, "Notifications", Theme.A) { act.pgNotif() }
         row(I.PALETTE, "Appearance", cy) { act.pgAppearance() }
-        row(I.GLOBE, "Language", cy) { act.pgLanguage() }
+        val langNow = when (Profiles.prefs(act).getString("reply_lang", "auto") ?: "auto") { "bn" -> "Bangla"; "en" -> "English"; else -> "Auto" }
+        row(I.GLOBE, "Language  \u00B7  $langNow \u25BE", cy) { act.pgLanguage() }
         row(I.HELP, "Help", cy) { act.pgHelp() }
         col.addView(menuRow(I.LOGOUT, "Logout", Theme.RED, Theme.RED, 0xCC1A0509.toInt()) { act.pgLogout() },
             LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(8); bottomMargin = dp(6) })
@@ -576,8 +612,8 @@ class PageLayer(private val act: MainActivity, private val kind: Int) : FrameLay
 
     private fun menuRow(icon: Int, label: String, color: Int, border: Int, fill: Int, run: () -> Unit): View {
         val r = LinearLayout(act).apply {
-            gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14), 0, dp(12), 0)
-            background = NeonBg(border, fill, 8f, 1.4f)
+            gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14), dp(10), dp(12), dp(10))
+            background = NeonBg(border, fill, 18f, 1.4f)
             setOnClickListener { run() }
         }
         r.addView(act.menuIcon(label, icon, color), LinearLayout.LayoutParams(dp(26), dp(26)).apply { marginEnd = dp(14) })
@@ -706,7 +742,7 @@ class PageLayer(private val act: MainActivity, private val kind: Int) : FrameLay
     private class Tool(val name: String, val sub: String, val icon: Int, val color: Int, val prefix: String)
 
     private fun tools(col: LinearLayout) {
-        val blue = 0xFF2D8CFF.toInt(); val teal = 0xFF14D6C0.toInt(); val amber = 0xFFFFB02E.toInt()
+        val blue = 0xFF2D8CFF.toInt(); val teal = 0xFF14D6C0.toInt(); val amber = Theme.A
         val all = listOf(
             Tool("AI CHAT", "Ask anything", I.CHAT, blue, ""),
             Tool("IMAGE MAKER", "Create images", I.IMAGE, teal, "Create an image of "),
@@ -973,6 +1009,15 @@ private fun iconKeyFor(label: String): String? {
         l.contains("language") -> "language"
         l.contains("help") -> "help"
         l.contains("logout") -> "logout"
+        l.contains("apps") -> "apps"
+        l.contains("app lock") -> "app_lock"
+        l.contains("markdown") -> "markdown"
+        l.contains("subtitle") -> "subtitles"
+        l.contains("shorts") -> "shorts"
+        l.contains("video generator") -> "videogen"
+        l.contains("qr") -> "codes"
+        l.contains("tools hub") -> "tools"
+        l.contains("thumbnail") -> "thumbnail"
         l.contains("video") || l.contains("shorts") -> "video_studio"
         l.contains("chat") -> "chat"
         l.contains("avatar") -> "avatar"

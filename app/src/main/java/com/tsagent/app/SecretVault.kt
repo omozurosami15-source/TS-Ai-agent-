@@ -15,9 +15,9 @@ import javax.crypto.spec.GCMParameterSpec
 /** Stores the authenticator secrets encrypted with a key kept in the Android Keystore (the key never leaves the phone's secure hardware when available). */
 object SecretVault {
     private const val ALIAS = "ts_auth_key"
-    private fun prefs(ctx: Context) = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private fun prefs(ctx: Context) = Profiles.prefs(ctx)
 
-    private fun key(): SecretKey {
+    fun key(): SecretKey {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         (ks.getKey(ALIAS, null) as? SecretKey)?.let { return it }
         val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
@@ -45,5 +45,19 @@ object SecretVault {
         c.init(Cipher.ENCRYPT_MODE, key())
         val enc = c.doFinal(arr.toString().toByteArray(Charsets.UTF_8))
         prefs(ctx).edit().putString("auth_vault", Base64.encodeToString(c.iv + enc, Base64.NO_WRAP)).apply()
+    }
+
+    /** Encrypts a short string (for example the login token) with the Keystore key. */
+    fun encryptString(text: String): String {
+        val c = Cipher.getInstance("AES/GCM/NoPadding")
+        c.init(Cipher.ENCRYPT_MODE, key())
+        return Base64.encodeToString(c.iv + c.doFinal(text.toByteArray(Charsets.UTF_8)), Base64.NO_WRAP)
+    }
+
+    fun decryptString(stored: String): String {
+        val bytes = Base64.decode(stored, Base64.NO_WRAP)
+        val c = Cipher.getInstance("AES/GCM/NoPadding")
+        c.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, bytes.copyOfRange(0, 12)))
+        return String(c.doFinal(bytes.copyOfRange(12, bytes.size)), Charsets.UTF_8)
     }
 }

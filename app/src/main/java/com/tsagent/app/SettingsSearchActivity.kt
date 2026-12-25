@@ -18,12 +18,12 @@ import android.widget.TextView
  * Pins are kept on this phone; you can move pinned pages up or down.
  */
 class SettingsSearchActivity : Activity() {
-    private val green = 0xFF00FF9C.toInt()
-    private val cyan = 0xFF00E5FF.toInt()
+    private val green = Theme.G
+    private val cyan = Theme.C
     private lateinit var col: LinearLayout
     private lateinit var query: EditText
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-    private fun prefs() = getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private fun prefs() = Profiles.prefs(this)
 
     companion object {
         /** Every page you can open from the profile, with its name and the words people search for. */
@@ -63,9 +63,19 @@ class SettingsSearchActivity : Activity() {
                 override fun afterTextChanged(s: android.text.Editable?) {}
             })
         }
-        col.addView(text("SEARCH SETTINGS", 20f, green, true).apply { typeface = Typeface.MONOSPACE })
+        col.addView(AppUi.header(this, "Search Settings", "Neon tools for your phone.", { finish() }))
         col.addView(query, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         rowsHolder = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        // the sheet's switches at the top: Dark Mode, Auto Save, Notifications
+        val prefs = Profiles.prefs(this)
+        val switches = listOf(
+            Triple("Dark Mode", !Theme.light, { _: Boolean -> Theme.toggle(this); recreate() }),
+            Triple("Auto Save", prefs.getBoolean("auto_save", true), { on: Boolean -> prefs.edit().putBoolean("auto_save", on).apply(); recreate() }),
+            Triple("Notifications", prefs.getBoolean("notify_all", true), { on: Boolean -> prefs.edit().putBoolean("notify_all", on).apply(); recreate() })
+        )
+        for ((label, on, change) in switches) {
+            col.addView(AppUi.toggle(this, label, on) { next -> change(next) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        }
         col.addView(rowsHolder)
         rows()
     }
@@ -89,6 +99,13 @@ class SettingsSearchActivity : Activity() {
         for ((i, e) in ordered.withIndex()) {
             val isPinned = e.first in pinned
             val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; background = box(if (isPinned) cyan else green, Theme.PANEL); setPadding(dp(12), dp(10), dp(8), dp(10)) }
+            val rowIcon = android.widget.ImageView(this).apply {
+                scaleType = android.widget.ImageView.ScaleType.FIT_CENTER; setPadding(dp(2), dp(2), dp(2), dp(2))
+                val key = when (e.first) { "Personal Information" -> "personal"; "Plans" -> "plans"; "Auto Reply" -> "auto_reply"; "Notifications" -> "notifications"; "Appearance" -> "appearance"; "Language" -> "language"; "Privacy & Security" -> "security"; else -> "settings" }
+                val bmp = try { assets.open("icons/$key.png").use { android.graphics.BitmapFactory.decodeStream(it) } } catch (x: Exception) { null }
+                if (bmp != null) setImageBitmap(bmp)
+            }
+            line.addView(rowIcon, LinearLayout.LayoutParams(dp(26), dp(26)).apply { marginEnd = dp(10) })
             line.addView(text((if (isPinned) "★ " else "") + e.first, 14f, Color.WHITE, true).apply { setOnClickListener { startActivity(Intent(this@SettingsSearchActivity, e.third)) } }, LinearLayout.LayoutParams(0, -2, 1f))
             if (isPinned) {
                 line.addView(small("▲") { if (i > 0) move(pinned, i, -1) })

@@ -16,6 +16,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.widget.EditText
+import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -29,9 +30,9 @@ import java.net.URLEncoder
  * image tools on the phone (compress, convert, watermark), and AI design presets (cover, banner, logo, post, background removal) with Gemini.
  */
 class ToolsHubActivity : Activity() {
-    private val green = 0xFF00FF9C.toInt()
-    private val cyan = 0xFF00E5FF.toInt()
-    private val amber = 0xFFFFB02E.toInt()
+    private val green = Theme.G
+    private val cyan = Theme.C
+    private val amber = Theme.A
     private var tab = "text"
     private var photo: Bitmap? = null
     private var photoBytes: ByteArray? = null
@@ -43,6 +44,7 @@ class ToolsHubActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        RecentLog.add(this, "Tools Hub")
         col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(28)) }
         setContentView(ScrollView(this).apply { setBackgroundColor(Theme.BG); addView(col) })
         draw()
@@ -50,10 +52,10 @@ class ToolsHubActivity : Activity() {
 
     private fun draw() {
         col.removeAllViews()
-        col.addView(text("TOOLS HUB", 20f, green, true).apply { typeface = Typeface.MONOSPACE })
+        col.addView(AppUi.header(this, "Tools Hub", "Text, image and design tools in one place.", { finish() }))
         col.addView(text("Text, image and design tools in one place.", 12f, 0xFF9BB5A8.toInt()).apply { setPadding(0, dp(4), 0, dp(10)) })
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        for ((k, label) in listOf("text" to "TEXT", "image" to "IMAGE", "design" to "DESIGN")) {
+        for ((k, label) in listOf("text" to "TEXT", "image" to "MEDIA", "design" to "UTILITY")) {
             row.addView(text(label, 11f, if (tab == k) Color.BLACK else green, true).apply {
                 gravity = Gravity.CENTER; setPadding(dp(4), dp(10), dp(4), dp(10)); background = box(green, if (tab == k) green else Theme.PANEL)
                 setOnClickListener { tab = k; status = ""; draw() }
@@ -65,9 +67,66 @@ class ToolsHubActivity : Activity() {
     }
 
     // ---------- text tools ----------
+    /** The sheet's Tools Hub grid: glossy neon tiles, each with its own icon. */
+    private fun toolGrid() {
+        val grid = GridLayout(this).apply { columnCount = 3 }
+        val items = listOf(
+            Triple("Notes", "notes", NotesActivity::class.java),
+            Triple("Clipboard", "clipboard_app", ClipboardActivity::class.java),
+            Triple("Files", "files", FilesActivity::class.java),
+            Triple("QR Scanner", "qr", QrScannerActivity::class.java),
+            Triple("Calculator", "calc", CalcActivity::class.java),
+            Triple("Converter", "converter", ConverterActivity::class.java)
+        )
+        for ((label, key, cls) in items) {
+            val tile = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(8), dp(12), dp(8), dp(12))
+                // the glossy look: a soft white highlight behind the icon, and a neon rim
+                background = Glow.wrap(GradientDrawable().apply { setColor(Theme.PANEL); setStroke(dp(2), Theme.G); cornerRadius = dp(18).toFloat() }, Theme.G)
+                setOnClickListener { startActivity(Intent(this@ToolsHubActivity, cls)) }
+            }
+            val shine = android.widget.FrameLayout(this).apply {
+                background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0x33FFFFFF, 0x00000000)).apply { shape = GradientDrawable.OVAL }
+            }
+            val icon = android.widget.ImageView(this).apply {
+                scaleType = android.widget.ImageView.ScaleType.FIT_CENTER; setPadding(dp(4), dp(4), dp(4), dp(4))
+                val bmp = try { assets.open("icons/$key.png").use { android.graphics.BitmapFactory.decodeStream(it) } } catch (e: Exception) { null }
+                if (bmp != null) setImageBitmap(bmp)
+            }
+            shine.addView(icon, android.widget.FrameLayout.LayoutParams(dp(56), dp(56), Gravity.CENTER))
+            tile.addView(shine, LinearLayout.LayoutParams(dp(64), dp(64)))
+            tile.addView(TextView(this).apply { text = label; textSize = 12f; setTextColor(Theme.TX); gravity = Gravity.CENTER; setTypeface(typeface, Typeface.BOLD); setPadding(0, dp(6), 0, 0) })
+            grid.addView(tile, GridLayout.LayoutParams().apply { width = dp(104); height = dp(112); setMargins(dp(4), dp(4), dp(4), dp(4)) })
+        }
+        col.addView(grid)
+    }
+
     private fun textTools() {
+        toolGrid()
         val input = field("type or paste text here", "", 4)
         col.addView(input)
+        // the sheet's Count row: words, characters, lines, paragraphs
+        val counts = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val txt = input.text.toString()
+        val words = txt.trim().split(Regex("\\s+")).count { it.isNotEmpty() }
+        val lines = if (txt.isEmpty()) 0 else txt.split("\n").size
+        val paras = txt.split(Regex("\\n\\s*\\n")).count { it.isNotBlank() }
+        for ((label, v) in listOf("Words" to words, "Characters" to txt.length, "Lines" to lines, "Paragraphs" to paras)) counts.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(6), dp(10), dp(6), dp(10))
+            background = Glow.wrap(GradientDrawable().apply { setColor(0x66120C2A); setStroke(dp(2), Theme.G); cornerRadius = dp(14).toFloat() }, Theme.G)
+            addView(TextView(this@ToolsHubActivity).apply { text = label; textSize = 11f; setTextColor(Theme.DIM); gravity = Gravity.CENTER })
+            addView(TextView(this@ToolsHubActivity).apply { text = v.toString(); textSize = 16f; setTextColor(Theme.G); gravity = Gravity.CENTER; setTypeface(typeface, Typeface.BOLD) })
+        }, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), dp(10), dp(3), 0) })
+        col.addView(TextView(this).apply { text = "Count"; textSize = 14f; setTextColor(Theme.TX); setTypeface(typeface, Typeface.BOLD); setPadding(0, dp(12), 0, 0) })
+        col.addView(counts, LinearLayout.LayoutParams(-1, -2))
+        // the sheet's Case Converter row
+        col.addView(TextView(this).apply { text = "Case Converter"; textSize = 14f; setTextColor(Theme.TX); setTypeface(typeface, Typeface.BOLD); setPadding(0, dp(14), 0, 0) })
+        val cases = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        for ((label, fn) in listOf<Pair<String, (String) -> String>>("UPPER" to { s: String -> s.uppercase() }, "lower" to { s: String -> s.lowercase() }, "Title" to { s: String -> s.split(" ").joinToString(" ") { w -> w.lowercase().replaceFirstChar { it.uppercase() } } })) {
+            cases.addView(AppUi.pill(this, label, false) { input.setText(fn(input.text.toString())) },
+                LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), dp(6), dp(3), 0) })
+        }
+        col.addView(cases, LinearLayout.LayoutParams(-1, -2))
         col.addView(label("ENCODE AND DECODE"))
         col.addView(button("BASE64 ENCODE", green) { show(android.util.Base64.encodeToString(input.text.toString().toByteArray(Charsets.UTF_8), android.util.Base64.NO_WRAP)) })
         col.addView(button("BASE64 DECODE", green) { show(runCatching { String(android.util.Base64.decode(input.text.toString().trim(), android.util.Base64.DEFAULT), Charsets.UTF_8) }.getOrElse { "Not valid Base64." }) })

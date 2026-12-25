@@ -36,7 +36,7 @@ class AuthenticatorActivity : Activity() {
 
     private fun show() {
         col.removeAllViews(); codeViews.clear()
-        col.addView(AppUi.titleBar(this, "AUTHENTICATOR", "One-time codes for your sign-in. Tap a code to copy it."))
+        col.addView(AppUi.header(this, "AUTHENTICATOR", "One-time codes for your sign-in. Tap a code to copy it.", { finish() }))
         countdown = TextView(this).apply { textSize = 12f; setTextColor(Theme.DIM); setPadding(0, 0, 0, dp(8)) }
         col.addView(countdown)
         val items = SecretVault.load(this)

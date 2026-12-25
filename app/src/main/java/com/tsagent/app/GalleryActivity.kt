@@ -37,7 +37,7 @@ class GalleryActivity : Activity() {
         super.onCreate(savedInstanceState)
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Theme.BG); setPadding(dp(12), dp(12), dp(12), dp(12)) }
         setContentView(root)
-        root.addView(AppUi.titleBar(this, "GALLERY", "Your photos and videos"))
+        root.addView(AppUi.header(this, "GALLERY", "Your photos and videos", { finish() }))
         tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(8), 0, dp(8)) }
         root.addView(tabs)
         root.addView(ScrollView(this).apply { addView(GridLayout(this@GalleryActivity).also { grid = it }.apply { columnCount = 3 }) }, LinearLayout.LayoutParams(-1, 0, 1f))

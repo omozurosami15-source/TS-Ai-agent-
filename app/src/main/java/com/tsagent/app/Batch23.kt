@@ -4,7 +4,7 @@ import android.content.Context
 
 /** Batch 2 and 3: message summary, price comparison (with web search), monthly expense summary. */
 object Batch23 {
-    private fun p(ctx: Context) = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private fun p(ctx: Context) = Profiles.prefs(ctx)
 
     /** Short summary of the last chat messages saved from notifications. Read-only. */
     fun messageSummary(ctx: Context, onText: (String) -> Unit) {

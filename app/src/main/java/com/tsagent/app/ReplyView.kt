@@ -115,15 +115,15 @@ object ReplyRenderer {
     }
 
     private fun plain(ctx: Context, s: String) = TextView(ctx).apply {
-        text = s; textSize = 15f; setTextColor(Color.WHITE); setTextIsSelectable(true)
+        text = s; textSize = 15f; setTextColor(Color.WHITE); setTextIsSelectable(true); Typo.body(this, 15f)
         setPadding(dp(ctx, 4), dp(ctx, 8), dp(ctx, 4), dp(ctx, 8))
     }
 
     /** The whole text in one box, with a copy icon at the top right. */
     private fun textBlock(ctx: Context, s: String, accent: Int): View {
-        val f = FrameLayout(ctx).apply { background = frame(ctx, accent, 0xFFEEF2F7.toInt()) }
+        val f = FrameLayout(ctx).apply { background = frame(ctx, accent, Theme.PANEL) }
         f.addView(TextView(ctx).apply {
-            text = s; textSize = 14f; setTextColor(0xFF111827.toInt()); typeface = Typeface.MONOSPACE; setTextIsSelectable(true)
+            text = s; textSize = 14f; setTextColor(Theme.TX);  setTextIsSelectable(true)
             setPadding(dp(ctx, 14), dp(ctx, 12), dp(ctx, 48), dp(ctx, 14))
         }, FrameLayout.LayoutParams(-1, -2))
         f.addView(copyIcon(ctx, accent) { copy(ctx, s) }, FrameLayout.LayoutParams(dp(ctx, 36), dp(ctx, 36), Gravity.TOP or Gravity.END).apply { setMargins(0, dp(ctx, 6), dp(ctx, 6), 0) })
@@ -132,9 +132,9 @@ object ReplyRenderer {
 
     /** A code box: the language name at the left, a copy icon at the right, the code below (scrolls sideways). */
     private fun codeBlock(ctx: Context, lang: String, code: String, accent: Int): View {
-        val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = frame(ctx, accent, 0xFFEEF2F7.toInt()) }
+        val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = frame(ctx, accent, Theme.PANEL) }
         val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(ctx, 14), dp(ctx, 4), dp(ctx, 6), 0) }
-        head.addView(TextView(ctx).apply { text = lang.ifBlank { "code" }; textSize = 11f; setTextColor(0xFF8FB09F.toInt()); typeface = Typeface.MONOSPACE }, LinearLayout.LayoutParams(0, -2, 1f))
+        head.addView(TextView(ctx).apply { text = lang.ifBlank { "code" }; textSize = 11f; setTextColor(Theme.DIM); typeface = Typeface.MONOSPACE }, LinearLayout.LayoutParams(0, -2, 1f))
         head.addView(IconView(ctx, IconView.DOWNLOAD, accent).apply {
             setPadding(dp(ctx, 7), dp(ctx, 7), dp(ctx, 7), dp(ctx, 7)); setOnClickListener { fileMenu(ctx, lang, code) }
         }, LinearLayout.LayoutParams(dp(ctx, 36), dp(ctx, 36)))
@@ -142,7 +142,7 @@ object ReplyRenderer {
         col.addView(head)
         val h = HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false }
         h.addView(TextView(ctx).apply {
-            text = code; textSize = 12.5f; setTextColor(0xFFD9FFE9.toInt()); typeface = Typeface.MONOSPACE; setTextIsSelectable(true)
+            text = code; textSize = 12.5f; setTextColor(Theme.TX); typeface = Typeface.MONOSPACE; setTextIsSelectable(true)
             setPadding(dp(ctx, 14), dp(ctx, 2), dp(ctx, 14), dp(ctx, 14))
         })
         col.addView(h)
@@ -171,7 +171,7 @@ object ReplyRenderer {
         box.removeAllViews()
         val bytes = Project.zip(p.files)
         val card = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL; background = frame(ctx, accent, 0xFF0B1511.toInt())
+            orientation = LinearLayout.VERTICAL; background = frame(ctx, accent, Theme.PANEL)
             setPadding(dp(ctx, 14), dp(ctx, 12), dp(ctx, 14), dp(ctx, 12))
         }
         card.addView(TextView(ctx).apply {
@@ -180,7 +180,7 @@ object ReplyRenderer {
         })
         card.addView(TextView(ctx).apply {
             text = "${p.files.size} files, ${bytes.size / 1024 + 1} KB. Tap a file to see its code."
-            textSize = 12f; setTextColor(0xFF8FB09F.toInt()); setPadding(0, dp(ctx, 2), 0, dp(ctx, 8))
+            textSize = 12f; setTextColor(Theme.DIM); setPadding(0, dp(ctx, 2), 0, dp(ctx, 8))
         })
         for ((path, content) in p.files) {
             val code = codeBlock(ctx, path.substringAfterLast('.', ""), content, accent)
@@ -207,8 +207,8 @@ object ReplyRenderer {
         }
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(ctx, 10), 0, 0) }
         row.addView(btn("SAVE ZIP", accent) { zipOut(false) }, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = dp(ctx, 6) })
-        row.addView(btn("SHARE", 0xFF00E5FF.toInt()) { zipOut(true) }, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = dp(ctx, 6) })
-        row.addView(btn("UPLOAD", 0xFFFFB02E.toInt()) {
+        row.addView(btn("SHARE", Theme.C) { zipOut(true) }, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = dp(ctx, 6) })
+        row.addView(btn("UPLOAD", Theme.A) {
             if (!Entitlements.can(ctx, PlanRights.Feature.BUILDER)) Toast.makeText(ctx, "Upload to your site needs Plan 2 or the owner", Toast.LENGTH_LONG).show()
             else { Project.writeToProjectDir(ctx, p); ctx.startActivity(Intent(ctx, BuilderActivity::class.java).putExtra("project", p.name)) }
         }, LinearLayout.LayoutParams(0, -2, 1f))
@@ -223,12 +223,14 @@ object ReplyRenderer {
     /** The row of icons under an answer: copy, thumbs up, thumbs down, speak, share, again. Feedback is saved on this phone only. */
     fun actionRow(ctx: Context, body: String, accent: Int, onAgain: () -> Unit): LinearLayout {
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(ctx, 2), dp(ctx, 8), 0, 0) }
-        val grey = 0xFFB4B4B4.toInt()
+        val grey = Theme.C
         fun icon(kind: Int, f: () -> Unit) = IconView(ctx, kind, grey).apply {
-            setPadding(dp(ctx, 6), dp(ctx, 6), dp(ctx, 6), dp(ctx, 6)); setOnClickListener { f() }
+            setPadding(dp(ctx, 7), dp(ctx, 7), dp(ctx, 7), dp(ctx, 7)); setOnClickListener { f() }
+            // each icon sits in a round neon ring, like the reference
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x66120C2A); setStroke(dp(ctx, 1), Theme.C) }
         }
         val size = LinearLayout.LayoutParams(dp(ctx, 36), dp(ctx, 36)).apply { rightMargin = dp(ctx, 6) }
-        val prefs = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+        val prefs = Profiles.prefs(ctx)
         val key = "fb_" + (body.hashCode())
         row.addView(icon(IconView.COPY) { copy(ctx, body) }, size)
         row.addView(icon(IconView.UP) { prefs.edit().putString(key, "up").apply(); Toast.makeText(ctx, "Thanks for the feedback", Toast.LENGTH_SHORT).show() }, LinearLayout.LayoutParams(size))
@@ -244,7 +246,7 @@ object ReplyRenderer {
 
 /** A neon menu dialog: a glowing title and one bordered row per choice. Replaces the plain list dialogs. */
 object NeonMenu {
-    private val palette = intArrayOf(0xFF00FF9C.toInt(), 0xFF00E5FF.toInt(), 0xFFFF2BD6.toInt(), 0xFFFFB02E.toInt())
+    private val palette = intArrayOf(Theme.G, Theme.C, 0xFFFF2BD6.toInt(), Theme.A)
 
     fun show(act: Activity, title: String, items: Array<String>, onPick: (Int) -> Unit) {
         val d = Dialog(act)
@@ -252,11 +254,11 @@ object NeonMenu {
         fun dp(v: Int) = (v * act.resources.displayMetrics.density).toInt()
         val col = LinearLayout(act).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(14))
-            background = GradientDrawable().apply { setColor(0xFF030D09.toInt()); setStroke(dp(2), 0xFF00FF9C.toInt()); cornerRadius = dp(18).toFloat() }
+            background = GradientDrawable().apply { setColor(Theme.PANEL); setStroke(dp(2), Theme.G); cornerRadius = dp(18).toFloat() }
         }
         col.addView(TextView(act).apply {
-            text = title; textSize = 17f; setTextColor(0xFF00FF9C.toInt()); typeface = Typeface.MONOSPACE
-            setTypeface(Typeface.MONOSPACE, Typeface.BOLD); setShadowLayer(14f, 0f, 0f, 0xFF00FF9C.toInt()); setPadding(dp(4), 0, dp(4), dp(10))
+            text = title; textSize = 17f; setTextColor(Theme.G); typeface = Typeface.MONOSPACE
+            setTypeface(Typeface.MONOSPACE, Typeface.BOLD); setShadowLayer(14f, 0f, 0f, Theme.G); setPadding(dp(4), 0, dp(4), dp(10))
         })
         val rows = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
         for ((i, label) in items.withIndex()) {
@@ -270,9 +272,9 @@ object NeonMenu {
         }
         col.addView(ScrollView(act).apply { addView(rows) }, LinearLayout.LayoutParams(-1, -2, 1f))
         col.addView(TextView(act).apply {
-            text = "CLOSE"; textSize = 14f; setTextColor(0xFFFF3B5C.toInt()); typeface = Typeface.MONOSPACE; gravity = Gravity.CENTER
+            text = "CLOSE"; textSize = 14f; setTextColor(Theme.RED); typeface = Typeface.MONOSPACE; gravity = Gravity.CENTER
             setPadding(dp(12), dp(12), dp(12), dp(12))
-            background = GradientDrawable().apply { setColor(0xFF150608.toInt()); setStroke(dp(2), 0xFFFF3B5C.toInt()); cornerRadius = dp(12).toFloat() }
+            background = GradientDrawable().apply { setColor(Theme.PANEL); setStroke(dp(2), Theme.RED); cornerRadius = dp(12).toFloat() }
             setOnClickListener { d.dismiss() }
         }, LinearLayout.LayoutParams(-1, -2))
         d.setContentView(col)

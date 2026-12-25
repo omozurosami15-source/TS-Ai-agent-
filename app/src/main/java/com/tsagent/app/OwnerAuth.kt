@@ -16,7 +16,7 @@ import javax.crypto.spec.PBEKeySpec
 object OwnerAuth {
     private const val ITER = 120_000
     private const val WEEK = 7L * 24 * 3600 * 1000
-    private fun prefs(ctx: Context) = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private fun prefs(ctx: Context) = Profiles.prefs(ctx)
 
     private fun hash(pass: String, salt: ByteArray): ByteArray =
         SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(PBEKeySpec(pass.toCharArray(), salt, ITER, 256)).encoded

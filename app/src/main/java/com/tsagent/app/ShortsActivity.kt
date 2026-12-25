@@ -19,9 +19,9 @@ import java.io.File
  * downloading other people's YouTube videos breaks YouTube's terms, so the app does not do it.
  */
 class ShortsActivity : Activity() {
-    private val green = 0xFF00FF9C.toInt()
-    private val cyan = 0xFF00E5FF.toInt()
-    private val amber = 0xFFFFB02E.toInt()
+    private val green = Theme.G
+    private val cyan = Theme.C
+    private val amber = Theme.A
     private lateinit var col: LinearLayout
     private var video: ByteArray? = null
     private var mime = "video/mp4"
@@ -36,6 +36,7 @@ class ShortsActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        RecentLog.add(this, "Shorts Maker")
         if (!Entitlements.can(this, PlanRights.Feature.AI_TOOLS)) { finish(); return }
         col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(28)) }
         setContentView(ScrollView(this).apply { setBackgroundColor(Theme.BG); addView(col) })
@@ -44,7 +45,7 @@ class ShortsActivity : Activity() {
 
     private fun draw() {
         col.removeAllViews()
-        col.addView(text("SHORTS MAKER", 20f, green, true).apply { typeface = Typeface.MONOSPACE })
+        col.addView(AppUi.header(this, "Shorts Maker", "Neon tools for your phone.", { finish() }))
         col.addView(text("Make several short clips from a long video of yours. Gemini finds the best parts; the phone cuts them without re-encoding. Up to about 18 MB per video.", 12f, 0xFF9BB5A8.toInt()).apply { setPadding(0, dp(4), 0, dp(10)) })
 
         col.addView(label("LINK (not supported)"))
@@ -55,17 +56,23 @@ class ShortsActivity : Activity() {
             draw()
         })
 
+        // the two tabs from the sheet: Select Clips and Record
+        val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        tabs.addView(AppUi.pill(this, "SELECT CLIPS", true) { }, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(0, 0, dp(4), 0) })
+        tabs.addView(AppUi.pill(this, "RECORD", false) { startActivity(Intent(this, ScreenRecorderActivity::class.java)) }, LinearLayout.LayoutParams(0, -2, 1f))
+        col.addView(tabs, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         col.addView(label("1  YOUR VIDEO"))
         col.addView(button(if (video == null) "CHOOSE A VIDEO FROM THE PHONE" else "VIDEO CHOSEN (tap to change)", cyan) {
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("video/*"), 101)
         })
 
         col.addView(label("2  HOW MANY, HOW LONG"))
+        col.addView(DesignStrip.build(this, listOf("shorts_style_city.png","shorts_style_mountain.png","shorts_style_neon_city.png", "shorts_maker_film_icon.png")) { }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         count = field("how many shorts, e.g. 5", "5")
         secs = field("seconds each (15 to 60), e.g. 30", "30")
         lang = field("language for titles, e.g. English or Bangla", "English")
         col.addView(count); col.addView(secs); col.addView(lang)
-        col.addView(button("FIND THE BEST PARTS", green) { plan() })
+        col.addView(AppUi.solid(this, "GENERATE SHORT") { plan() })
 
         if (segments.isNotEmpty()) {
             col.addView(label("3  CLIPS PLANNED (${segments.size})"))

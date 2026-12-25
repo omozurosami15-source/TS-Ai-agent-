@@ -22,8 +22,8 @@ import android.widget.Toast
  * description and hashtags, and hands the video with the caption to YouTube or TikTok. The final tap to post is yours.
  */
 class VideoStudioActivity : Activity() {
-    private val green = 0xFF00FF9C.toInt()
-    private val cyan = 0xFF00E5FF.toInt()
+    private val green = Theme.G
+    private val cyan = Theme.C
     private lateinit var col: LinearLayout
     private var clips: List<VideoStudio.Clip> = emptyList()
     private var chosen: VideoStudio.Clip? = null
@@ -54,7 +54,7 @@ class VideoStudioActivity : Activity() {
 
     private fun draw() {
         col.removeAllViews()
-        col.addView(text("VIDEO STUDIO", 20f, green, true).apply { typeface = Typeface.MONOSPACE })
+        col.addView(AppUi.header(this, "Video Studio", "Neon tools for your phone.", { finish() }))
         col.addView(text("Pick a gallery video. The newest is used when you leave the number empty. The AI looks at the video and writes the title, description and hashtags. You check them, then send the video to YouTube or TikTok and press publish there.", 12f, 0xFF9BB5A8.toInt()).apply { setPadding(0, dp(4), 0, dp(12)) })
 
         col.addView(label("1  WHICH VIDEO"))
@@ -87,7 +87,7 @@ class VideoStudioActivity : Activity() {
 
         col.addView(label("4  SEND TO A PLATFORM"))
         col.addView(button("COPY TITLE, DESCRIPTION AND HASHTAGS", green) { copy() })
-        col.addView(button("SHARE VIDEO TO YOUTUBE", 0xFFFF3B5C.toInt()) { share("com.google.android.youtube") })
+        col.addView(button("SHARE VIDEO TO YOUTUBE", Theme.RED) { share("com.google.android.youtube") })
         col.addView(button("SHARE VIDEO TO TIKTOK", cyan) { share("com.zhiliaoapp.musically") })
         col.addView(text("The video and the caption are handed to the app. Press publish in that app yourself. Direct upload with no tap needs the YouTube or TikTok developer connection, which is not set up in this version.", 11f, 0xFF6F8577.toInt()).apply { setPadding(0, dp(10), 0, 0) })
     }

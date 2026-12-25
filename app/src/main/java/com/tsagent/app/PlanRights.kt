@@ -23,8 +23,6 @@ object PlanRights {
         AUTOPLAY("Autoplay"),
         OWNER_PERSONA("Owner persona and favorite song"),
         WATCH_MODE("Watch mode (owner only)"),
-        PREMIUM_DESIGN("Premium design pages, all 17 plans (opened with REVIEW)"),
-        PREMIUM_RICH("Picture design pages for the top plans"),
         AI_TOOLS("AI tools: translator, text writer, code helper, summarizer, file analyzer"),
         BUILDER("AI builder: writes website and app files, saved on the phone"),
         AUTO_REPLY("Auto reply to messages in WhatsApp, Telegram, Messenger and Imo")
@@ -32,12 +30,13 @@ object PlanRights {
 
     private val rights: Map<String, Set<Feature>> = mapOf(
         "free" to emptySet(),
-        "p1" to setOf(Feature.COMPANION, Feature.PREMIUM_DESIGN, Feature.AI_TOOLS),
+        "p1" to setOf(Feature.COMPANION, Feature.AI_TOOLS),
         "p2" to setOf(
             Feature.COMPANION, Feature.NATURAL_VOICE, Feature.FLOATING_ASSISTANT,
             Feature.PHONE_ACTIONS, Feature.WEB_SEARCH, Feature.AUTOPLAY, Feature.AI_TOOLS,
-            Feature.PREMIUM_DESIGN, Feature.PREMIUM_RICH, Feature.BUILDER, Feature.AUTO_REPLY
+            Feature.BUILDER, Feature.AUTO_REPLY
         ),
+        "p3" to Feature.values().toSet() - setOf(Feature.OWNER_PERSONA, Feature.WATCH_MODE),
         "owner" to Feature.values().toSet()
     )
 
@@ -64,7 +63,7 @@ object PlanRights {
      * Coins are not spent yet: spending needs the server (see CHANGES-PLAN-RIGHTS.md).
      */
     val monthlyCoins: Map<String, Int> = mapOf(
-        "free" to 0, "p1" to 3000, "p2" to 10000, "owner" to Int.MAX_VALUE
+        "free" to 0, "p1" to 3000, "p2" to 10000, "p3" to 25000, "owner" to Int.MAX_VALUE
     )
 
     /**
@@ -72,6 +71,11 @@ object PlanRights {
      * Free users chat with their own API key with no limit; they get no paid features.
      */
     val salesText: Map<String, List<String>> = mapOf(
+        "p3" to listOf(
+            "Everything in Plan 2",
+            "Plan 3 command center page",
+            "All paid features"
+        ),
         "free" to listOf(
             "Open the app",
             "Chat with your own API key, no limit",
@@ -79,7 +83,7 @@ object PlanRights {
         ),
         "p1" to listOf(
             "Companion persona (owner login is still required for it to start)",
-            "Premium design pages for all 17 plans",
+            "Plan 1 AI Core page",
             "AI tools: translator, text writer, code helper, summarizer, file analyzer",
             "3,000 coins every month"
         ),

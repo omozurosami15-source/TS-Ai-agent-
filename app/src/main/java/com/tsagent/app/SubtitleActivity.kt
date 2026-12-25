@@ -1,5 +1,7 @@
 package com.tsagent.app
 
+import android.view.View
+
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
@@ -15,8 +17,8 @@ import android.widget.Toast
 
 /** Subtitle generator: pick a short video (up to about 18 MB), get SRT subtitles from Gemini, save the .srt file. */
 class SubtitleActivity : Activity() {
-    private val green = 0xFF00FF9C.toInt()
-    private val cyan = 0xFF00E5FF.toInt()
+    private val green = Theme.G
+    private val cyan = Theme.C
     private lateinit var col: LinearLayout
     private var video: ByteArray? = null
     private var mime = "video/mp4"
@@ -27,6 +29,7 @@ class SubtitleActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        RecentLog.add(this, "Subtitles")
         col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(28)) }
         setContentView(ScrollView(this).apply { setBackgroundColor(Theme.BG); addView(col) })
         draw()
@@ -34,14 +37,20 @@ class SubtitleActivity : Activity() {
 
     private fun draw() {
         col.removeAllViews()
-        col.addView(text("SUBTITLES", 20f, green, true).apply { typeface = Typeface.MONOSPACE })
+        col.addView(AppUi.header(this, "Subtitles", "Neon tools for your phone.", { finish() }))
         col.addView(text("Gemini listens to the video and writes timed subtitles (SRT). Works best with short videos under about 18 MB.", 12f, 0xFF9BB5A8.toInt()).apply { setPadding(0, dp(4), 0, dp(10)) })
-        col.addView(button(if (video == null) "CHOOSE A VIDEO" else "VIDEO CHOSEN (tap to change)", cyan) {
+        col.addView(AppUi.solid(this, if (video == null) "CHOOSE A VIDEO" else "VIDEO CHOSEN (tap to change)") {
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("video/*"), 91)
         })
         lang = field("subtitle language, e.g. English or Bangla", "English")
         col.addView(lang)
-        col.addView(button("CREATE SUBTITLES", green) { create() })
+        // the sheet's colour dots for the subtitle style
+        val dots = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(10), 0, 0) }
+        for (c in listOf(0xFF00FF9C.toInt(), 0xFFFFFFFF.toInt(), 0xFFFFD60A.toInt(), 0xFFFF3DA8.toInt(), 0xFF00E5FF.toInt())) dots.addView(View(this).apply {
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(c) }
+        }, LinearLayout.LayoutParams(dp(26), dp(26)).apply { setMargins(dp(6), 0, dp(6), 0) })
+        col.addView(dots, LinearLayout.LayoutParams(-1, -2))
+        col.addView(solidBtn("GENERATE SUBTITLE") { create() })
         srt?.let { s ->
             col.addView(text(s.take(1500), 12f, Color.WHITE).apply { background = box(green, Theme.PANEL); setPadding(dp(12), dp(10), dp(12), dp(10)); typeface = Typeface.MONOSPACE })
             col.addView(button("SAVE .srt FILE TO DOWNLOADS", cyan) {
@@ -91,4 +100,7 @@ class SubtitleActivity : Activity() {
         setPadding(dp(12), dp(10), dp(12), dp(10)); background = box(green, Theme.PANEL)
         layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) }
     }
+
+    /** The solid bright main button from the sheet. */
+    private fun solidBtn(label: String, onTap: () -> Unit = {}): TextView = AppUi.solid(this, label) { onTap() }
 }

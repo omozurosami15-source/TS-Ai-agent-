@@ -20,9 +20,9 @@ import java.util.Locale
 
 /** Business tools: the morning briefing and scheduled Telegram channel posts. */
 class BusinessActivity : Activity() {
-    private val green = 0xFF00FF9C.toInt()
-    private val cyan = 0xFF00E5FF.toInt()
-    private val prefs by lazy { getSharedPreferences("cfg", Context.MODE_PRIVATE) }
+    private val green = Theme.G
+    private val cyan = Theme.C
+    private val prefs by lazy { Profiles.prefs(this) }
     private lateinit var col: LinearLayout
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
@@ -36,13 +36,13 @@ class BusinessActivity : Activity() {
 
     private fun draw() {
         col.removeAllViews()
-        col.addView(text("BUSINESS", 20f, green, true).apply { typeface = Typeface.MONOSPACE })
+        col.addView(AppUi.header(this, "Business", "Neon tools for your phone.", { finish() }))
         col.addView(text("A morning briefing and posts that go out at a set time.", 13f, 0xFF9BB5A8.toInt()).apply { setPadding(0, dp(4), 0, dp(14)) })
 
         // 1. morning briefing
         col.addView(label("MORNING BRIEFING"))
         val on = prefs.getBoolean("brief_on", false)
-        col.addView(button("BRIEFING: " + (if (on) "ON" else "OFF") + "  (tap to change)", if (on) green else 0xFFFF3B5C.toInt()) {
+        col.addView(button("BRIEFING: " + (if (on) "ON" else "OFF") + "  (tap to change)", if (on) green else Theme.RED) {
             prefs.edit().putBoolean("brief_on", !on).apply(); Business.scheduleBriefing(this); draw()
         })
         val hour = field("hour, 0-23, e.g. 8", prefs.getString("brief_hour", "") ?: "", 1)

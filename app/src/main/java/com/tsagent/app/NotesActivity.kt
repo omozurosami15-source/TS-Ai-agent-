@@ -26,13 +26,14 @@ class NotesActivity : Activity() {
     private lateinit var col: LinearLayout
     private var openAt: Long = -1L
     private fun dp(v: Int) = AppUi.dp(this, v)
-    private fun prefs() = getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private fun prefs() = Profiles.prefs(this)
     private fun all(): JSONArray = try { JSONArray(prefs().getString("notes_v2", "[]")) } catch (e: Exception) { JSONArray() }
     private fun saveAll(a: JSONArray) = prefs().edit().putString("notes_v2", a.toString()).apply()
     private fun notes(): List<JSONObject> { val a = all(); return (0 until a.length()).map { a.getJSONObject(it) }.sortedByDescending { it.optLong("at") } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        RecentLog.add(this, "Notes")
         col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(28)) }
         setContentView(ScrollView(this).apply { setBackgroundColor(Theme.BG); addView(col) })
         showList("")
@@ -41,7 +42,7 @@ class NotesActivity : Activity() {
     private fun showList(query: String) {
         openAt = -1L
         col.removeAllViews()
-        col.addView(AppUi.titleBar(this, "NOTES", "${all().length()} notes on this phone"))
+        col.addView(AppUi.header(this, "NOTES", "${all().length()} notes on this phone", { finish() }))
         val search = EditText(this).apply {
             hint = "search notes"; setText(query); setTextColor(Theme.TX); setHintTextColor(Theme.DIM); textSize = 15f
             setPadding(dp(14), dp(10), dp(14), dp(10)); background = AppUi.card(this@NotesActivity, radius = 22)
@@ -59,11 +60,18 @@ class NotesActivity : Activity() {
         for (n in items) {
             val date = SimpleDateFormat("dd MMM, HH:mm", Locale.US).format(Date(n.optLong("at")))
             col.addView(LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@NotesActivity)
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@NotesActivity)
+                addView(android.widget.ImageView(this@NotesActivity).apply {
+                    scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                    val bmp = try { assets.open("icons/notes.png").use { android.graphics.BitmapFactory.decodeStream(it) } } catch (e: Exception) { null }
+                    if (bmp != null) setImageBitmap(bmp)
+                }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(12) })
+                val textCol = LinearLayout(this@NotesActivity).apply { orientation = LinearLayout.VERTICAL }
+                addView(textCol, LinearLayout.LayoutParams(0, -2, 1f))
                 setOnClickListener { showEditor(n) }
-                addView(TextView(this@NotesActivity).apply { text = n.optString("title").ifBlank { "Note" }; textSize = 16f; setTextColor(Theme.G); setTypeface(typeface, Typeface.BOLD) })
-                addView(TextView(this@NotesActivity).apply { text = n.optString("body").take(140); textSize = 13f; setTextColor(Theme.TX); setPadding(0, dp(4), 0, dp(4)) })
-                addView(TextView(this@NotesActivity).apply { text = date; textSize = 11f; setTextColor(Theme.DIM) })
+                textCol.addView(TextView(this@NotesActivity).apply { text = n.optString("title").ifBlank { "Note" }; textSize = 16f; setTextColor(Theme.G); setTypeface(typeface, Typeface.BOLD) })
+                textCol.addView(TextView(this@NotesActivity).apply { text = n.optString("body").take(140); textSize = 13f; setTextColor(Theme.TX); setPadding(0, dp(4), 0, dp(4)) })
+                textCol.addView(TextView(this@NotesActivity).apply { text = date; textSize = 11f; setTextColor(Theme.DIM) })
             }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
         }
     }

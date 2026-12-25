@@ -21,10 +21,10 @@ import java.util.Locale
 
 /** Auto Reply: dashboard, customers, welcome message, FAQ, settings, test and recent replies. */
 class AutoReplyActivity : Activity() {
-    private val green = 0xFF00FF9C.toInt()
-    private val cyan = 0xFF00E5FF.toInt()
-    private val amber = 0xFFFFB02E.toInt()
-    private val prefs by lazy { getSharedPreferences("cfg", Context.MODE_PRIVATE) }
+    private val green = Theme.G
+    private val cyan = Theme.C
+    private val amber = Theme.A
+    private val prefs by lazy { Profiles.prefs(this) }
     private lateinit var col: LinearLayout
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
@@ -39,7 +39,7 @@ class AutoReplyActivity : Activity() {
 
     private fun draw() {
         col.removeAllViews()
-        col.addView(text("AUTO REPLY", 20f, green, true).apply { typeface = Typeface.MONOSPACE })
+        col.addView(AppUi.header(this, "Auto Reply", "Neon tools for your phone.", { finish() }))
         col.addView(text("Answers messages in WhatsApp, Telegram, Messenger and Imo. Every reply ends with an AI tag.", 13f, 0xFF9BB5A8.toInt()).apply { setPadding(0, dp(4), 0, dp(14)) })
 
         if (!Entitlements.can(this, PlanRights.Feature.AUTO_REPLY)) {
@@ -77,11 +77,11 @@ class AutoReplyActivity : Activity() {
         col.addView(text(if (access) "Notification access: ON" else "Notification access: OFF. Android needs your permission to read message notifications.", 14f, if (access) green else amber))
         col.addView(button("OPEN NOTIFICATION ACCESS SETTINGS", cyan) { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) })
         val on = prefs.getBoolean("autoreply_on", false)
-        col.addView(button("AUTO REPLY: " + (if (on) "ON" else "OFF") + "  (tap to change)", if (on) green else 0xFFFF3B5C.toInt()) {
+        col.addView(AppUi.toggle(this, "Auto reply", on) {
             prefs.edit().putBoolean("autoreply_on", !on).apply(); draw()
         })
         val anyOn = AutoReplyService.anyApp(this)
-        col.addView(button("ANY APP WITH A REPLY BUTTON: " + (if (anyOn) "ON" else "OFF") + "  (tap to change)", if (anyOn) amber else 0xFF6F8577.toInt()) {
+        col.addView(AppUi.toggle(this, "Any app with a reply button", anyOn) {
             prefs.edit().putBoolean("ar_any_app", !anyOn).apply(); draw()
         })
         col.addView(text("When ON, the AI answers new messages from any app that offers a reply button (not only the five apps above). Group chats, codes and passwords are still skipped. Messages from banks or email may get a reply too, so keep it OFF unless you want that.", 11f, 0xFF6F8577.toInt()).apply { setPadding(0, dp(4), 0, dp(6)) })
@@ -98,7 +98,7 @@ class AutoReplyActivity : Activity() {
         // 4. welcome message and FAQ
         col.addView(label("WELCOME MESSAGE (sent once, to a person who writes for the first time)"))
         val welcomeOn = prefs.getBoolean("ar_welcome_on", true)
-        col.addView(button("WELCOME: " + (if (welcomeOn) "ON" else "OFF") + "  (tap to change)", if (welcomeOn) green else 0xFF6F8577.toInt()) {
+        col.addView(AppUi.toggle(this, "Welcome message", welcomeOn) {
             prefs.edit().putBoolean("ar_welcome_on", !welcomeOn).apply(); draw()
         })
         val welcome = field(AutoReplyService.WELCOME_DEFAULT, prefs.getString("ar_welcome", AutoReplyService.WELCOME_DEFAULT) ?: "", 2)
@@ -175,13 +175,13 @@ class AutoReplyActivity : Activity() {
         layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) }
     }
 
-    private fun label(s: String) = text(s, 12f, cyan, true).apply { setPadding(0, dp(18), 0, dp(6)) }
+    private fun label(s: String) = text(s, 13f, cyan, true).apply { typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL); setShadowLayer(10f, 0f, 0f, cyan); setPadding(0, dp(18), 0, dp(6)) }
 
-    private fun box(stroke: Int, fill: Int) = GradientDrawable().apply { setColor(fill); setStroke(dp(2), stroke); cornerRadius = dp(12).toFloat() }
+    private fun box(stroke: Int, fill: Int) = GradientDrawable().apply { setColor(fill); setStroke(dp(2), stroke); cornerRadius = dp(18).toFloat() }
 
     private fun button(label: String, color: Int, onTap: () -> Unit) = TextView(this).apply {
-        text = label; textSize = 13.5f; setTextColor(Color.WHITE); typeface = Typeface.MONOSPACE; gravity = Gravity.CENTER_VERTICAL
-        setPadding(dp(14), dp(12), dp(14), dp(12)); background = box(color, Theme.PANEL)
+        text = label; textSize = 13.5f; setTextColor(Theme.BG); setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
+        setPadding(dp(14), dp(14), dp(14), dp(14)); background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(color, Theme.C)).apply { cornerRadius = dp(26).toFloat() }
         setOnClickListener { onTap() }
         layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) }
     }

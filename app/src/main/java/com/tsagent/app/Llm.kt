@@ -16,7 +16,7 @@ object Llm {
     val PROVIDERS = listOf("anthropic", "openai", "gemini", "grok", "custom", "cloud")
     /** Only providers that have free models are shown in the app. */
     val SHOWN = listOf("gemini", "custom", "cloud", "local")
-    private fun prefs(ctx: Context) = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private fun prefs(ctx: Context) = Profiles.prefs(ctx)
 
     /** Logged in to the server = the server's free AI is used automatically. Otherwise the phone's own key is used. */
     fun provider(ctx: Context): String {
@@ -30,7 +30,21 @@ object Llm {
         return n
     }
 
-    private fun key(ctx: Context, p: String): String =
+    /** Reads a saved key. Keys written by this version start with "enc:" and are decrypted; older plain keys still work. */
+    private fun unlockKey(v: String?): String {
+        val s = v ?: return ""
+        return if (s.startsWith("enc:")) try { SecretVault.decryptString(s.removePrefix("enc:")) } catch (e: Exception) { "" } else s
+    }
+
+    private fun key(ctx: Context, p: String): String = unlockKey(keyRaw(ctx, p))
+
+    /** True when at least one AI provider key is saved on this phone. */
+    fun anyKey(ctx: Context): Boolean = PROVIDERS.any { key(ctx, it).isNotBlank() }
+
+    /** The owner's OpenAI key (for voice and other OpenAI features). Empty when not set. */
+    fun openaiKey(ctx: Context): String = key(ctx, "openai")
+
+    private fun keyRaw(ctx: Context, p: String): String? =
         when (p) {
             "anthropic" -> prefs(ctx).getString("apikey", "")
             "cloud" -> prefs(ctx).getString("svtoken", "")
@@ -73,7 +87,15 @@ object Llm {
     fun keyList(raw: String): List<String> =
         raw.split(Regex("[\\r\\n,]+")).map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { listOf("") }
 
-    /** True when the error means this key is out of quota, rate limited or rejected: the next key is tried. */
+    /** The daily AI limit is used up. resetAtMs is when it refills. */
+class LimitReached(val resetAtMs: Long) : Exception("Daily AI limit reached.")
+
+/** Next local midnight, used when the server does not say when the limit refills. */
+fun nextMidnightMs(): Long = java.util.Calendar.getInstance().apply {
+    add(java.util.Calendar.DAY_OF_YEAR, 1); set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+}.timeInMillis
+
+/** True when the error means this key is out of quota, rate limited or rejected: the next key is tried. */
     fun quotaLike(e: Exception): Boolean =
         Regex("429|401|402|403|400|quota|rate|limit|exhaust|insufficient|billing|credit|not valid|invalid|API_KEY|UNAUTH|PERMISSION", RegexOption.IGNORE_CASE).containsMatchIn(e.message ?: "")
 
@@ -88,7 +110,7 @@ object Llm {
         // a short answer must come back quickly; long builds may take longer
         readMs.set(if (maxTokens0 <= 1600) 45000 else 120000)
         // The active plan's own AI system: specialist instructions, answer length and web search.
-        val system = system0 + "\n\n" + (if (system0.contains("[AUTO REPLY]")) Names.NAMES_ONLY else Names.RULE + "\n\n" + Names.LANGUAGE) + PlanAi.systemBlock(ctx)
+        val system = system0 + "\n\n" + (if (system0.contains("[AUTO REPLY]")) Names.NAMES_ONLY else Names.RULE + "\n\n" + Names.LANGUAGE) + "\n\n" + Understanding.block(prompt) + PlanAi.systemBlock(ctx)
         val maxTokens = PlanAi.tokens(ctx, maxTokens0)
         val search = search0 || PlanAi.search(ctx, maxTokens0)
         // The same question asked again within 10 minutes is answered from memory: no extra AI call.
@@ -104,19 +126,58 @@ object Llm {
         return answer
     }
 
+    /**
+     * Streams a chat answer from OpenAI-style providers: onDelta gets the text so far, as it arrives.
+     * Anything else (other providers, offline, search, errors) uses the normal call and delivers the whole text at once.
+     */
+    fun streamComplete(ctx: Context, system0: String, prompt: String, maxTokens0: Int, onDelta: (String) -> Unit): String {
+        val p = provider(ctx)
+        val streamable = (p == "openai" || p == "grok" || p == "custom") && !AgentStudio.offline(ctx)
+        if (!streamable) return complete(ctx, system0, prompt, maxTokens0, false).also { onDelta(it) }
+        val key = key(ctx, p)
+        val model = PlanAi.modelFor(ctx, p).ifBlank { model(ctx, p) }
+        val base = base(ctx, p)
+        if (key.isEmpty() || model.isEmpty() || base.isEmpty()) return complete(ctx, system0, prompt, maxTokens0, false).also { onDelta(it) }
+        val system = system0 + "\n\n" + Names.RULE + "\n\n" + Names.LANGUAGE + "\n\n" + Understanding.block(prompt) + PlanAi.systemBlock(ctx)
+        val maxTokens = PlanAi.tokens(ctx, maxTokens0).coerceIn(256, 4096)
+        val body = JSONObject().put("model", model).put("max_tokens", maxTokens).put("stream", true)
+            .put("messages", JSONArray().put(JSONObject().put("role", "system").put("content", system)).put(JSONObject().put("role", "user").put("content", prompt)))
+        val conn = URL("$base/chat/completions").openConnection() as java.net.HttpURLConnection
+        conn.requestMethod = "POST"; conn.doOutput = true; conn.connectTimeout = 20000; conn.readTimeout = 120000
+        conn.setRequestProperty("Authorization", "Bearer $key"); conn.setRequestProperty("Content-Type", "application/json")
+        conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+        if (conn.responseCode !in 200..299) {
+            val err = conn.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
+            throw Exception("AI error ${conn.responseCode}: ${err.take(160)}")
+        }
+        val full = StringBuilder()
+        conn.inputStream.bufferedReader().use { r ->
+            while (true) {
+                val line = r.readLine() ?: break
+                if (!line.startsWith("data:")) continue
+                val data = line.removePrefix("data:").trim()
+                if (data == "[DONE]") break
+                val piece = try { JSONObject(data).getJSONArray("choices").getJSONObject(0).optJSONObject("delta")?.optString("content").orEmpty() } catch (e: Exception) { "" }
+                if (piece.isNotEmpty()) { full.append(piece); onDelta(full.toString()) }
+            }
+        }
+        return full.toString()
+    }
+
     private fun completeNow(ctx: Context, system: String, prompt: String, maxTokens: Int, search: Boolean): String {
         val first = provider(ctx)
         fun usable(x: String): Boolean =
-            if (x == "cloud") Config.enabled() && key(ctx, "cloud").isNotEmpty()
+            if (x == "cloud") Entitlements.paidAi(ctx) && ((Config.enabled() && key(ctx, "cloud").isNotEmpty()) || (Config.AI_SERVER.isNotBlank() && siteToken(ctx) != null))
             else key(ctx, x).isNotEmpty() && model(ctx, x).isNotEmpty()
         val order = listOf(first, "cloud", "anthropic", "gemini", "openai", "grok", "custom")
             .distinct().filter { usable(it) }
-        if (order.isEmpty()) throw Exception("No AI key is set. Add one in SETTINGS.")
+        if (order.isEmpty()) { ProblemLog.add(ctx, "AI", "no AI key set"); throw Exception("No AI key is set. Add one in SETTINGS.") }
         var last: Exception? = null
         for (x in order) {
-            val keys = if (x == "cloud") listOf(key(ctx, "cloud")) else keyList(key(ctx, x))
+            val keys = if (x == "cloud") listOf(if (Config.AI_SERVER.isNotBlank()) siteToken(ctx) ?: "" else key(ctx, "cloud")) else keyList(key(ctx, x))
             for (k in keys) {
                 try { return completeWith(ctx, x, system, prompt, maxTokens, search, k) }
+                catch (e: LimitReached) { throw e }
                 catch (e: Exception) { last = e; if (!quotaLike(e)) break }
             }
         }
@@ -136,7 +197,27 @@ object Llm {
     }
 
     /** TS Cloud: the server holds the AI keys; each request costs coins (tier 1 lite, 2 standard, 3 pro). */
+    /** The website login token (encrypted on the phone), used to reach the AI server. Null if not logged in. */
+    private fun siteToken(ctx: Context): String? = try {
+        val enc = prefs(ctx).getString("auth_token_enc", "").orEmpty()
+        if (enc.isBlank()) null else SecretVault.decryptString(enc)
+    } catch (e: Exception) { null }
+
+    private fun aiServerChat(token: String, system: String, prompt: String): String {
+        val c = URL(Config.AI_SERVER.trimEnd('/') + "/api.php").openConnection() as java.net.HttpURLConnection
+        c.requestMethod = "POST"; c.doOutput = true; c.connectTimeout = 20000; c.readTimeout = 120000
+        c.setRequestProperty("Content-Type", "application/json"); c.setRequestProperty("Authorization", "Bearer $token")
+        c.outputStream.use { it.write(JSONObject().put("action", "chat").put("system", system).put("prompt", prompt).toString().toByteArray(Charsets.UTF_8)) }
+        val code = c.responseCode
+        val body = (if (code < 400) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
+        val j = JSONObject(if (body.isBlank()) "{}" else body)
+        if (code == 429) throw LimitReached(j.optLong("reset_at", 0L) * 1000L)
+        if (code >= 400) throw Exception(j.optString("error", "AI server error $code"))
+        return j.optString("text")
+    }
+
     private fun cloud(ctx: Context, token: String, tier: String, system: String, prompt: String): String {
+        if (Config.AI_SERVER.isNotBlank()) return aiServerChat(token, system, prompt)
         val r = Account.post("chat", JSONObject().put("system", system).put("prompt", prompt).put("tier", tier.toIntOrNull() ?: 1), token)
         val j = r.second
         if (r.first == 200) {
@@ -145,6 +226,10 @@ object Llm {
             return j.optString("text")
         }
         if (r.first == 401) prefs(ctx).edit().remove("svtoken").apply()
+        if (r.first == 402 || r.first == 429) {
+            val reset = if (j.has("reset_at")) j.optLong("reset_at") * 1000L else nextMidnightMs()
+            throw LimitReached(reset)
+        }
         throw Exception(j.optString("error", "Server error ${r.first}"))
     }
 

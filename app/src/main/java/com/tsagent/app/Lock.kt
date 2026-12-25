@@ -9,7 +9,7 @@ import android.util.Base64
 
 /** PIN lock for sensitive pages (Business manager, Auto reply). PIN is stored as a salted PBKDF2 hash. */
 object Lock {
-    private fun p(ctx: Context) = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private fun p(ctx: Context) = Profiles.prefs(ctx)
     fun enabled(ctx: Context) = p(ctx).getBoolean("pin_on", false) && p(ctx).contains("pin_hash")
 
     private fun hash(pin: String, salt: ByteArray): ByteArray =

@@ -23,14 +23,14 @@ import java.util.Locale
 
 /** Productivity: a daily planner with dates and priority, a notes manager, and voice notes (recorded on this phone). */
 class ProductivityActivity : Activity() {
-    private val green = 0xFF00FF9C.toInt()
-    private val cyan = 0xFF00E5FF.toInt()
+    private val green = Theme.G
+    private val cyan = Theme.C
     private var tab = "planner"
     private var recorder: MediaRecorder? = null
     private var recording: File? = null
     private lateinit var col: LinearLayout
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-    private fun prefs() = getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private fun prefs() = Profiles.prefs(this)
     private fun arr(key: String) = try { JSONArray(prefs().getString(key, "[]")) } catch (e: Exception) { JSONArray() }
     private fun save(key: String, a: JSONArray) = prefs().edit().putString(key, a.toString()).apply()
     private fun today() = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
@@ -46,7 +46,7 @@ class ProductivityActivity : Activity() {
 
     private fun draw() {
         col.removeAllViews()
-        col.addView(text("PRODUCTIVITY", 20f, green, true).apply { typeface = Typeface.MONOSPACE })
+        col.addView(AppUi.header(this, "Productivity", "Neon tools for your phone.", { finish() }))
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         for ((k, label) in listOf("planner" to "PLANNER", "notes" to "NOTES", "voice" to "VOICE NOTES")) {
             row.addView(text(label, 11f, if (tab == k) Color.BLACK else green, true).apply {
@@ -130,7 +130,7 @@ class ProductivityActivity : Activity() {
     // ---- voice notes: record on this phone, play back, delete ----
     private fun voice() {
         val dir = File(filesDir, "voice").apply { mkdirs() }
-        col.addView(button(if (recorder == null) "RECORD A VOICE NOTE" else "STOP AND SAVE", if (recorder == null) green else 0xFFFF3B5C.toInt()) {
+        col.addView(button(if (recorder == null) "RECORD A VOICE NOTE" else "STOP AND SAVE", if (recorder == null) green else Theme.RED) {
             if (recorder == null) startRecording(dir) else stopRecording()
         })
         col.addView(text(if (recorder != null) "Recording... tap to stop." else "Voice notes are kept on this phone only.", 12f, 0xFF9BB5A8.toInt()).apply { setPadding(0, dp(6), 0, 0) })

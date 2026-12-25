@@ -17,7 +17,7 @@ import java.util.Locale
  * Codes are random 80-bit strings; the app and docs/coupons.json hold only their SHA-256 hashes.
  */
 object Entitlements {
-    private fun prefs(ctx: Context) = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+    private fun prefs(ctx: Context) = Profiles.prefs(ctx)
     private fun now() = System.currentTimeMillis()
 
     fun plan(ctx: Context): String {
@@ -29,8 +29,26 @@ object Entitlements {
 
     fun isOwner(ctx: Context) = plan(ctx) == "owner" && OwnerAuth.unlocked(ctx)
     /** Any feature, checked against PlanRights (the single rights list). */
+    /** The trial starts with the Google account (see TrialSync). Nothing starts on the phone alone. */
+    fun ensureTrial(ctx: Context) { TrialSync.sync(ctx) }
+
+    fun trialLeftMs(ctx: Context): Long {
+        val start = TrialSync.startMs(ctx)
+        if (start == 0L) return 0L
+        return maxOf(0L, start + Config.TRIAL_HOURS * 3600_000L - System.currentTimeMillis())
+    }
+
+    fun trialActive(ctx: Context): Boolean = trialLeftMs(ctx) > 0L
+
+    /** True when this person has a paid plan or is the owner. Only then the TS Agent server's AI is used. */
+    fun paidAi(ctx: Context): Boolean = isOwner(ctx) || plan(ctx).isNotEmpty()
+
+    /** Coins: unlimited during the trial, so people can try everything before buying. */
+    fun coinsLabel(ctx: Context): String =
+        if (trialActive(ctx)) "∞ (ট্রায়াল)" else (prefs(ctx).getString("coins_text", "not linked") ?: "not linked")
+
     fun can(ctx: Context, feature: PlanRights.Feature): Boolean =
-        Config.ALL_FREE || PlanRights.has(plan(ctx), feature)
+        Config.ALL_FREE || trialActive(ctx) || PlanRights.has(plan(ctx), feature)
 
     fun companion(ctx: Context) = can(ctx, PlanRights.Feature.COMPANION)
     /** Plan 2 phone features (actions, floating assistant, autoplay, web search). */
@@ -116,6 +134,7 @@ object Entitlements {
         val name = when {
             pl == "p1" -> "PLAN 1"
             pl == "p2" -> "PLAN 2"
+            pl == "p3" -> "PLAN 3"
             pl == "owner" -> "OWNER"
             pl.startsWith("module:") -> moduleName?.uppercase(Locale.US) ?: "MODULE"
             else -> "FREE"

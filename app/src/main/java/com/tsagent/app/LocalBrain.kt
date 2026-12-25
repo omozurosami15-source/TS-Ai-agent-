@@ -21,7 +21,7 @@ object LocalBrain {
 
     /** Links the user saved in MEMORY, one per line, for example "Website - My Shop: https://example.com". */
     private fun memLinks(act: Context): List<Pair<String, String>> {
-        val mem = act.getSharedPreferences("cfg", Context.MODE_PRIVATE).getString("memory", "") ?: ""
+        val mem = Profiles.prefs(act).getString("memory", "") ?: ""
         return mem.lines().mapNotNull { line ->
             val m = Regex("^(.*?)[\\s:\\-]*(https?://\\S+)\\s*$").find(line.trim()) ?: return@mapNotNull null
             val name = m.groupValues[1].trim().trimEnd(':', '-', ' ')
@@ -41,7 +41,7 @@ object LocalBrain {
     /** Owner only: plays the saved favorite song file, or opens the saved link. */
     fun playFavorite(ctx: Context): String {
         if (!Entitlements.isOwner(ctx)) return "No favorite song is saved for you."
-        val p = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+        val p = Profiles.prefs(ctx)
         val uri = p.getString("fav_song_uri", null)
         val link = p.getString("fav_song_link", "") ?: ""
         return when {
@@ -159,7 +159,7 @@ object LocalBrain {
             "settings", "open settings" -> return go(Settings.ACTION_SETTINGS, "Settings")
             "my memory", "what do you know about me", "who am i", "what do you remember" -> {
                 if (!OwnerAuth.unlocked(act)) return "Owner login required. Open SETTINGS > Owner login."
-                val m = act.getSharedPreferences("cfg", Context.MODE_PRIVATE).getString("memory", "") ?: ""
+                val m = Profiles.prefs(act).getString("memory", "") ?: ""
                 return if (m.isBlank()) "Memory is empty. Add facts in MEMORY or say: remember <fact>" else m
             }
             "my websites", "my sites", "my links", "websites", "links" -> {
@@ -169,7 +169,7 @@ object LocalBrain {
             }
             "forget memory", "clear memory" -> {
                 if (!OwnerAuth.unlocked(act)) return "Owner login required. Open SETTINGS > Owner login."
-                act.getSharedPreferences("cfg", Context.MODE_PRIVATE).edit().remove("memory").apply()
+                Profiles.prefs(act).edit().remove("memory").apply()
                 return "Memory cleared"
             }
         }
@@ -186,7 +186,7 @@ object LocalBrain {
         }
         Regex("^(?:remember|note)(?: that)? (.+)$", I).matchEntire(t)?.let { m ->
             if (!OwnerAuth.unlocked(act)) return "Owner login required. Open SETTINGS > Owner login."
-            val p = act.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+            val p = Profiles.prefs(act)
             p.edit().putString("memory", ((p.getString("memory", "") ?: "") + "\n" + m.groupValues[1]).trim()).apply()
             return "Remembered"
         }

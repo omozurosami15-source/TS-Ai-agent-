@@ -51,7 +51,7 @@ class BuilderActivity : Activity() {
     private var thinking: LinearLayout? = null
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-    private val prefs by lazy { getSharedPreferences("cfg", Context.MODE_PRIVATE) }
+    private val prefs by lazy { Profiles.prefs(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -149,7 +149,7 @@ class BuilderActivity : Activity() {
         top.addView(circle("‹", white, ink) { showHome() }, LinearLayout.LayoutParams(dp(40), dp(40)))
         title = text("", 16f, ink, true).apply { setPadding(dp(10), 0, dp(6), 0); maxLines = 1 }
         top.addView(title, LinearLayout.LayoutParams(0, -2, 1f))
-        top.addView(text("UPLOAD", 12f, white, true).apply { background = pill(ink, ink); setPadding(dp(12), dp(7), dp(12), dp(7)); setOnClickListener { deployNow() } })
+        top.addView(text("UPLOAD", 12f, white, true).apply { background = pill(Theme.G, Theme.G); setPadding(dp(12), dp(7), dp(12), dp(7)); setOnClickListener { deployNow() } })
         top.addView(circle("⋯", white, ink) { settingsSheet() }, LinearLayout.LayoutParams(dp(40), dp(40)).apply { leftMargin = dp(6) })
         col.addView(top)
 

@@ -30,11 +30,11 @@ class AppLockActivity : Activity() {
 
     private fun show() {
         col.removeAllViews()
-        col.addView(AppUi.titleBar(this, "APP LOCK", "Lock any app with your PIN. Locked apps open only after the PIN is right."))
+        col.addView(AppUi.header(this, "APP LOCK", "Lock any app with your PIN. Locked apps open only after the PIN is right.", { finish() }))
 
         val accOn = isAccessibilityOn()
         col.addView(card(if (accOn) "Accessibility: ON" else "Accessibility: OFF. Needed to see which app opens."))
-        if (!accOn) col.addView(AppUi.button(this, "TURN ON ACCESSIBILITY", Theme.C) { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        if (!accOn) col.addView(AppUi.solid(this, "TURN ON ACCESSIBILITY") { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         val overlayOn = Settings.canDrawOverlays(this)
         col.addView(card(if (overlayOn) "Display over other apps: ON" else "Display over other apps: OFF. Needed to show the PIN screen."))
         if (!overlayOn) col.addView(AppUi.button(this, "ALLOW DISPLAY OVER APPS", Theme.C) {
@@ -50,7 +50,40 @@ class AppLockActivity : Activity() {
             inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD
             setPadding(dp(14), dp(10), dp(14), dp(10)); background = AppUi.card(this@AppLockActivity, radius = 16)
         }
-        col.addView(pin, LinearLayout.LayoutParams(-1, -2))
+        // the sheet's App Lock: a shield, four PIN dots, and a 1-9, 0, backspace keypad
+        val shield = android.widget.ImageView(this).apply {
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            val bmp = try { assets.open("icons/security.png").use { android.graphics.BitmapFactory.decodeStream(it) } } catch (e: Exception) { null }
+            if (bmp != null) setImageBitmap(bmp)
+        }
+        col.addView(shield, LinearLayout.LayoutParams(dp(120), dp(120)).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(12) })
+        val dots = TextView(this).apply {
+            text = "● ● ● ●"; textSize = 20f; setTextColor(Theme.G); gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(12))
+            background = AppUi.card(this@AppLockActivity, radius = 16)
+        }
+        fun refreshDots() {
+            val n = pin.text.length.coerceAtLeast(4).coerceAtMost(8)
+            dots.text = (0 until n).joinToString("  ") { if (it < pin.text.length) "●" else "○" }
+        }
+        col.addView(dots, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        val pad = android.widget.GridLayout(this).apply { columnCount = 3 }
+        val keys = listOf("1","2","3","4","5","6","7","8","9","","0","⌫")
+        for (k in keys) {
+            val key = TextView(this).apply {
+                text = k; textSize = 22f; gravity = Gravity.CENTER; setTextColor(Theme.G); setTypeface(typeface, Typeface.BOLD)
+                background = if (k.isEmpty()) null else GradientDrawable().apply { shape = GradientDrawable.OVAL; setStroke(dp(2), Theme.G); setColor(Theme.PANEL) }
+                setOnClickListener {
+                    when {
+                        k == "⌫" -> if (pin.text.isNotEmpty()) pin.setText(pin.text.dropLast(1))
+                        k.isNotEmpty() && pin.text.length < 8 -> pin.setText(pin.text.toString() + k)
+                    }
+                    refreshDots()
+                }
+            }
+            pad.addView(key, android.widget.GridLayout.LayoutParams().apply { width = dp(84); height = dp(64); setMargins(dp(8), dp(6), dp(8), dp(6)) })
+        }
+        col.addView(pad, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        refreshDots()
         col.addView(AppUi.button(this, "SAVE PIN", Theme.G) {
             val v = pin.text.toString().trim()
             Toast.makeText(this, Lock.set(this, v), Toast.LENGTH_SHORT).show()
@@ -77,9 +110,9 @@ class AppLockActivity : Activity() {
             .filter { it.second != packageName }.distinctBy { it.second }.sortedBy { it.first.lowercase() }
         for ((name, pkg) in apps) {
             val on = pkg in locked
-            col.addView(AppUi.pill(this, (if (on) "LOCKED   " else "open       ") + name, on) {
+            col.addView(AppUi.toggle(this, name, on) { _ ->
                 AppLock.setLocked(this, pkg, !on); show()
-            }.apply { gravity = Gravity.START; textSize = 13f }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+            }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         }
         col.addView(TextView(this).apply {
             text = "Tap an app to lock or unlock it. Force-stopping TS Agent or removing its permissions turns the lock off."

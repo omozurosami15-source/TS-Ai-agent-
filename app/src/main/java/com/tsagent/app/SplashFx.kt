@@ -17,7 +17,7 @@ class SplashGlow(ctx: Context) : View(ctx) {
     private val t0 = System.nanoTime()
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val purple = 0xFFB04CFF.toInt()
-    private val cyan = 0xFF00E5FF.toInt()
+    private val cyan = Theme.C
 
     private fun withA(col: Int, a: Int) = Color.argb(a.coerceIn(0, 255), Color.red(col), Color.green(col), Color.blue(col))
 
