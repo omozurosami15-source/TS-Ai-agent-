@@ -4,9 +4,10 @@
   "name": "NovaAgent",
   "title": "Nova Agent",
   "category": "ai_agents",
-  "kind": "Android + web",
+  "kind": "local app",
   "logo": false,
-  "review": false
+  "review": false,
+  "local": true
  },
  {
   "id": "ts_ai_autointelli_dashboard",
@@ -223,27 +224,30 @@
   "name": "TSAgentAndroid",
   "title": "TS Agent Mobile",
   "category": "ai_agents",
-  "kind": "Android + web",
-  "logo": false,
-  "review": false
+  "kind": "local app",
+  "logo": true,
+  "review": false,
+  "local": true
  },
  {
   "id": "tsagentdesktop",
   "name": "TSAgentDesktop",
   "title": "TS Agent PC",
   "category": "ai_agents",
-  "kind": "desktop only (not on phone)",
-  "logo": false,
-  "review": false
+  "kind": "local app",
+  "logo": true,
+  "review": false,
+  "local": true
  },
  {
   "id": "tscontrolroom",
   "name": "TSControlRoom",
   "title": "TS Control Room",
   "category": "ai_agents",
-  "kind": "Android + web",
-  "logo": false,
-  "review": false
+  "kind": "local app",
+  "logo": true,
+  "review": false,
+  "local": true
  },
  {
   "id": "ts_clipboard_pro",
@@ -260,7 +264,7 @@
   "title": "ts-expense",
   "category": "tools",
   "kind": "native Android (build with CI)",
-  "logo": false,
+  "logo": true,
   "review": false
  },
  {
@@ -269,7 +273,7 @@
   "title": "ts-qr-studio",
   "category": "tools",
   "kind": "native Android (build with CI)",
-  "logo": false,
+  "logo": true,
   "review": false
  },
  {

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head><script src="ts-bridge.js"></script>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:;">
+<title>TS Agent PC</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="holo-grid"></div>
+<div class="aurora"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo"><img src="brand/pc_mark.png" alt="TS Agent PC"></div>
+    <div>
+      <h1>TS AGENT</h1>
+      <p><span class="dot off" id="aiDot"></span><span id="aiText">AI offline</span><span class="sep">·</span><span>Automation Core</span></p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="pill-btn" id="pickDir" data-ic="folder" data-s="16" data-label="ওয়ার্ক ফোল্ডার"></button>
+    <button class="icon-btn" id="btnSettings" data-ic="settings" data-s="18" title="Settings (Ctrl+,)"></button>
+  </div>
+</header>
+
+<main class="workspace">
+  <aside class="side glass">
+    <div class="side-title">WORKFLOWS</div>
+    <button class="wf-card" data-wf="organize">
+      <span class="wf-ico" data-ic="folder" data-s="20"></span>
+      <span class="wf-tx"><b>ফাইল সাজানো</b><small>ফাইল ধরন অনুযায়ী ফোল্ডারে</small></span>
+      <kbd>Ctrl+1</kbd>
+    </button>
+    <button class="wf-card" data-wf="report">
+      <span class="wf-ico" data-ic="scan" data-s="20"></span>
+      <span class="wf-tx"><b>দৈনিক রিপোর্ট</b><small>AI দিয়ে report.md লেখা</small></span>
+      <kbd>Ctrl+2</kbd>
+    </button>
+    <button class="wf-card" data-wf="summary">
+      <span class="wf-ico" data-ic="doc" data-s="20"></span>
+      <span class="wf-tx"><b>ফাইল সারাংশ</b><small>টেক্সট ফাইল পড়ে সারাংশ</small></span>
+      <kbd>Ctrl+3</kbd>
+    </button>
+    <div class="side-foot">
+      <div id="workdirText">ফোল্ডার বাছা হয়নি</div>
+      <div class="hint">↑ ↓ কমান্ড ইতিহাস · Ctrl+L লগ মুছুন · Esc বন্ধ</div>
+    </div>
+  </aside>
+
+  <section class="center glass">
+    <div class="flow-head">
+      <h2 id="wfTitle">ওয়ার্কফ্লো বাছুন</h2>
+      <span class="state" id="wfState">IDLE</span>
+    </div>
+
+    <div class="progress"><i id="prog"></i></div>
+
+    <div class="flow" id="flow">
+      <div class="empty-flow">
+        <div class="empty-orb"></div>
+        বাম পাশ থেকে একটি workflow বাছুন, অথবা নিচে কমান্ড লিখুন
+      </div>
+    </div>
+
+    <div class="out-wrap">
+      <div class="out-box" id="out"></div>
+      <button class="out-clear" id="clearOut" aria-label="Close output" data-ic="x" data-s="14"></button>
+    </div>
+
+    <div class="cmd">
+      <span class="cmd-prompt" data-ic="chevron" data-s="16"></span>
+      <input id="cmd" placeholder="TS-কে কিছু বলুন: ফাইল সাজাও, দৈনিক রিপোর্ট, সারাংশ, বা যেকোনো প্রশ্ন" autocomplete="off">
+      <button class="round-btn" id="cmdGo" data-ic="play" data-s="16" aria-label="Run"></button>
+    </div>
+  </section>
+
+  <aside class="rail glass">
+    <div class="rail-head">
+      <div class="rail-title">BRAIN</div>
+      <span class="brain-state idle" id="brainState">IDLE</span>
+    </div>
+    <div class="brain-wrap">
+      <canvas id="brain"></canvas>
+    </div>
+    <div class="metrics">
+      <div class="metric"><small>ফাইল</small><b id="mFiles">0</b></div>
+      <div class="metric"><small>চালানো</small><b id="mRuns">0</b></div>
+      <div class="metric"><small>সফল</small><b id="mOk">0</b></div>
+    </div>
+  </aside>
+</main>
+
+<section class="log glass">
+  <div class="log-head">
+    <span data-ic="shield" data-s="14"></span> LIVE LOG
+    <button class="clear" id="clearLog">মুছুন</button>
+  </div>
+  <div class="log-body" id="log"></div>
+</section>
+
+<div class="toasts" id="toasts"></div>
+
+<div class="overlay hidden" id="setOverlay">
+  <div class="dlg glass">
+    <h2>SETTINGS</h2>
+    <p>API key এই কম্পিউটারে নিরাপদে সেভ থাকবে। TS শুধু ওয়ার্ক ফোল্ডারের ভিতরে কাজ করবে।</p>
+    <label>API endpoint</label>
+    <select id="sProv" class="sel"></select>
+    <input id="sEp" type="text">
+    <label>API key <small id="sKeyHint"></small></label>
+    <input id="sKey" type="password" placeholder="নতুন key দিন (খালি রাখলে আগেরটা থাকবে)">
+    <label>Model</label>
+    <input id="sModel" type="text">
+    <div class="btns">
+      <button class="btn" id="sCancel">বাতিল</button>
+      <button class="btn solid" id="sSave">সেভ</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

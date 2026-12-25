@@ -44,3 +44,20 @@
 
 ## Status
 - Not compiled here (no javac/kotlinc/Gradle in this environment). The next GitHub run is the real check; errors beyond these will show there.
+
+## v383 (from the user's fixed v381)
+- The classic MISS SARA home (the one in the earlier screenshot) is restored as the launcher: ClassicHomeActivity, with its own ClassicStageView and ClassicRadarPanel, copied from the old version. The current home (MainActivity) stays in the project and is no longer the launcher.
+- Apps section: the 29 uploaded projects with their logos (from v382).
+- Not yet: English button labels (151 still in Bangla); the 29 projects as separate installed app icons.
+- Not compiled or tested on a device.
+
+## v384 (logo check)
+- Real logos added for 5 more projects from their own files: TS Agent Android, TS Control Room, TS Agent PC (desktop), TS Expense, TS QR Studio.
+- Still without a logo: Nova Agent (its icon is only a vector drawable inside the project; a PNG is needed from the owner).
+- Apps section shows the logo of each project; the 23 earlier logos were checked in the catalog.
+
+## v385 (opening inside the app)
+- Four more projects now open inside TS Agent like the dashboards: Nova Agent, TS Agent Android, TS Control Room, TS Agent PC (its web part runs in the app window).
+- The four Kotlin Android projects (TS Expense, TS QR Studio, TS Scan Pro, TS Clipboard Pro) cannot run inside the app: they are native code. They need an APK build and install.
+- The page bridge (main AI) is added to these four too.
+- Not tested on a device.

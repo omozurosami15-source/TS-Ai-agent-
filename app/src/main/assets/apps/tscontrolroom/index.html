@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head><script src="ts-bridge.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#020706">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https:;">
+<title>TS Control Room</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app">
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo" id="logo"></div>
+      <div>
+        <h1>TS CONTROL ROOM</h1>
+        <p><span class="dot off" id="aiDot"></span><span id="aiText">AI offline</span><span class="sep">·</span><span id="platText">Web</span></p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="pill native-only" id="pickDir" data-ic="folder" data-s="16" data-label="ফোল্ডার"></button>
+      <button class="icon-btn" id="btnSettings" data-ic="settings" data-s="18" aria-label="Settings"></button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- ===== flows ===== -->
+    <aside class="flows glass">
+      <div class="panel-title">AUTOMATION</div>
+      <div id="flowList" class="flow-list"></div>
+      <div class="run hidden" id="runBox">
+        <div class="run-head"><b id="runTitle">FLOW</b><span class="state" id="runState">IDLE</span></div>
+        <div class="progress"><i id="prog"></i></div>
+        <div id="stepper" class="stepper"></div>
+      </div>
+    </aside>
+
+    <!-- ===== control room stage ===== -->
+    <section class="stage glass">
+      <div class="stage-inner" id="stage">
+        <div class="beam"></div>
+        <div class="top-screen">
+          <div class="scr-head"><span class="blink-dot"></span>CORE · LIVE<span class="scr-val" id="coreVal">0</span></div>
+          <svg id="coreChart" class="chart" preserveAspectRatio="none" viewBox="0 0 300 80" aria-hidden="true"></svg>
+        </div>
+        <svg class="wires" id="wires" aria-hidden="true"></svg>
+
+        <div class="core">
+          <div class="core-ring"></div>
+          <canvas id="brain"></canvas>
+          <span class="core-label" id="coreState">STANDBY</span>
+        </div>
+
+        <div class="mod p1" data-mod="ai" data-act="focus">
+          <span class="m-ico" data-ic="chip" data-s="18"></span>
+          <svg class="viz" data-viz="net" aria-hidden="true"></svg>
+          <div><b>AI CORE</b><small id="mAi">অফলাইন</small></div>
+        </div>
+        <div class="mod p2" data-mod="notes" data-act="flow:digest">
+          <span class="m-ico" data-ic="brain" data-s="18"></span>
+          <svg class="viz" data-viz="bars" aria-hidden="true"></svg>
+          <div><b>MEMORY</b><small id="mNotes">0 নোট</small></div>
+        </div>
+        <div class="mod p3" data-mod="plan" data-act="flow:plan">
+          <span class="m-ico" data-ic="scan" data-s="18"></span>
+          <svg class="viz" data-viz="line" aria-hidden="true"></svg>
+          <div><b>PLANNER</b><small>আজকের কাজ</small></div>
+        </div>
+        <div class="mod p4" data-mod="clean" data-act="flow:clean">
+          <span class="m-ico" data-ic="filter" data-s="18"></span>
+          <svg class="viz" data-viz="donut" aria-hidden="true"></svg>
+          <div><b>CLEANUP</b><small>ডুপ্লিকেট খোঁজা</small></div>
+        </div>
+        <div class="mod p5" data-mod="files" data-act="files">
+          <span class="m-ico" data-ic="folder" data-s="18"></span>
+          <svg class="viz" data-viz="bars" aria-hidden="true"></svg>
+          <div><b>FILES</b><small id="mFiles">PC-তে সক্রিয়</small></div>
+        </div>
+        <div class="mod p6" data-mod="voice" data-act="voice">
+          <span class="m-ico" data-ic="mic" data-s="18"></span>
+          <svg class="viz" data-viz="wave" aria-hidden="true"></svg>
+          <div><b>VOICE</b><small>বাংলায় বলুন</small></div>
+        </div>
+      <div class="console" aria-hidden="true">
+          <div class="sil s1"></div><div class="sil s2"></div><div class="sil s3"></div>
+          <div class="keys"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <div class="stage-foot">
+        <div class="metric"><small>চালানো</small><b id="mRuns">0</b></div>
+        <div class="metric"><small>সফল</small><b id="mOk">0</b></div>
+        <div class="metric"><small>স্থিতি</small><b id="mState">Ready</b></div>
+      </div>
+    </section>
+
+    <!-- ===== output + log ===== -->
+    <aside class="rail glass">
+      <div class="out-wrap">
+        <div class="panel-title">OUTPUT</div>
+        <div class="out-box" id="out"></div>
+      </div>
+      <div class="log-wrap">
+        <div class="log-head"><span class="panel-title">LIVE LOG</span><button class="clear" id="clearLog">মুছুন</button></div>
+        <div class="log-body" id="log"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="cmdbar glass">
+    <span class="cmd-prompt" data-ic="chevron" data-s="16"></span>
+    <input id="cmd" placeholder="TS-কে বলুন: নোট সারাংশ, দিনের পরিকল্পনা, বা যেকোনো প্রশ্ন" autocomplete="off" enterkeyhint="send">
+    <button class="round" id="mic" aria-label="Voice" data-ic="mic" data-s="18"></button>
+    <button class="round primary" id="cmdGo" aria-label="Run" data-ic="send" data-s="18"></button>
+  </footer>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<div class="overlay hidden" id="setOverlay">
+  <div class="dlg glass">
+    <div class="grab"></div>
+    <h2>SETTINGS</h2>
+    <p>API key এই ডিভাইসে নিরাপদে সেভ থাকবে।</p>
+    <label>AI সেবা</label><select id="sProv" class="sel"></select>
+    <label>API endpoint</label><input id="sEp" type="text">
+    <label>API key <small id="sKeyHint"></small></label><input id="sKey" type="password" placeholder="নতুন key (খালি রাখলে আগেরটা থাকবে)">
+    <label>Model</label><input id="sModel" type="text">
+    <div class="switch"><span>উত্তর পড়ে শোনাবে</span><input type="checkbox" id="sSpeak"></div>
+    <label>ভয়েস ভাষা</label><select id="sLang" class="sel"><option value="bn-BD">বাংলা (bn-BD)</option><option value="en-US">English (en-US)</option></select>
+    <label>ভয়েসের গতি <small id="sRateVal"></small></label><input id="sRate" type="range" min="0.7" max="1.4" step="0.05" style="width:100%">
+    <label>উত্তরের ভয়েস</label><select id="sVoice" class="sel"></select>
+    <div class="btns">
+      <button class="btn" id="sCancel">বাতিল</button>
+      <button class="btn solid" id="sSave">সেভ</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

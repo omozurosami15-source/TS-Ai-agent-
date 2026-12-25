@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head><script src="ts-bridge.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#03050A">
+<title>Nova Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#03050A; --ink:#EAF8FF; --mute:#7C90A8;
+  --cyan:#29E3FF; --mint:#3DFFA0; --gold:#FFCB52; --violet:#B77BFF;
+  --glass:linear-gradient(180deg,rgba(18,30,50,.78),rgba(7,12,22,.88));
+  --edge:rgba(41,227,255,.22);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--void);color:var(--ink)}
+body{font-family:'Hind Siliguri',system-ui,sans-serif;display:flex;justify-content:center;overflow:hidden}
+button,input{font:inherit;color:inherit}
+.hidden{display:none !important}
+.ic{flex-shrink:0;display:block}
+
+.app{width:100%;max-width:430px;height:100vh;height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden;padding-top:env(safe-area-inset-top,0px);
+  background:
+    radial-gradient(700px 380px at 50% -8%,rgba(41,227,255,.20),transparent 60%),
+    radial-gradient(520px 340px at 110% 100%,rgba(183,123,255,.14),transparent 60%),
+    var(--void)}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:center;gap:10px;padding:12px 14px 6px}
+.logo{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#1B4D66,#06121E);border:1px solid var(--edge);box-shadow:0 0 22px rgba(41,227,255,.35);color:var(--cyan);position:relative;flex-shrink:0}
+.logo::after{content:"";position:absolute;inset:-5px;border-radius:20px;border:1px solid rgba(41,227,255,.25);animation:ring 2.8s var(--ease) infinite}
+@keyframes ring{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+.title{flex:1;min-width:0}
+.title h1{font-family:Orbitron,sans-serif;font-weight:800;font-size:19px;letter-spacing:1.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:linear-gradient(90deg,#EAF8FF 0%,#29E3FF 35%,#EAF8FF 60%,#B77BFF 85%,#EAF8FF 100%);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 6s linear infinite}
+@keyframes shimmer{to{background-position:220% center}}
+.title p{font-size:12px;color:var(--mute);margin-top:2px;display:flex;align-items:center;gap:6px}
+.ibtn{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:var(--glass);border:1px solid rgba(183,123,255,.42);color:#E6D6FF;cursor:pointer;box-shadow:0 0 18px rgba(183,123,255,.22);transition:transform .15s var(--ease)}
+.ibtn.cy{border-color:rgba(41,227,255,.45);color:var(--cyan);box-shadow:0 0 18px rgba(41,227,255,.22)}
+.ibtn:active{transform:scale(.9)}
+
+.dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint);display:inline-block;animation:blink 1.8s ease-in-out infinite}
+.dot.off{background:var(--mute);box-shadow:none;animation:none}
+@keyframes blink{50%{opacity:.35}}
+
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px 12px 0}
+.stat{background:var(--glass);border:1px solid var(--edge);border-radius:16px;padding:10px 10px 9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.stat small{display:flex;align-items:center;gap:5px;color:var(--mute);font-size:11px}
+.stat b{display:block;margin-top:4px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.gold{color:var(--gold)} .green{color:var(--mint)} .cy{color:var(--cyan)}
+.stat b.flash{animation:flash .7s var(--ease)}
+@keyframes flash{0%{text-shadow:0 0 14px #fff;transform:scale(1.08)}100%{text-shadow:none;transform:none}}
+
+/* ---------- home ---------- */
+.home{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:4px}
+.hero{position:relative;margin:10px 12px 0;height:218px;border-radius:24px;overflow:hidden;border:1px solid var(--edge);flex-shrink:0;background:radial-gradient(circle at 50% 40%,#0B2236,#03060C 75%)}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 44%,rgba(41,227,255,.13) 50%,transparent 56%);background-size:100% 240%;animation:scan 4.5s linear infinite}
+@keyframes scan{from{background-position:0 -120%}to{background-position:0 120%}}
+#orb{width:100%;height:100%;display:block}
+.hero-top{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.tag{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(61,255,160,.4);color:var(--mint);font-family:Orbitron,sans-serif;font-size:10px;letter-spacing:1px}
+.ver{font-family:Orbitron,sans-serif;color:var(--cyan);font-size:12px}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 0;scrollbar-width:none;flex-shrink:0}
+.chips::-webkit-scrollbar{display:none}
+.chip{display:flex;align-items:center;gap:6px;white-space:nowrap;padding:8px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--edge);font-size:13px;cursor:pointer;color:var(--ink);transition:transform .15s var(--ease),border-color .2s}
+.chip:active{transform:scale(.94)}
+.chip .ic{color:var(--cyan)}
+
+.bot{margin:10px 12px 0;display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:18px;background:var(--glass);border:1px solid var(--edge);flex-shrink:0}
+.bot-av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#15405A,#06121C);color:var(--cyan);position:relative;flex-shrink:0;animation:float 3.2s ease-in-out infinite}
+.bot-av::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1px solid rgba(41,227,255,.4);animation:ring 2.4s var(--ease) infinite}
+@keyframes float{50%{transform:translateY(-3px)}}
+.bot .txt{flex:1;min-width:0}
+#botTitle{display:block;font-weight:700;font-size:14px;color:var(--gold)}
+#botLine{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wave{display:flex;gap:3px;align-items:center;height:22px}
+.wave i{width:3px;height:6px;border-radius:3px;background:linear-gradient(var(--mint),var(--cyan))}
+.bot.listening .wave i{animation:wv .8s ease-in-out infinite}
+.bot.listening .wave i:nth-child(2n){animation-delay:.2s}
+.bot.listening .wave i:nth-child(3n){animation-delay:.4s}
+@keyframes wv{50%{height:22px}}
+
+.log{flex:1;min-height:0;overflow-y:auto;margin:10px 12px 0;display:flex;flex-direction:column;gap:10px;padding:2px 2px 6px;scroll-behavior:smooth}
+.msg{position:relative;max-width:86%;padding:10px 13px;border-radius:16px;font-size:15px;line-height:1.6;white-space:pre-wrap;word-break:break-word;animation:up .4s var(--ease) both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,rgba(41,227,255,.22),rgba(41,227,255,.08));border:1px solid rgba(41,227,255,.4);border-bottom-right-radius:6px}
+.msg.agent{align-self:flex-start;padding-bottom:26px;background:linear-gradient(135deg,rgba(61,255,160,.10),rgba(61,255,160,.03));border:1px solid rgba(61,255,160,.3);border-bottom-left-radius:6px}
+.msg.sys{align-self:center;color:var(--mute);font-size:12px;background:none;border:1px dashed rgba(124,144,168,.3);padding:6px 12px;border-radius:999px;animation:none}
+.copy{position:absolute;right:6px;bottom:4px;background:none;border:0;color:var(--mute);cursor:pointer;padding:4px;border-radius:8px;display:grid;place-items:center}
+.copy:active{color:var(--cyan);transform:scale(.9)}
+.typing{align-self:flex-start;display:flex;gap:5px;padding:12px 14px;border-radius:16px;background:rgba(61,255,160,.07);border:1px solid rgba(61,255,160,.25)}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:bounce 1s ease-in-out infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{40%{transform:translateY(-5px);opacity:1}0%,80%,100%{transform:none;opacity:.4}}
+
+.inputbar{margin:8px 12px 0;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 14px;border-radius:20px;background:var(--glass);border:1px solid var(--edge);flex-shrink:0;transition:border-color .2s,box-shadow .2s}
+.inputbar:focus-within{border-color:rgba(41,227,255,.7);box-shadow:0 0 20px rgba(41,227,255,.22)}
+.inputbar input{flex:1;min-width:0;background:none;border:0;outline:0;font-size:16px;padding:9px 0}
+.inputbar input::placeholder{color:var(--mute)}
+.round{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(41,227,255,.5);background:#06121C;color:var(--cyan);cursor:pointer;flex-shrink:0;transition:transform .12s}
+.round:active{transform:scale(.9)}
+.round.send{background:linear-gradient(135deg,#29E3FF,#1B9ECF);color:#00121A;border:0;box-shadow:0 4px 16px rgba(41,227,255,.4)}
+.mic.on{background:var(--cyan);color:#001;animation:micPulse 1.2s ease-out infinite}
+@keyframes micPulse{0%{box-shadow:0 0 0 0 rgba(41,227,255,.7)}100%{box-shadow:0 0 0 16px rgba(41,227,255,0)}}
+
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 12px 0;flex-shrink:0}
+.act{display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 6px;border-radius:14px;background:var(--glass);cursor:pointer;font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:.5px;transition:transform .12s var(--ease);animation:breathe 3.2s ease-in-out infinite}
+.act:active{transform:scale(.95)}
+.act.f{border:1px solid rgba(41,227,255,.55);color:var(--cyan)}
+.act.p{border:1px solid rgba(255,203,82,.55);color:var(--gold);animation-delay:.6s}
+.act.e{border:1px solid rgba(61,255,160,.55);color:var(--mint);animation-delay:1.2s}
+@keyframes breathe{50%{box-shadow:0 0 16px currentColor}}
+
+/* ---------- panel ---------- */
+.panel{flex:1;min-height:0;overflow-y:auto;padding:12px 12px 8px}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 12px}
+.sec h2{font-family:Orbitron,sans-serif;font-size:14px;letter-spacing:1px;color:var(--cyan)}
+.sec span{font-size:12px;color:var(--mute)}
+.anim{animation:up .45s var(--ease) both}
+.search{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--glass);border:1px solid var(--edge);margin-bottom:12px;color:var(--mute)}
+.search input{flex:1;background:none;border:0;outline:0;color:var(--ink);font-size:15px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{text-align:left;padding:14px;border-radius:20px;background:var(--glass);border:1px solid var(--edge);cursor:pointer;transition:transform .15s var(--ease),box-shadow .2s;position:relative;overflow:hidden}
+.tile:active{transform:scale(.96)}
+.tile .ico{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;margin-bottom:10px;background:linear-gradient(135deg,rgba(41,227,255,.22),rgba(183,123,255,.18));color:var(--cyan);box-shadow:inset 0 0 0 1px rgba(41,227,255,.25)}
+.tile.v .ico{color:var(--violet)}
+.tile.g .ico{color:var(--mint);background:linear-gradient(135deg,rgba(61,255,160,.2),rgba(41,227,255,.12))}
+.tile.y .ico{color:var(--gold);background:linear-gradient(135deg,rgba(255,203,82,.22),rgba(255,138,61,.12))}
+.tile b{display:block;font-size:14px;font-weight:700}
+.tile small{display:block;margin-top:3px;font-size:12px;color:var(--mute);line-height:1.45}
+
+.card{display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;background:var(--glass);border:1px solid var(--edge);margin-bottom:10px}
+.card .tx{flex:1;min-width:0}
+.card b{display:block;font-weight:700;font-size:14px;word-break:break-word}
+.card small{display:block;color:var(--mute);font-size:12px;margin-top:3px;word-break:break-word}
+.card .ico{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:rgba(41,227,255,.12);color:var(--cyan)}
+.iconbtn{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:none;border:1px solid rgba(183,123,255,.4);color:var(--violet);cursor:pointer;flex-shrink:0}
+.iconbtn.cy{border-color:rgba(41,227,255,.4);color:var(--cyan)}
+.iconbtn:active{transform:scale(.9)}
+
+.plan{padding:14px;border-radius:20px;background:var(--glass);border:1px solid var(--edge);margin-bottom:12px;position:relative;overflow:hidden;cursor:pointer;transition:transform .15s var(--ease)}
+.plan:active{transform:scale(.98)}
+.plan.cur{border-color:rgba(61,255,160,.6);box-shadow:0 0 24px rgba(61,255,160,.18)}
+.plan.hot::before{content:"POPULAR";position:absolute;top:12px;right:-30px;transform:rotate(35deg);background:linear-gradient(90deg,var(--gold),#FF8A3D);color:#1a1000;font-family:Orbitron,sans-serif;font-size:9px;letter-spacing:1px;padding:3px 34px}
+.plan-h{display:flex;align-items:center;gap:10px}
+.plan-h .ico{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:rgba(255,203,82,.14);color:var(--gold)}
+.plan-h b{flex:1;font-size:16px;font-family:Orbitron,sans-serif}
+.price{display:flex;align-items:center;gap:5px;font-family:Orbitron,sans-serif;font-size:12px;padding:6px 10px;border-radius:999px;background:rgba(255,203,82,.14);color:var(--gold);border:1px solid rgba(255,203,82,.4)}
+.plan ul{list-style:none;margin-top:12px;display:grid;gap:7px}
+.plan li{display:flex;gap:8px;align-items:center;font-size:13px;color:#C9D8E6}
+.plan li .ic{color:var(--mint)}
+.plan .state{margin-top:12px;font-size:12px;color:var(--mint);display:flex;align-items:center;gap:6px}
+
+.bonus{display:flex;align-items:center;gap:12px;padding:16px;border-radius:20px;background:linear-gradient(135deg,rgba(255,203,82,.16),rgba(255,138,61,.06));border:1px solid rgba(255,203,82,.45);margin-bottom:12px}
+.bonus .ico{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:rgba(255,203,82,.2);color:var(--gold)}
+.bonus .tx{flex:1}
+.bonus b{display:block;font-size:15px}
+.bonus small{color:var(--mute);font-size:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:12px;border:1px solid var(--cyan);background:transparent;color:var(--cyan);cursor:pointer;font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:.5px;transition:transform .12s}
+.btn:active{transform:scale(.95)}
+.btn.solid{background:linear-gradient(135deg,#29E3FF,#1B9ECF);color:#00121A;border:0}
+.btn.gold{border-color:var(--gold);color:var(--gold)}
+.btn.red{border-color:#FF6B8A;color:#FF6B8A}
+
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--mute);padding:34px 14px;font-size:14px;line-height:1.6;gap:10px}
+.empty .ic{color:rgba(124,144,168,.6)}
+.addnote{display:flex;gap:8px;margin-bottom:12px}
+.addnote input{flex:1;min-width:0;padding:11px 13px;border-radius:14px;background:var(--glass);border:1px solid var(--edge);outline:0;font-size:15px;color:var(--ink)}
+
+/* ---------- nav ---------- */
+.nav{position:relative;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(7,12,22,.9),#04070D);border-top:1px solid rgba(41,227,255,.14);flex-shrink:0}
+.pill{position:absolute;top:0;left:0;width:20%;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);box-shadow:0 0 12px var(--cyan);transition:transform .45s var(--ease)}
+.nav button{background:none;border:0;cursor:pointer;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;font-size:11px;transition:color .25s}
+.nav button .ic{transition:transform .35s var(--ease)}
+.nav button.on{color:var(--cyan)}
+.nav button.on .ic{transform:translateY(-2px) scale(1.12);filter:drop-shadow(0 0 6px rgba(41,227,255,.8))}
+
+/* ---------- intro ---------- */
+.intro{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#0B2236,var(--void) 70%);transition:opacity .6s var(--ease),visibility .6s}
+.intro.gone{opacity:0;visibility:hidden}
+.intro-logo{width:96px;height:96px;border-radius:30px;display:grid;place-items:center;color:var(--cyan);background:radial-gradient(circle at 50% 35%,#1B4D66,#06121E);border:1px solid var(--edge);box-shadow:0 0 50px rgba(41,227,255,.5);animation:introIn 1s var(--ease) both}
+.intro b{margin-top:20px;font-family:Orbitron,sans-serif;font-size:18px;letter-spacing:5px;color:var(--cyan);animation:fade .9s .3s ease both}
+@keyframes introIn{from{transform:scale(.6);opacity:0}}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:10px 16px;border-radius:999px;background:rgba(10,18,32,.95);border:1px solid var(--gold);color:var(--gold);font-size:13px;box-shadow:0 0 22px rgba(255,203,82,.3);transition:opacity .35s,transform .45s var(--ease);z-index:20;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- dialog ---------- */
+.overlay{position:fixed;inset:0;background:rgba(2,4,10,.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:10;animation:fade .25s ease both}
+@keyframes fade{from{opacity:0}}
+.dlg{width:100%;max-width:370px;max-height:92dvh;overflow-y:auto;padding:20px;border-radius:24px;background:linear-gradient(180deg,#0E1A2C,#070C16);border:1px solid rgba(41,227,255,.45);box-shadow:0 0 40px rgba(41,227,255,.22);animation:pop2 .4s var(--ease) both}
+@keyframes pop2{from{opacity:0;transform:translateY(16px) scale(.97)}}
+.dlg h2{font-family:Orbitron,sans-serif;font-size:15px;letter-spacing:1px;color:var(--cyan);margin-bottom:4px}
+.dlg p{font-size:12px;color:var(--mute);line-height:1.5}
+.dlg label{display:block;font-size:12px;color:var(--mute);margin:12px 0 5px}
+.dlg input[type=text],.dlg input[type=password]{width:100%;background:#050A14;border:1px solid rgba(41,227,255,.35);border-radius:12px;padding:11px 12px;font-size:15px;outline:0;color:var(--ink)}
+.dlg input:focus{border-color:var(--cyan);box-shadow:0 0 14px rgba(41,227,255,.25)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;font-size:14px}
+.switch input{appearance:none;width:44px;height:24px;border-radius:999px;background:#1B2638;position:relative;cursor:pointer;transition:background .25s;border:0;flex-shrink:0}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .3s var(--ease)}
+.switch input:checked{background:linear-gradient(90deg,#29E3FF,#3DFFA0)}
+.switch input:checked::after{transform:translateX(20px)}
+.dlg .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.dlg .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<div class="intro" id="intro"><div class="intro-logo" id="introLogo"></div><b>NOVA AGENT</b></div>
+<div class="app">
+
+  <header class="top">
+    <div class="logo" id="logo"></div>
+    <div class="title"><h1 id="agentName">NOVA</h1><p><span class="dot off" id="aiDot"></span><span id="aiState">Offline</span> · My AI Agent</p></div>
+    <button class="ibtn" id="btnPlans" aria-label="Plans" data-ic="crown" data-s="20"></button>
+    <button class="ibtn cy" id="btnSettings" aria-label="Settings" data-ic="settings" data-s="20"></button>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><small data-ic="clock" data-s="13"></small><b id="uptime" class="green">00:00:00</b></div>
+    <div class="stat"><small data-ic="coin" data-s="13"></small><b id="coins" class="gold">0</b></div>
+    <div class="stat"><small data-ic="crown" data-s="13"></small><b id="plan" class="green">Plan 01</b></div>
+  </section>
+
+  <main id="home" class="home">
+    <section class="hero">
+      <canvas id="orb"></canvas>
+      <div class="hero-top"><span class="ver" id="ver">NOVA v2.0</span><span class="tag" id="heroTag"></span></div>
+    </section>
+
+    <section class="chips" id="chips">
+      <button class="chip" data-q="time"><span data-ic="clock" data-s="15"></span>সময়</button>
+      <button class="chip" data-q="date"><span data-ic="calendar" data-s="15"></span>তারিখ</button>
+      <button class="chip" data-q="bonus"><span data-ic="gift" data-s="15"></span>Daily bonus</button>
+      <button class="chip" data-q="help"><span data-ic="help" data-s="15"></span>Help</button>
+    </section>
+
+    <section class="bot" id="botCard">
+      <div class="bot-av" data-ic="chip" data-s="22"></div>
+      <div class="txt"><b id="botTitle">System ready</b><span id="botLine">মাইক চাপুন বা লিখুন</span></div>
+      <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </section>
+
+    <div class="log" id="log"></div>
+
+    <div class="inputbar">
+      <input id="input" placeholder="একটি কমান্ড বা প্রশ্ন লিখুন..." autocomplete="off">
+      <button class="round mic" id="mic" aria-label="Voice" data-ic="mic" data-s="20"></button>
+      <button class="round send" id="send" aria-label="Send" data-ic="send" data-s="18"></button>
+    </div>
+
+    <div class="actions">
+      <button class="act f" id="aFile"><span data-ic="file" data-s="16"></span>FILE</button>
+      <button class="act p" id="aPlan"><span data-ic="crown" data-s="16"></span>PLAN</button>
+      <button class="act e" id="aExec"><span data-ic="play" data-s="16"></span>EXEC</button>
+    </div>
+    <input type="file" id="fileIn" accept=".txt,.md,.json,.csv,.js,.php,.html,.css" hidden>
+  </main>
+
+  <section id="panel" class="panel hidden"></section>
+
+  <div class="toast" id="toast"></div>
+
+  <nav class="nav" id="nav">
+    <span class="pill" id="pill"></span>
+    <button data-v="home" data-ic="home" data-s="22" data-label="Home"></button>
+    <button data-v="modules" data-ic="grid" data-s="22" data-label="Modules"></button>
+    <button data-v="plans" data-ic="coin" data-s="22" data-label="Coins"></button>
+    <button data-v="memory" data-ic="brain" data-s="22" data-label="Memory"></button>
+    <button data-v="voice" data-ic="mic" data-s="22" data-label="Voice"></button>
+  </nav>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const LS = {
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } },
+  set(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+};
+
+/* ---------- SVG icon set (stroke icons, no emoji) ---------- */
+const I = {
+  home:     '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z"/>',
+  grid:     '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
+  coin:     '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M14.6 9.6H10.7a1.3 1.3 0 0 0 0 2.6h2.6a1.3 1.3 0 0 1 0 2.6H9.4"/>',
+  brain:    '<path d="M9 3.5a3 3 0 0 0-3 3v.4A3 3 0 0 0 4.5 12 3 3 0 0 0 6 17.5a3 3 0 0 0 3 3V3.5zM15 3.5a3 3 0 0 1 3 3v.4a3 3 0 0 1 1.5 5.1A3 3 0 0 1 18 17.5a3 3 0 0 1-3 3V3.5z"/>',
+  mic:      '<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v4"/>',
+  send:     '<path d="M21 3 10.5 13.5M21 3l-6.5 18-3.5-7.5L3 10.5z"/>',
+  crown:    '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+  clock:    '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  gift:     '<rect x="3.5" y="8.5" width="17" height="4.5" rx="1.5"/><path d="M5 13v7.5h14V13M12 8.5v12M12 8.5C10 4.5 6.5 4.5 7 6.8c.4 1.7 5 1.7 5 1.7zM12 8.5c2-4 5.5-4 5-2.3-.4 1.7-5 1.7-5 1.7z"/>',
+  help:     '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 17.2h.01"/>',
+  chip:     '<rect x="6" y="6" width="12" height="12" rx="2.5"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2.5v3.5M15 2.5v3.5M9 18v3.5M15 18v3.5M2.5 9h3.5M2.5 15h3.5M18 9h3.5M18 15h3.5"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  file:     '<path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5"/>',
+  play:     '<path d="M7 4.5l12 7.5-12 7.5z"/>',
+  calc:     '<rect x="4.5" y="3" width="15" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>',
+  note:     '<path d="M5 3.5h14v11l-4.5 4.5H5z"/><path d="M15 19v-4.5h4.5M8.5 8.5h7M8.5 12h4"/>',
+  copy:     '<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 5.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8.5a2 2 0 0 0 2 2h.5"/>',
+  trash:    '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>',
+  check:    '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  plus:     '<path d="M12 5v14M5 12h14"/>',
+  search:   '<circle cx="11" cy="11" r="7"/><path d="M20.5 20.5l-4.2-4.2"/>',
+  x:        '<path d="M18 6 6 18M6 6l12 12"/>',
+  bolt:     '<path d="M13 2.5 4.5 14h7l-1 7.5 8.5-11.5h-7z"/>',
+  shield:   '<path d="M12 21.5s7.5-3.6 7.5-9.5V5.5L12 2.8 4.5 5.5V12c0 5.9 7.5 9.5 7.5 9.5z"/>',
+  refresh:  '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>'
+};
+function ic(name, s = 20) {
+  return `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[name] || ''}</svg>`;
+}
+function paintIcons(root = document) {
+  root.querySelectorAll('[data-ic]').forEach(el => {
+    const s = +el.dataset.s || 20;
+    const label = el.dataset.label ? `<span>${el.dataset.label}</span>` : '';
+    el.innerHTML = ic(el.dataset.ic, s) + label;
+  });
+}
+
+/* ---------- state ---------- */
+let cfg = LS.get('nova_cfg', { name: 'NOVA', owner: 'You', endpoint: 'https://api.openai.com/v1/chat/completions', key: '', model: 'gpt-4o-mini', speak: true });
+let coins = LS.get('nova_coins', 1250);
+let plan = LS.get('nova_plan', 'Plan 01');
+let notes = LS.get('nova_notes', []);
+let chat = LS.get('nova_chat', []);
+let history = chat.filter(m => m.role !== 'sys').map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text })).slice(-12);
+let state = 'idle';      // idle | thinking | listening
+let voiceMode = false;
+const start = Date.now();
+
+const PLANS = [
+  { n: 'Plan 01', c: 0, f: ['Chat ও voice', 'Basic কমান্ড', 'Notes ও calculator'] },
+  { n: 'Plan 02', c: 500, hot: true, f: ['সব Plan 01 ফিচার', 'Memory search', 'File reader'] },
+  { n: 'Plan 03', c: 1500, f: ['সব Plan 02 ফিচার', 'AI replies (API)', 'সব module আনলক'] }
+];
+const MODULES = [
+  { i: 'chip',  t: 'AI Core',      d: 'যেকোনো প্রশ্নের AI উত্তর', c: 'v', act: 'ai' },
+  { i: 'mic',   t: 'Voice',        d: 'বাংলায় কথা বলুন',          c: 'g', act: 'voice' },
+  { i: 'note',  t: 'Notes',        d: 'note: লিখে সেভ করুন',       c: '',  act: 'note' },
+  { i: 'calc',  t: 'Calculator',   d: 'calc 12*4+7',               c: 'y', act: 'calc' },
+  { i: 'clock', t: 'Clock & Date', d: 'সময় ও তারিখ জানুন',         c: '',  act: 'time' },
+  { i: 'gift',  t: 'Daily Bonus',  d: 'প্রতিদিন +50 coins',        c: 'y', act: 'bonus' },
+  { i: 'file',  t: 'File Reader',  d: 'ফাইল পড়ে বিশ্লেষণ',        c: 'g', act: 'file' },
+  { i: 'brain', t: 'Memory',       d: 'সব নোট খুঁজুন',             c: 'v', act: 'memory' }
+];
+const OFFLINE_HINT = 'এখন offline mode। পূর্ণ AI উত্তরের জন্য SETTINGS-এ API key দিন। এখন "help" লিখে কমান্ড দেখুন।';
+const HELP = 'কমান্ড:\n• time বা date\n• calc 2+3*4\n• note: আপনার কথা\n• bonus (প্রতিদিন +50 coins)\n• clear (chat মুছবে)\n• help\n\nAPI key দিলে যেকোনো প্রশ্নের AI উত্তর পাবেন।';
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+function fmtTime(ms) {
+  const s = Math.floor(ms / 1000), p = n => String(n).padStart(2, '0');
+  return `${p(Math.floor(s / 3600))}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`;
+}
+setInterval(() => { $('#uptime').textContent = fmtTime(Date.now() - start); }, 1000);
+
+/* ---------- toast ---------- */
+let toastTimer;
+function toast(text) {
+  const t = $('#toast');
+  t.textContent = text;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+/* ---------- stats ---------- */
+function countTo(el, to) {
+  const from = +(el.dataset.v || 0);
+  el.dataset.v = to;
+  const t0 = performance.now(), d = 700;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = Math.round(from + (to - from) * e).toLocaleString('en-US');
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function flash(el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+function saveCoins() { LS.set('nova_coins', coins); renderStats(); }
+function renderStats() {
+  countTo($('#coins'), coins);
+  if ($('#plan').textContent !== plan) flash($('#plan'));
+  $('#plan').textContent = plan;
+  $('#agentName').textContent = cfg.name;
+  $('#ver').textContent = cfg.name + ' v2.0';
+  $('#heroTag').innerHTML = '<span class="dot"></span>' + esc(plan.toUpperCase());
+  $('#aiState').textContent = cfg.key ? 'Online' : 'Offline';
+  $('#aiDot').className = 'dot' + (cfg.key ? '' : ' off');
+}
+
+/* ---------- orb (canvas) ---------- */
+const cv = $('#orb'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const r = cv.getBoundingClientRect();
+  W = r.width; H = r.height;
+  cv.width = W * DPR; cv.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+const PAL = {
+  idle:      { a: '#F2FEFF', b: '#29E3FF', c: '#0A4A66', r1: '#29E3FF', r2: '#3DFFA0' },
+  thinking:  { a: '#FFF6D6', b: '#FFCB52', c: '#5A3A05', r1: '#FFCB52', r2: '#FF8A3D' },
+  listening: { a: '#E8FFF3', b: '#3DFFA0', c: '#0A4A2E', r1: '#3DFFA0', r2: '#29E3FF' }
+};
+const parts = [];
+let t = 0;
+function drawFrame() {
+  t += state === 'thinking' ? 0.045 : 0.015;
+  const P = PAL[state];
+  ctx.clearRect(0, 0, W, H);
+  const cx = W / 2, cy = H * 0.46, R = Math.min(W, H) * 0.2;
+
+  let g = ctx.createRadialGradient(cx, H * 0.92, 5, cx, H * 0.92, W * 0.55);
+  g.addColorStop(0, 'rgba(41,227,255,.35)'); g.addColorStop(1, 'rgba(41,227,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  ctx.save(); ctx.translate(cx, H * 0.88); ctx.scale(1, 0.22);
+  ctx.beginPath(); ctx.arc(0, 0, W * 0.32, 0, Math.PI * 2);
+  ctx.strokeStyle = P.b; ctx.lineWidth = 2; ctx.shadowColor = P.b; ctx.shadowBlur = 18; ctx.stroke();
+  ctx.restore();
+
+  g = ctx.createLinearGradient(0, cy, 0, H * 0.88);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, P.b + '55');
+  ctx.fillStyle = g; ctx.beginPath();
+  ctx.moveTo(cx - R * 0.8, cy); ctx.lineTo(cx + R * 0.8, cy);
+  ctx.lineTo(cx + W * 0.2, H * 0.88); ctx.lineTo(cx - W * 0.2, H * 0.88);
+  ctx.fill();
+
+  const rings = [[1.75, 0.34, t, P.r1], [2.05, 0.24, -t * 0.7, P.r2], [1.55, 0.5, t * 1.3, '#B77BFF']];
+  for (const [k, sc, ang, col] of rings) {
+    ctx.save(); ctx.translate(cx, cy);
+    ctx.rotate(Math.sin(ang * 0.5) * 0.25 + ang * 0.3);
+    ctx.scale(1, sc);
+    ctx.beginPath(); ctx.arc(0, 0, R * k, 0, Math.PI * 2);
+    ctx.strokeStyle = col; ctx.lineWidth = 2;
+    ctx.shadowColor = col; ctx.shadowBlur = 14; ctx.globalAlpha = 0.85;
+    ctx.stroke(); ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+
+  const pulse = state === 'listening' ? 1 + 0.07 * Math.sin(t * 12) : 1 + 0.025 * Math.sin(t * 2);
+  const r2 = R * pulse;
+  g = ctx.createRadialGradient(cx, cy, r2 * 0.2, cx, cy, r2);
+  g.addColorStop(0, P.a); g.addColorStop(0.5, P.b); g.addColorStop(1, P.c);
+  ctx.beginPath(); ctx.arc(cx, cy, r2, 0, Math.PI * 2);
+  ctx.fillStyle = g; ctx.shadowColor = P.b; ctx.shadowBlur = 42; ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = `800 ${Math.round(R * 0.3)}px Orbitron, sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText((cfg.name || 'NOVA').slice(0, 6).toUpperCase(), cx, cy);
+
+  if (Math.random() < (state === 'idle' ? 0.35 : 0.9)) {
+    parts.push({ x: cx + (Math.random() - 0.5) * R * 1.3, y: H * 0.84, vy: -(0.6 + Math.random() * 1.3), life: 1 });
+  }
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i];
+    p.y += p.vy; p.life -= 0.012;
+    if (p.life <= 0 || p.y < cy) { parts.splice(i, 1); continue; }
+    ctx.globalAlpha = p.life; ctx.fillStyle = P.a;
+    ctx.fillRect(p.x, p.y, 2, 2);
+  }
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(drawFrame);
+}
+
+/* ---------- status + chat ---------- */
+function setState(s) {
+  state = s;
+  $('#botCard').classList.toggle('listening', s === 'listening');
+}
+function setBot(title, line) { $('#botTitle').textContent = title; $('#botLine').textContent = line; }
+function persistChat() { LS.set('nova_chat', chat.slice(-60)); }
+
+function addMsg(role, text, save = true) {
+  if (save) { chat.push({ role, text, t: Date.now() }); persistChat(); }
+  const d = document.createElement('div');
+  d.className = 'msg ' + role;
+  d.textContent = text;
+  if (role === 'agent') {
+    const b = document.createElement('button');
+    b.className = 'copy';
+    b.setAttribute('aria-label', 'Copy');
+    b.innerHTML = ic('copy', 14);
+    b.onclick = () => copyText(text);
+    d.appendChild(b);
+  }
+  $('#log').appendChild(d);
+  $('#log').scrollTop = 1e9;
+  return d;
+}
+function copyText(txt) {
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
+    .then(() => toast('কপি হয়েছে'))
+    .catch(() => toast('কপি করা যায়নি'));
+}
+let typingEl = null;
+function showTyping(on) {
+  if (on && !typingEl) {
+    typingEl = document.createElement('div');
+    typingEl.className = 'typing';
+    typingEl.innerHTML = '<i></i><i></i><i></i>';
+    $('#log').appendChild(typingEl);
+    $('#log').scrollTop = 1e9;
+  } else if (!on && typingEl) { typingEl.remove(); typingEl = null; }
+}
+function speak(text) {
+  if (!voiceMode || !cfg.speak || !('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(text.slice(0, 300));
+  u.lang = /[\u0980-\u09FF]/.test(text) ? 'bn-BD' : 'en-US';
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function reply(text) {
+  showTyping(false);
+  addMsg('agent', text);
+  setBot('Nova', text.slice(0, 60));
+  speak(text);
+}
+
+/* ---------- commands ---------- */
+function claimDaily() {
+  const today = new Date().toDateString();
+  if (LS.get('nova_daily', '') === today) return 'আজকের bonus আগেই নেওয়া হয়েছে। কাল আবার আসুন।';
+  LS.set('nova_daily', today);
+  coins += 50; saveCoins();
+  toast('+50 coins');
+  return 'আজকের bonus পেয়েছেন: +50 coins';
+}
+function localReply(s) {
+  const low = s.toLowerCase();
+  if (/^(note|নোট)[:\s]/i.test(s)) {
+    const body = s.replace(/^(note|নোট)[:\s]+/i, '').trim();
+    if (!body) return 'নোটের লেখা লিখুন। যেমন: note: কাল মিটিং';
+    notes.unshift({ t: Date.now(), text: body });
+    LS.set('nova_notes', notes);
+    coins += 5; saveCoins();
+    return 'নোট সেভ হয়েছে (+5 coins)';
+  }
+  if (/^clear$/i.test(low) || low === 'মুছুন') { clearChat(); return ''; }
+  if (/^(bonus|daily|বোনাস)/i.test(low)) return claimDaily();
+  if (/^(time|সময়)/i.test(low) && s.length < 30) return 'এখন সময়: ' + new Date().toLocaleTimeString('en-US');
+  if (/^(date|তারিখ|আজ কত)/i.test(low)) return 'আজ: ' + new Date().toDateString();
+  if (/^(calc|হিসাব)\s+/i.test(s)) {
+    const ex = s.replace(/^(calc|হিসাব)\s+/i, '');
+    if (!/^[\d+\-*/().\s%]+$/.test(ex)) return 'শুধু সংখ্যা ও + - * / ( ) ব্যবহার করুন।';
+    try { return ex + ' = ' + Function('"use strict";return (' + ex + ')')(); }
+    catch { return 'হিসাব করা যায়নি।'; }
+  }
+  if (/^(help|সাহায্য)/i.test(low)) return HELP;
+  if (/^(hi|hello|hey)\b/i.test(low) || /^(হ্যালো|হাই|আসসালামু)/.test(s)) return 'হ্যালো! আমি ' + cfg.name + '। কী করতে পারি বলুন।';
+  return null;
+}
+
+async function send(raw) {
+  const text = raw.trim();
+  if (!text) return;
+  $('#input').value = '';
+  addMsg('user', text);
+  history.push({ role: 'user', content: text });
+
+  const local = localReply(text);
+  if (local !== null) { if (local) reply(local); return; }
+  if (!cfg.key) { reply(OFFLINE_HINT); return; }
+
+  setState('thinking');
+  setBot('ভাবছে...', 'Nova উত্তর তৈরি করছে');
+  showTyping(true);
+  try {
+    const res = await fetch(cfg.endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key },
+      body: JSON.stringify({
+        model: cfg.model,
+        messages: [
+          { role: 'system', content: `You are ${cfg.name}, a helpful AI agent. Reply in the same language the user uses (Bengali or English). Be concise.` },
+          ...history.slice(-12)
+        ]
+      })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const out = data.choices[0].message.content.trim();
+    history.push({ role: 'assistant', content: out });
+    setState('idle');
+    reply(out);
+  } catch (e) {
+    setState('idle');
+    reply('সমস্যা হয়েছে: ' + e.message + '। SETTINGS-এ API key ও endpoint চেক করুন।');
+  }
+}
+function clearChat() {
+  chat = []; history = []; persistChat();
+  $('#log').innerHTML = '';
+  addMsg('sys', 'Chat পরিষ্কার হয়েছে।');
+}
+
+/* ---------- voice (native bridge via polyfill, or browser API) ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false;
+function toggleMic() {
+  if (!SR) { reply('এই ব্রাউজারে voice সাপোর্ট নেই।'); return; }
+  if (listening) { rec && rec.stop(); return; }
+  rec = new SR();
+  rec.lang = 'bn-BD';
+  rec.interimResults = true;
+  rec.continuous = false;
+  let finalText = '';
+  rec.onstart = () => {
+    listening = true; voiceMode = true;
+    $('#mic').classList.add('on');
+    setState('listening');
+    setBot('শুনছি...', 'এখন বলুন');
+  };
+  rec.onresult = e => {
+    let txt = '';
+    for (const r of e.results) txt += r[0].transcript;
+    finalText = txt;
+    $('#input').value = txt;
+  };
+  rec.onerror = e => { setBot('Mic সমস্যা', e.error || 'আবার চেষ্টা করুন'); };
+  rec.onend = () => {
+    listening = false;
+    $('#mic').classList.remove('on');
+    setState('idle');
+    setBot('System ready', 'মাইক চাপুন বা লিখুন');
+    if (finalText.trim()) send(finalText);
+    finalText = '';
+  };
+  try { rec.start(); } catch { listening = false; setState('idle'); }
+}
+
+/* ---------- navigation ---------- */
+const NAV_ORDER = ['home', 'modules', 'plans', 'memory', 'voice'];
+function movePill(v) {
+  const i = NAV_ORDER.indexOf(v);
+  if (i >= 0) $('#pill').style.transform = `translateX(${i * 100}%)`;
+}
+function showView(v) {
+  if (v === 'voice') { showView('home'); toggleMic(); return; }
+  $$('.nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  movePill(v);
+  const home = $('#home'), panel = $('#panel');
+  if (v === 'home') { home.classList.remove('hidden'); panel.classList.add('hidden'); $('#log').scrollTop = 1e9; return; }
+  home.classList.add('hidden');
+  panel.classList.remove('hidden');
+  panel.scrollTop = 0;
+  renderPanel(v);
+}
+
+function renderPanel(v) {
+  const p = $('#panel');
+  if (v === 'modules') {
+    p.innerHTML = `<div class="sec anim"><h2>MODULES</h2><span>${MODULES.length} টি</span></div>
+      <div class="grid2">` + MODULES.map((m, i) => `
+        <button class="tile anim ${m.c}" data-act="mod" data-i="${i}" style="animation-delay:${i * 50}ms">
+          <div class="ico">${ic(m.i, 22)}</div>
+          <b>${esc(m.t)}</b><small>${esc(m.d)}</small>
+        </button>`).join('') + '</div>';
+  }
+  if (v === 'plans') {
+    p.innerHTML = `<div class="sec anim"><h2>PLANS</h2><span class="price" style="padding:4px 9px">${ic('coin', 12)}${coins.toLocaleString('en-US')}</span></div>
+      <div class="bonus anim">
+        <div class="ico">${ic('gift', 22)}</div>
+        <div class="tx"><b>Daily Bonus</b><small>প্রতিদিন একবার +50 coins</small></div>
+        <button class="btn gold" data-act="daily">নিন</button>
+      </div>` + PLANS.map((pl, i) => `
+        <div class="plan anim ${pl.n === plan ? 'cur' : ''} ${pl.hot ? 'hot' : ''}" data-act="buy" data-i="${i}" style="animation-delay:${i * 70}ms">
+          <div class="plan-h">
+            <div class="ico">${ic('crown', 20)}</div>
+            <b>${esc(pl.n)}</b>
+            <span class="price">${pl.c === 0 ? 'FREE' : ic('coin', 12) + pl.c}</span>
+          </div>
+          <ul>${pl.f.map(f => `<li>${ic('check', 15)}${esc(f)}</li>`).join('')}</ul>
+          ${pl.n === plan ? `<div class="state">${ic('shield', 15)} বর্তমান plan</div>` : ''}
+        </div>`).join('');
+  }
+  if (v === 'memory') {
+    p.innerHTML = `<div class="sec anim"><h2>MEMORY</h2><span>${notes.length} টি নোট</span></div>
+      <div class="search anim">${ic('search', 18)}<input id="memSearch" placeholder="নোট খুঁজুন..."></div>
+      <div class="addnote anim"><input id="memAdd" placeholder="নতুন নোট লিখুন..."><button class="round send" id="memAddBtn" aria-label="Add">${ic('plus', 18)}</button></div>
+      <div id="memList"></div>`;
+    renderNotes('');
+    $('#memSearch').addEventListener('input', e => renderNotes(e.target.value));
+    $('#memAddBtn').onclick = () => {
+      const v2 = $('#memAdd').value.trim();
+      if (!v2) return;
+      notes.unshift({ t: Date.now(), text: v2 });
+      LS.set('nova_notes', notes);
+      coins += 5; saveCoins();
+      toast('নোট সেভ হয়েছে +5 coins');
+      renderPanel('memory');
+    };
+  }
+}
+function renderNotes(q) {
+  const list = $('#memList');
+  const f = notes.map((n, i) => ({ ...n, i })).filter(n => !q || n.text.toLowerCase().includes(q.toLowerCase()));
+  if (!f.length) {
+    list.innerHTML = `<div class="empty anim">${ic('note', 40)}<span>${notes.length ? 'মিল পাওয়া যায়নি।' : 'এখনো কোনো নোট নেই। উপরে লিখে সেভ করুন।'}</span></div>`;
+    return;
+  }
+  list.innerHTML = f.map(n => `
+    <div class="card anim">
+      <div class="ico">${ic('note', 18)}</div>
+      <div class="tx"><b>${esc(n.text)}</b><small>${new Date(n.t).toLocaleString('en-US')}</small></div>
+      <button class="iconbtn cy" data-act="copy" data-i="${n.i}" aria-label="Copy">${ic('copy', 16)}</button>
+      <button class="iconbtn" data-act="del" data-i="${n.i}" aria-label="Delete">${ic('trash', 16)}</button>
+    </div>`).join('');
+}
+
+$('#panel').addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const a = el.dataset.act, i = +el.dataset.i;
+  if (a === 'mod') {
+    const act = MODULES[i].act;
+    if (act === 'voice') { showView('voice'); return; }
+    if (act === 'memory') { showView('memory'); return; }
+    if (act === 'file') { showView('home'); $('#fileIn').click(); return; }
+    if (act === 'bonus') { showView('home'); reply(claimDaily()); return; }
+    if (act === 'time') { showView('home'); send('time'); return; }
+    showView('home');
+    const pre = { ai: '', note: 'note: ', calc: 'calc ' }[act] || '';
+    $('#input').value = pre;
+    $('#input').focus();
+  }
+  if (a === 'daily') { reply(claimDaily()); renderPanel('plans'); }
+  if (a === 'buy') {
+    const pl = PLANS[i];
+    if (pl.n === plan) { showView('home'); reply(pl.n + ' আগে থেকেই সক্রিয় আছে।'); return; }
+    if (coins < pl.c) { showView('home'); reply('Coins যথেষ্ট নেই। আপনার আছে ' + coins + ', দরকার ' + pl.c + '।'); return; }
+    coins -= pl.c; plan = pl.n;
+    LS.set('nova_plan', plan); saveCoins();
+    toast(pl.n + ' সক্রিয় হয়েছে');
+    renderPanel('plans');
+  }
+  if (a === 'del') { notes.splice(i, 1); LS.set('nova_notes', notes); renderPanel('memory'); }
+  if (a === 'copy') copyText(notes[i]?.text || '');
+});
+
+/* ---------- settings ---------- */
+function openSettings() {
+  const o = document.createElement('div');
+  o.className = 'overlay';
+  o.innerHTML = `
+    <div class="dlg">
+      <h2>SETTINGS</h2>
+      <p>API key এই ডিভাইসে সেভ থাকবে। অন্য কেউ দেখতে পাবে না।</p>
+      <label>Agent-এর নাম</label><input type="text" id="sName" value="${esc(cfg.name)}">
+      <label>Owner-এর নাম</label><input type="text" id="sOwner" value="${esc(cfg.owner)}">
+      <label>API endpoint (OpenAI-compatible)</label><input type="text" id="sEp" value="${esc(cfg.endpoint)}">
+      <label>API key</label><input type="password" id="sKey" value="${esc(cfg.key)}" placeholder="sk-...">
+      <label>Model</label><input type="text" id="sModel" value="${esc(cfg.model)}">
+      <div class="switch"><span>উত্তর পড়ে শোনাবে (voice-এর পরে)</span><input type="checkbox" id="sSpeak" ${cfg.speak ? 'checked' : ''}></div>
+      <div class="row">
+        <button class="btn" id="sClear">${ic('x', 14)} Chat মুছুন</button>
+        <button class="btn red" id="sReset">${ic('refresh', 14)} সব রিসেট</button>
+      </div>
+      <div class="btns">
+        <button class="btn" id="sCancel">বাতিল</button>
+        <button class="btn solid" id="sSave">সেভ</button>
+      </div>
+    </div>`;
+  document.body.appendChild(o);
+  o.addEventListener('click', e => { if (e.target === o || e.target.closest('#sCancel')) o.remove(); });
+  $('#sClear').onclick = () => { clearChat(); o.remove(); showView('home'); };
+  let armed = false;
+  $('#sReset').onclick = () => {
+    if (!armed) { armed = true; $('#sReset').innerHTML = ic('refresh', 14) + ' আবার চাপুন'; return; }
+    ['nova_cfg', 'nova_coins', 'nova_plan', 'nova_notes', 'nova_chat', 'nova_daily'].forEach(k => localStorage.removeItem(k));
+    location.reload();
+  };
+  $('#sSave').onclick = () => {
+    cfg = {
+      name: $('#sName').value.trim() || 'NOVA',
+      owner: $('#sOwner').value.trim() || 'You',
+      endpoint: $('#sEp').value.trim(),
+      key: $('#sKey').value.trim(),
+      model: $('#sModel').value.trim() || 'gpt-4o-mini',
+      speak: $('#sSpeak').checked
+    };
+    LS.set('nova_cfg', cfg);
+    renderStats(); o.remove();
+    reply(cfg.key ? 'সেটিংস সেভ হয়েছে। এখন AI online।' : 'সেটিংস সেভ হয়েছে। API key ছাড়া offline mode চলবে।');
+  };
+}
+
+/* ---------- wiring ---------- */
+$('#input').addEventListener('keydown', e => { if (e.key === 'Enter') send($('#input').value); });
+$('#send').addEventListener('click', () => send($('#input').value));
+$('#mic').addEventListener('click', toggleMic);
+$('#aExec').addEventListener('click', () => send($('#input').value));
+$('#aPlan').addEventListener('click', () => showView('plans'));
+$('#aFile').addEventListener('click', () => $('#fileIn').click());
+$('#chips').addEventListener('click', e => {
+  const c = e.target.closest('[data-q]');
+  if (c) send(c.dataset.q);
+});
+$('#fileIn').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    addMsg('sys', 'ফাইল লোড হয়েছে: ' + f.name);
+    send('ফাইল: ' + f.name + '\n' + String(rd.result).slice(0, 6000));
+  };
+  rd.readAsText(f);
+  e.target.value = '';
+});
+$('#btnPlans').addEventListener('click', () => showView('plans'));
+$('#btnSettings').addEventListener('click', openSettings);
+$$('.nav button').forEach(b => b.addEventListener('click', () => showView(b.dataset.v)));
+
+/* ---------- init ---------- */
+paintIcons(document);
+$('#logo').innerHTML = ic('chip', 24);
+renderStats();
+chat.forEach(m => addMsg(m.role, m.text, false));
+if (!chat.length) addMsg('sys', 'Nova ready। "help" লিখে কমান্ড দেখুন।', false);
+movePill('home');
+$('#introLogo').innerHTML = ic('chip', 44);
+setTimeout(() => $('#intro').classList.add('gone'), 1400);
+requestAnimationFrame(drawFrame);
+</script>
+</body>
+</html>

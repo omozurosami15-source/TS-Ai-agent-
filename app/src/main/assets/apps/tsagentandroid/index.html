@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head><script src="ts-bridge.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#03050A">
+<title>TS Agent Mobile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#03050A; --ink:#EAF8FF; --mute:#7C90A8;
+  --cyan:#29E3FF; --mint:#3DFFA0; --gold:#FFCB52; --violet:#B77BFF; --red:#FF6B8A;
+  --glass:linear-gradient(180deg,rgba(18,30,50,.78),rgba(7,12,22,.9));
+  --edge:rgba(41,227,255,.22);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--void);color:var(--ink);overflow:hidden;overscroll-behavior:none}
+body{font-family:'Hind Siliguri',system-ui,sans-serif;display:flex;justify-content:center}
+button,input{font:inherit;color:inherit;border:0;background:none;outline:0}
+.hidden{display:none !important}
+.ic{display:block;flex-shrink:0}
+
+.app{width:100%;max-width:520px;height:100vh;height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden;padding-top:var(--safe-t);
+  background:radial-gradient(700px 420px at 50% -10%,rgba(41,227,255,.20),transparent 60%),radial-gradient(520px 360px at 110% 100%,rgba(183,123,255,.14),transparent 60%),var(--void)}
+.app::before{content:"";position:absolute;inset:-30%;pointer-events:none;z-index:0;opacity:.45;background:conic-gradient(from 0deg,transparent,rgba(41,227,255,.14),transparent 30%,rgba(183,123,255,.12),transparent 65%);filter:blur(50px);animation:aurora 24s linear infinite}
+@keyframes aurora{to{transform:rotate(360deg)}}
+.app>*{position:relative;z-index:1}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:center;gap:10px;padding:12px 14px 6px}
+.logo{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;color:var(--cyan);background:radial-gradient(circle at 50% 35%,#1B4D66,#06121E);border:1px solid var(--edge);box-shadow:0 0 20px rgba(41,227,255,.35);position:relative;flex-shrink:0}
+.logo::after{content:"";position:absolute;inset:-5px;border-radius:19px;border:1px solid rgba(41,227,255,.25);animation:ring 2.8s var(--ease) infinite}
+@keyframes ring{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+.title{flex:1;min-width:0}
+.title h1{font-family:Orbitron,sans-serif;font-weight:800;font-size:18px;letter-spacing:1.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(90deg,#EAF8FF,#29E3FF 40%,#B77BFF 75%,#EAF8FF);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 6s linear infinite}
+@keyframes shimmer{to{background-position:220% center}}
+.title p{font-size:12px;color:var(--mute);margin-top:2px;display:flex;align-items:center;gap:6px}
+.ibtn{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--glass);border:1px solid rgba(41,227,255,.4);color:var(--cyan);box-shadow:0 0 16px rgba(41,227,255,.2);transition:transform .15s var(--ease);flex-shrink:0}
+.ibtn:active{transform:scale(.9)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint);display:inline-block;animation:blink 1.8s ease-in-out infinite;flex-shrink:0}
+.dot.off{background:var(--mute);box-shadow:none;animation:none}
+@keyframes blink{50%{opacity:.35}}
+
+/* ---------- views ---------- */
+.view{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.view.hidden{display:none}
+.scroll{flex:1;min-height:0;overflow-y:auto;padding:0 12px 12px;-webkit-overflow-scrolling:touch}
+
+/* ---------- hero brain ---------- */
+.hero{position:relative;margin:6px 12px 0;height:clamp(150px,27vh,230px);border-radius:24px;overflow:hidden;border:1px solid var(--edge);background:radial-gradient(circle at 50% 40%,#0B2236,#03060C 75%);flex-shrink:0}
+.hero canvas{width:100%;height:100%;display:block}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 44%,rgba(41,227,255,.13) 50%,transparent 56%);background-size:100% 240%;animation:scan 4.5s linear infinite}
+@keyframes scan{from{background-position:0 -120%}to{background-position:0 120%}}
+.hero-top{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.state{font-family:Orbitron,sans-serif;font-size:9px;letter-spacing:1.5px;padding:5px 10px;border-radius:999px;border:1px solid rgba(61,255,160,.4);color:var(--mint);background:rgba(0,0,0,.45);transition:all .4s var(--ease)}
+.state.thinking{color:var(--gold);border-color:rgba(255,203,82,.5);animation:blink 1.2s ease-in-out infinite}
+.state.working{color:var(--mint);border-color:rgba(61,255,160,.6);box-shadow:0 0 14px rgba(61,255,160,.35)}
+.state.error{color:var(--red);border-color:rgba(255,107,138,.5)}
+.state.idle{color:var(--cyan);border-color:rgba(41,227,255,.4)}
+.ver{font-family:Orbitron,sans-serif;font-size:11px;color:var(--cyan);opacity:.85}
+
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 12px 0}
+.stat{background:var(--glass);border:1px solid var(--edge);border-radius:16px;padding:9px 10px}
+.stat small{display:flex;align-items:center;gap:5px;color:var(--mute);font-size:11px}
+.stat b{display:block;margin-top:3px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.gold{color:var(--gold)} .green{color:var(--mint)} .cy{color:var(--cyan)}
+.stat b.flash{animation:flash .7s var(--ease)}
+@keyframes flash{0%{text-shadow:0 0 14px #fff}100%{text-shadow:none}}
+
+/* ---------- chips + chat ---------- */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 0;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{display:flex;align-items:center;gap:6px;white-space:nowrap;padding:8px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--edge);font-size:13px;color:var(--ink);transition:transform .15s var(--ease)}
+.chip:active{transform:scale(.94)}
+.chip .ic{color:var(--cyan)}
+.log{flex:1;min-height:0;overflow-y:auto;margin:10px 12px 0;display:flex;flex-direction:column;gap:10px;padding:2px 2px 8px}
+.msg{position:relative;max-width:86%;padding:10px 13px;border-radius:16px;font-size:15px;line-height:1.6;white-space:pre-wrap;word-break:break-word;animation:up .4s var(--ease) both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,rgba(41,227,255,.22),rgba(41,227,255,.08));border:1px solid rgba(41,227,255,.4);border-bottom-right-radius:6px}
+.msg.agent{align-self:flex-start;padding-bottom:26px;background:linear-gradient(135deg,rgba(61,255,160,.10),rgba(61,255,160,.03));border:1px solid rgba(61,255,160,.3);border-bottom-left-radius:6px}
+.msg.sys{align-self:center;color:var(--mute);font-size:12px;border:1px dashed rgba(124,144,168,.3);padding:6px 12px;border-radius:999px;animation:none}
+.copy{position:absolute;right:6px;bottom:4px;color:var(--mute);padding:4px;border-radius:8px;display:grid;place-items:center}
+.copy:active{color:var(--cyan)}
+.typing{align-self:flex-start;display:flex;gap:5px;padding:12px 14px;border-radius:16px;background:rgba(61,255,160,.07);border:1px solid rgba(61,255,160,.25)}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:bounce 1s ease-in-out infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{40%{transform:translateY(-5px);opacity:1}0%,80%,100%{transform:none;opacity:.4}}
+
+.inputbar{margin:6px 12px 0;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 14px;border-radius:20px;background:var(--glass);border:1px solid var(--edge)}
+.inputbar:focus-within{border-color:rgba(41,227,255,.7);box-shadow:0 0 18px rgba(41,227,255,.2)}
+.inputbar input{flex:1;min-width:0;font-size:16px;padding:9px 0}
+.inputbar input::placeholder{color:var(--mute)}
+.round{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(41,227,255,.5);background:#06121C;color:var(--cyan);flex-shrink:0;transition:transform .12s}
+.round:active{transform:scale(.9)}
+.round.send{background:linear-gradient(135deg,#29E3FF,#1B9ECF);color:#00121A;border:0;box-shadow:0 4px 16px rgba(41,227,255,.4)}
+.mic.on{background:var(--cyan);color:#001;animation:micPulse 1.2s ease-out infinite}
+@keyframes micPulse{0%{box-shadow:0 0 0 0 rgba(41,227,255,.7)}100%{box-shadow:0 0 0 16px rgba(41,227,255,0)}}
+.pad{height:calc(10px + var(--safe-b))}
+
+/* ---------- flows ---------- */
+.sec{display:flex;align-items:center;justify-content:space-between;margin:12px 2px 10px}
+.sec h2{font-family:Orbitron,sans-serif;font-size:13px;letter-spacing:1.5px;color:var(--cyan)}
+.sec span{font-size:12px;color:var(--mute)}
+.flow-card{display:flex;align-items:center;gap:12px;padding:13px;border-radius:18px;background:var(--glass);border:1px solid var(--edge);margin-bottom:10px;cursor:pointer;transition:transform .15s var(--ease),box-shadow .25s,border-color .25s;animation:up .5s var(--ease) both}
+.flow-card:active{transform:scale(.97)}
+.flow-card.running{border-color:var(--mint);box-shadow:0 0 22px rgba(61,255,160,.25)}
+.flow-card .fi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(41,227,255,.12);color:var(--cyan);flex-shrink:0}
+.flow-card .tx{flex:1;min-width:0}
+.flow-card b{display:block;font-size:15px}
+.flow-card small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.flow-card .go{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#29E3FF,#1B9ECF);color:#00121A}
+
+.run{padding:14px;border-radius:20px;background:var(--glass);border:1px solid var(--edge);margin-top:4px}
+.run-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.run-head b{font-family:Orbitron,sans-serif;font-size:13px;letter-spacing:1px}
+.progress{height:4px;border-radius:4px;background:rgba(41,227,255,.1);overflow:hidden;margin-bottom:14px}
+.progress i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--cyan),var(--mint));box-shadow:0 0 12px rgba(61,255,160,.6);transition:width .6s var(--ease)}
+.stepper{display:flex;flex-direction:column;gap:0}
+.step{position:relative;display:flex;gap:12px;padding-bottom:16px}
+.step:last-child{padding-bottom:0}
+.step::before{content:"";position:absolute;left:17px;top:38px;bottom:0;width:2px;background:rgba(41,227,255,.14);border-radius:2px}
+.step:last-child::before{display:none}
+.step.done::before{background:linear-gradient(180deg,var(--mint),rgba(61,255,160,.35));box-shadow:0 0 8px rgba(61,255,160,.4)}
+.step.active::before{background:linear-gradient(180deg,var(--cyan),rgba(41,227,255,.15));animation:flowdown 1s linear infinite;background-size:100% 200%}
+@keyframes flowdown{from{background-position:0 0}to{background-position:0 200%}}
+.node{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:rgba(8,14,24,.9);border:1px solid var(--edge);color:var(--cyan);flex-shrink:0;position:relative;z-index:1;transition:all .4s var(--ease)}
+.step.active .node{background:var(--cyan);color:#001;box-shadow:0 0 22px var(--cyan);animation:nodePulse 1.1s ease-in-out infinite}
+@keyframes nodePulse{50%{box-shadow:0 0 0 6px rgba(41,227,255,.15),0 0 30px var(--cyan)}}
+.step.done .node{border-color:rgba(61,255,160,.6);color:var(--mint);background:rgba(61,255,160,.1)}
+.step.error .node{border-color:var(--red);color:var(--red);background:rgba(255,107,138,.12);animation:shake .4s ease}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.step .sx{flex:1;min-width:0;padding-top:2px}
+.step b{display:block;font-size:14px}
+.step small{display:block;color:var(--mute);font-size:12px;margin-top:2px;min-height:14px}
+.step.pending{opacity:.5}
+.out{margin-top:14px;padding:12px;border-radius:16px;background:rgba(3,6,12,.75);border:1px solid rgba(61,255,160,.22);font-size:14px;line-height:1.7;white-space:pre-wrap;color:#D7F5E8;max-height:260px;overflow-y:auto;display:none}
+.out.show{display:block;animation:up .4s var(--ease) both}
+.out.typing::after{content:"|";margin-left:2px;color:var(--mint);animation:caret 1s steps(2) infinite}
+@keyframes caret{50%{opacity:0}}
+
+/* ---------- memory / coins ---------- */
+.search{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--glass);border:1px solid var(--edge);margin-bottom:10px;color:var(--mute)}
+.search input{flex:1;color:var(--ink);font-size:15px}
+.addnote{display:flex;gap:8px;margin-bottom:12px}
+.addnote input{flex:1;min-width:0;padding:11px 13px;border-radius:14px;background:var(--glass);border:1px solid var(--edge);font-size:15px}
+.card{display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;background:var(--glass);border:1px solid var(--edge);margin-bottom:9px;animation:up .4s var(--ease) both}
+.card .tx{flex:1;min-width:0}
+.card b{display:block;font-size:14px;word-break:break-word}
+.card small{display:block;color:var(--mute);font-size:11px;margin-top:3px}
+.iconbtn{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;border:1px solid rgba(183,123,255,.4);color:var(--violet);flex-shrink:0}
+.iconbtn.cy{border-color:rgba(41,227,255,.4);color:var(--cyan)}
+.iconbtn:active{transform:scale(.9)}
+.empty{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;color:var(--mute);padding:30px 14px;font-size:14px;line-height:1.6}
+.bonus{display:flex;align-items:center;gap:12px;padding:15px;border-radius:20px;background:linear-gradient(135deg,rgba(255,203,82,.16),rgba(255,138,61,.06));border:1px solid rgba(255,203,82,.45);margin-bottom:12px}
+.bonus .fi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,203,82,.2);color:var(--gold);flex-shrink:0}
+.bonus .tx{flex:1}
+.bonus b{display:block;font-size:15px}
+.bonus small{color:var(--mute);font-size:12px}
+.plan{padding:14px;border-radius:20px;background:var(--glass);border:1px solid var(--edge);margin-bottom:12px;position:relative;overflow:hidden;animation:up .5s var(--ease) both}
+.plan.cur{border-color:rgba(61,255,160,.6);box-shadow:0 0 22px rgba(61,255,160,.18)}
+.plan.hot::before{content:"POPULAR";position:absolute;top:12px;right:-30px;transform:rotate(35deg);background:linear-gradient(90deg,var(--gold),#FF8A3D);color:#1a1000;font-family:Orbitron,sans-serif;font-size:9px;letter-spacing:1px;padding:3px 34px}
+.plan-h{display:flex;align-items:center;gap:10px}
+.plan-h .fi{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:rgba(255,203,82,.14);color:var(--gold);flex-shrink:0}
+.plan-h b{flex:1;font-family:Orbitron,sans-serif;font-size:15px}
+.price{display:flex;align-items:center;gap:5px;font-family:Orbitron,sans-serif;font-size:11px;padding:6px 10px;border-radius:999px;background:rgba(255,203,82,.14);color:var(--gold);border:1px solid rgba(255,203,82,.4)}
+.plan ul{list-style:none;margin-top:12px;display:grid;gap:7px}
+.plan li{display:flex;gap:8px;align-items:center;font-size:13px;color:#C9D8E6}
+.plan li .ic{color:var(--mint)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:12px;border:1px solid var(--cyan);color:var(--cyan);font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:.5px;transition:transform .12s}
+.btn:active{transform:scale(.95)}
+.btn.solid{background:linear-gradient(135deg,#29E3FF,#1B9ECF);color:#00121A;border:0}
+.btn.gold{border-color:var(--gold);color:var(--gold)}
+.btn.red{border-color:var(--red);color:var(--red)}
+
+/* ---------- bottom nav ---------- */
+.nav{position:relative;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(8px + var(--safe-b));background:linear-gradient(180deg,rgba(7,12,22,.92),#04070D);border-top:1px solid rgba(41,227,255,.14);flex-shrink:0}
+.pill{position:absolute;top:0;left:0;width:25%;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);box-shadow:0 0 12px var(--cyan);transition:transform .45s var(--ease)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;font-size:11px;color:var(--mute);transition:color .25s}
+.nav button .ic{transition:transform .35s var(--ease)}
+.nav button.on{color:var(--cyan)}
+.nav button.on .ic{transform:translateY(-2px) scale(1.12);filter:drop-shadow(0 0 6px rgba(41,227,255,.8))}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:calc(92px + var(--safe-b));transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:10px 16px;border-radius:999px;background:rgba(10,18,32,.95);border:1px solid var(--gold);color:var(--gold);font-size:13px;box-shadow:0 0 22px rgba(255,203,82,.3);transition:opacity .35s,transform .45s var(--ease);z-index:20;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{border-color:var(--red);color:var(--red);box-shadow:0 0 22px rgba(255,107,138,.3)}
+
+/* ---------- dialog ---------- */
+.overlay{position:fixed;inset:0;background:rgba(2,4,10,.72);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:0;z-index:10;animation:fade .25s ease both}
+@keyframes fade{from{opacity:0}}
+.dlg{width:100%;max-width:520px;max-height:92dvh;overflow-y:auto;padding:20px 20px calc(20px + var(--safe-b));border-radius:26px 26px 0 0;background:linear-gradient(180deg,#0E1A2C,#070C16);border:1px solid rgba(41,227,255,.45);border-bottom:0;animation:sheet .45s var(--ease) both}
+@keyframes sheet{from{transform:translateY(40px);opacity:0}}
+.grab{width:40px;height:4px;border-radius:4px;background:rgba(124,144,168,.4);margin:0 auto 12px}
+.dlg h2{font-family:Orbitron,sans-serif;font-size:14px;letter-spacing:1px;color:var(--cyan);margin-bottom:4px}
+.dlg p{font-size:12px;color:var(--mute);line-height:1.5}
+.dlg label{display:block;font-size:12px;color:var(--mute);margin:12px 0 5px}
+.dlg input[type=text],.dlg input[type=password]{width:100%;background:#050A14;border:1px solid rgba(41,227,255,.35);border-radius:12px;padding:11px 12px;font-size:15px;color:var(--ink)}
+.dlg input:focus{border-color:var(--cyan);box-shadow:0 0 14px rgba(41,227,255,.25)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;font-size:14px}
+.switch input{appearance:none;width:44px;height:24px;border-radius:999px;background:#1B2638;position:relative;cursor:pointer;transition:background .25s;flex-shrink:0}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .3s var(--ease)}
+.switch input:checked{background:linear-gradient(90deg,#29E3FF,#3DFFA0)}
+.switch input:checked::after{transform:translateX(20px)}
+.dlg .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.dlg .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+.sel{width:100%;padding:11px 12px;border-radius:12px;background:#02100B;border:1px solid rgba(61,255,160,.3);font-size:15px;color:inherit}
+.sel option{background:#02100B}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="logo" id="logo"></div>
+    <div class="title">
+      <h1 id="agentName">TS AGENT</h1>
+      <p><span class="dot off" id="aiDot"></span><span id="aiText">Offline</span></p>
+    </div>
+    <button class="ibtn" id="btnSettings" aria-label="Settings" data-ic="settings" data-s="19"></button>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><small data-ic="clock" data-s="12"></small><b id="uptime" class="green">00:00</b></div>
+    <div class="stat"><small data-ic="coin" data-s="12"></small><b id="coins" class="gold">0</b></div>
+    <div class="stat"><small data-ic="crown" data-s="12"></small><b id="plan" class="green">Plan 01</b></div>
+  </section>
+
+  <!-- ===== CHAT (home) ===== -->
+  <section class="view" id="vChat">
+    <div class="hero">
+      <canvas id="brain"></canvas>
+      <div class="hero-top">
+        <span class="ver" id="ver">TS v3.0</span>
+        <span class="state idle" id="brainState">IDLE</span>
+      </div>
+    </div>
+    <div class="chips">
+      <button class="chip" data-q="time"><span data-ic="clock" data-s="14"></span>সময়</button>
+      <button class="chip" data-q="date"><span data-ic="calendar" data-s="14"></span>তারিখ</button>
+      <button class="chip" data-q="bonus"><span data-ic="gift" data-s="14"></span>Daily bonus</button>
+      <button class="chip" data-q="help"><span data-ic="help" data-s="14"></span>Help</button>
+    </div>
+    <div class="log" id="log"></div>
+    <div class="inputbar">
+      <input id="input" placeholder="TS-কে কিছু বলুন..." autocomplete="off" enterkeyhint="send">
+      <button class="round mic" id="mic" aria-label="Voice" data-ic="mic" data-s="19"></button>
+      <button class="round send" id="send" aria-label="Send" data-ic="send" data-s="18"></button>
+    </div>
+    <div class="pad"></div>
+  </section>
+
+  <!-- ===== FLOWS ===== -->
+  <section class="view hidden" id="vFlows">
+    <div class="scroll">
+      <div class="sec"><h2>AUTOMATION</h2><span>ট্যাপ করে চালান</span></div>
+      <div id="flowList"></div>
+      <div class="run hidden" id="runBox">
+        <div class="run-head"><b id="runTitle">FLOW</b><span class="state idle" id="runState">IDLE</span></div>
+        <div class="progress"><i id="prog"></i></div>
+        <div class="stepper" id="stepper"></div>
+        <div class="out" id="out"></div>
+      </div>
+      <div class="pad"></div>
+    </div>
+  </section>
+
+  <!-- ===== MEMORY ===== -->
+  <section class="view hidden" id="vMemory">
+    <div class="scroll">
+      <div class="sec"><h2>MEMORY</h2><span id="noteCount">0 টি</span></div>
+      <div class="search">
+        <span data-ic="search" data-s="18"></span>
+        <input id="memSearch" placeholder="নোট খুঁজুন..." autocomplete="off">
+      </div>
+      <div class="addnote">
+        <input id="memAdd" placeholder="নতুন নোট লিখুন..." autocomplete="off">
+        <button class="round send" id="memAddBtn" aria-label="Add" data-ic="plus" data-s="18"></button>
+      </div>
+      <div id="memList"></div>
+      <div class="pad"></div>
+    </div>
+  </section>
+
+  <!-- ===== COINS / PLANS ===== -->
+  <section class="view hidden" id="vCoins">
+    <div class="scroll">
+      <div class="sec"><h2>COINS</h2><span>প্ল্যান ও বোনাস</span></div>
+      <div class="bonus">
+        <div class="fi" data-ic="gift" data-s="22"></div>
+        <div class="tx"><b>Daily Bonus</b><small>প্রতিদিন একবার +50 coins</small></div>
+        <button class="btn gold" id="btnDaily">নিন</button>
+      </div>
+      <div id="planList"></div>
+      <div class="pad"></div>
+    </div>
+  </section>
+
+  <nav class="nav" id="nav">
+    <span class="pill" id="pill"></span>
+    <button data-v="chat" class="on" data-ic="chip" data-s="22" data-label="Chat"></button>
+    <button data-v="flows" data-ic="grid" data-s="22" data-label="Flows"></button>
+    <button data-v="memory" data-ic="brain" data-s="22" data-label="Memory"></button>
+    <button data-v="coins" data-ic="coin" data-s="22" data-label="Coins"></button>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="fileIn" accept=".txt,.md,.json,.csv,.js,.html,.css,.log" hidden>
+
+<div class="overlay hidden" id="setOverlay">
+  <div class="dlg">
+    <div class="grab"></div>
+    <h2>SETTINGS</h2>
+    <p>API key এই ফোনে সেভ থাকবে। কেউ দেখতে পাবে না।</p>
+    <label>Agent-এর নাম</label><input type="text" id="sName">
+    <label>AI সেবা</label><select id="sProv" class="sel"></select>
+    <label>API endpoint (OpenAI-compatible)</label><input type="text" id="sEp">
+    <label>API key</label><input type="password" id="sKey" placeholder="sk-...">
+    <label>Model</label><input type="text" id="sModel">
+    <div class="switch"><span>উত্তর পড়ে শোনাবে</span><input type="checkbox" id="sSpeak"></div>
+    <label>ভয়েস ভাষা</label><select id="sLang" class="sel"><option value="bn-BD">বাংলা (bn-BD)</option><option value="en-US">English (en-US)</option></select>
+    <label>ভয়েসের গতি <small id="sRateVal"></small></label><input id="sRate" type="range" min="0.7" max="1.4" step="0.05" style="width:100%">
+    <label>উত্তরের ভয়েস</label><select id="sVoice" class="sel"></select>
+    <div class="row">
+      <button class="btn" id="sClear">Chat মুছুন</button>
+      <button class="btn red" id="sReset">সব রিসেট</button>
+    </div>
+    <div class="btns">
+      <button class="btn" id="sCancel">বাতিল</button>
+      <button class="btn solid" id="sSave">সেভ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===================== helpers + storage ===================== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const LS = {
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } },
+  set(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+};
+
+/* ===================== SVG icons ===================== */
+const I = {
+  home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z"/>',
+  grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
+  coin:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M14.6 9.6H10.7a1.3 1.3 0 0 0 0 2.6h2.6a1.3 1.3 0 0 1 0 2.6H9.4"/>',
+  brain:'<path d="M9 3.5a3 3 0 0 0-3 3v.4A3 3 0 0 0 4.5 12 3 3 0 0 0 6 17.5a3 3 0 0 0 3 3V3.5zM15 3.5a3 3 0 0 1 3 3v.4a3 3 0 0 1 1.5 5.1A3 3 0 0 1 18 17.5a3 3 0 0 1-3 3V3.5z"/>',
+  mic:'<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v4"/>',
+  send:'<path d="M21 3 10.5 13.5M21 3l-6.5 18-3.5-7.5L3 10.5z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  crown:'<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  gift:'<rect x="3.5" y="8.5" width="17" height="4.5" rx="1.5"/><path d="M5 13v7.5h14V13M12 8.5v12M12 8.5C10 4.5 6.5 4.5 7 6.8c.4 1.7 5 1.7 5 1.7zM12 8.5c2-4 5.5-4 5-2.3-.4 1.7-5 1.7-5 1.7z"/>',
+  help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 17.2h.01"/>',
+  chip:'<rect x="6" y="6" width="12" height="12" rx="2.5"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2.5v3.5M15 2.5v3.5M9 18v3.5M15 18v3.5M2.5 9h3.5M2.5 15h3.5M18 9h3.5M18 15h3.5"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  scan:'<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>',
+  doc:'<path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5M8.5 13h7M8.5 17h5"/>',
+  filter:'<path d="M4 6h16M7 12h10M10 18h4"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  alert:'<path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.5h.01"/>',
+  copy:'<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 5.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8.5a2 2 0 0 0 2 2h.5"/>',
+  trash:'<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20.5 20.5l-4.2-4.2"/>',
+  play:'<path d="M7 4.5l12 7.5-12 7.5z"/>',
+  folder:'<path d="M3 6.5A2 2 0 0 1 5 4.5h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  file:'<path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5"/>',
+  shield:'<path d="M12 21.5s7.5-3.6 7.5-9.5V5.5L12 2.8 4.5 5.5V12c0 5.9 7.5 9.5 7.5 9.5z"/>'
+};
+function ic(name, s = 18) {
+  return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[name] || ''}</svg>`;
+}
+function paintIcons(root = document) {
+  root.querySelectorAll('[data-ic]').forEach(el => {
+    const label = el.dataset.label ? `<span>${el.dataset.label}</span>` : '';
+    el.innerHTML = ic(el.dataset.ic, +el.dataset.s || 18) + label;
+  });
+}
+
+/* ===================== state ===================== */
+let cfg = LS.get('nova_cfg', { name: 'TS', owner: 'You', endpoint: 'https://api.openai.com/v1/chat/completions', key: '', model: 'gpt-4o-mini', speak: true, lang: 'bn-BD', rate: 1, voice: '' });
+let coins = LS.get('nova_coins', 1250);
+let plan = LS.get('nova_plan', 'Plan 01');
+let notes = LS.get('nova_notes', []);
+let chat = LS.get('nova_chat', []);
+let history = chat.filter(m => m.role !== 'sys').map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text })).slice(-12);
+let state = 'idle';     // idle | thinking | working | error
+let busy = false, voiceMode = false, listening = false;
+let energyTarget = 0.25;
+const start = Date.now();
+const SYS = 'তুমি TS, একজন সহায়ক এআই এজেন্ট। বাংলায় সংক্ষিপ্ত ও পরিষ্কার উত্তর দাও।';
+
+const PLANS = [
+  { n: 'Plan 01', c: 0, f: ['Chat ও voice', 'Automation flows (সীমিত)', 'Notes ও calculator'] },
+  { n: 'Plan 02', c: 500, hot: true, f: ['সব Plan 01 ফিচার', 'সব automation flow', 'Memory search ও file reader'] },
+  { n: 'Plan 03', c: 1500, f: ['সব Plan 02 ফিচার', 'AI উত্তর (API)', 'অগ্রাধিকার সার্ভার'] }
+];
+
+/* ===================== automation flows (phone sandbox: notes, chat, AI) ===================== */
+const FLOWS = {
+  digest: {
+    title: 'নোট সারাংশ',
+    desc: 'সব নোট পড়ে AI সারাংশ বানায়',
+    icon: 'doc',
+    steps: [
+      { kind: 'collect', label: 'নোট সংগ্রহ' },
+      { kind: 'ai', label: 'AI সারাংশ', prompt: 'নিচের নোটগুলোর বাংলায় সংক্ষিপ্ত সারাংশ দাও, ৫টি পয়েন্টে।' },
+      { kind: 'save', label: 'Memory-তে সেভ' }
+    ]
+  },
+  plan: {
+    title: 'দিনের পরিকল্পনা',
+    desc: 'নোট দেখে আজকের কাজের তালিকা',
+    icon: 'scan',
+    steps: [
+      { kind: 'collect', label: 'নোট পড়া' },
+      { kind: 'ai', label: 'AI পরিকল্পনা', prompt: 'নিচের নোট দেখে আজকের জন্য একটি বাস্তবসম্মত কাজের তালিকা দাও, সময়সহ। বাংলায়।' },
+      { kind: 'show', label: 'পরিকল্পনা দেখানো' }
+    ]
+  },
+  clean: {
+    title: 'নোট পরিষ্কার',
+    desc: 'একই নোট বারবার থাকলে মুছে ফেলে',
+    icon: 'filter',
+    steps: [
+      { kind: 'collect', label: 'নোট পড়া' },
+      { kind: 'dedupe', label: 'ডুপ্লিকেট খোঁজা' },
+      { kind: 'apply', label: 'অনুমতি নিয়ে মুছা' }
+    ]
+  }
+};
+const STEP_ICON = { collect: 'folder', ai: 'chip', save: 'file', show: 'doc', dedupe: 'filter', apply: 'trash' };
+
+/* ===================== toast ===================== */
+let toastTimer;
+function toast(text, cls = '') {
+  const t = $('#toast');
+  t.textContent = text;
+  t.className = 'toast show ' + cls;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ===================== uptime + stats ===================== */
+const fmt = ms => { const s = Math.floor(ms / 1000), p = n => String(n).padStart(2, '0'); return `${p(Math.floor(s / 60))}:${p(s % 60)}`; };
+setInterval(() => { $('#uptime').textContent = fmt(Date.now() - start); }, 1000);
+function countTo(el, to) {
+  const from = +(el.dataset.v || 0);
+  el.dataset.v = to;
+  const t0 = performance.now();
+  const step = now => {
+    const k = Math.min(1, (now - t0) / 650), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = Math.round(from + (to - from) * e).toLocaleString('en-US');
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function renderStats() {
+  countTo($('#coins'), coins);
+  $('#plan').textContent = plan;
+  $('#agentName').textContent = 'TS AGENT';
+  $('#aiText').textContent = cfg.key ? 'Online' : 'Offline';
+  $('#aiDot').className = 'dot' + (cfg.key ? '' : ' off');
+}
+function saveCoins(delta = 0) {
+  coins += delta;
+  LS.set('nova_coins', coins);
+  renderStats();
+}
+
+/* ===================== brain: 3D cloud with ripples ===================== */
+const bc = $('#brain');
+const bx = bc.getContext('2d');
+const brain = (() => {
+  let W = 0, H = 0, D = 1, nodes = [], edges = [], signals = [], bursts = [];
+  let energy = 0.25, t = 0;
+
+  function resize() {
+    D = Math.min(window.devicePixelRatio || 1, 2);
+    const r = bc.getBoundingClientRect();
+    W = r.width; H = r.height;
+    bc.width = W * D; bc.height = H * D;
+    bx.setTransform(D, 0, 0, D, 0, 0);
+  }
+  function build() {
+    nodes = [];
+    let seed = 42;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    while (nodes.length < 110) {
+      const x = rnd() * 2 - 1, y = rnd() * 2 - 1, z = rnd() * 2 - 1;
+      const inside = (x * x) / 0.85 + (y * y) / 0.6 + (z * z) / 0.7 <= 1;
+      const cleft = Math.abs(x) < 0.07 && y < 0.15;
+      if (inside && !cleft) nodes.push({ x, y, z, p: rnd() * Math.PI * 2 });
+    }
+    edges = [];
+    const seen = new Set();
+    nodes.forEach((a, i) => {
+      nodes.map((b, j) => ({ j, d: (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2 }))
+        .filter(o => o.j !== i).sort((p, q) => p.d - q.d).slice(0, 3)
+        .forEach(o => {
+          const k = Math.min(i, o.j) + '-' + Math.max(i, o.j);
+          if (!seen.has(k)) { seen.add(k); edges.push([i, o.j]); }
+        });
+    });
+  }
+  function project(n, ry, rx, s, cx, cy) {
+    let x = n.x * Math.cos(ry) + n.z * Math.sin(ry);
+    let z = -n.x * Math.sin(ry) + n.z * Math.cos(ry);
+    let y = n.y * Math.cos(rx) - z * Math.sin(rx);
+    z = n.y * Math.sin(rx) + z * Math.cos(rx);
+    const k = 1 / (1 - z * 0.22);
+    return { x: cx + x * s * k, y: cy + y * s * k, z, k };
+  }
+  function frame() {
+    t += 0.008 + energy * 0.01;
+    energy += (energyTarget - energy) * 0.05;
+    bx.clearRect(0, 0, W, H);
+    const cx = W / 2, cy = H / 2;
+    const s = Math.min(W, H) * 0.36;
+    const ry = t * 0.9, rx = 0.25 + Math.sin(t * 0.5) * 0.08;
+    const beat = 1 + 0.03 * Math.sin(t * 3) + 0.035 * energy * Math.sin(t * 9);
+
+    const halo = bx.createRadialGradient(cx, cy, s * 0.2, cx, cy, s * 1.35);
+    halo.addColorStop(0, `rgba(41,227,255,${0.10 + 0.12 * energy})`);
+    halo.addColorStop(1, 'rgba(41,227,255,0)');
+    bx.fillStyle = halo; bx.fillRect(0, 0, W, H);
+
+    bx.save(); bx.translate(cx, cy); bx.rotate(-0.35); bx.scale(1, 0.32);
+    bx.beginPath(); bx.arc(0, 0, s * 1.5, 0, Math.PI * 2);
+    bx.strokeStyle = `rgba(41,227,255,${0.15 + 0.2 * energy})`;
+    bx.lineWidth = 1.2 / 0.32; bx.setLineDash([6, 10]); bx.lineDashOffset = -t * 60;
+    bx.stroke(); bx.setLineDash([]);
+    for (let i = 0; i < 3; i++) {
+      const a = t * (1.2 + i * 0.3) + i * 2.1;
+      bx.beginPath(); bx.arc(Math.cos(a) * s * 1.5, Math.sin(a) * s * 1.5, 3.2, 0, Math.PI * 2);
+      bx.fillStyle = i === 1 ? '#3DFFA0' : '#29E3FF'; bx.fill();
+    }
+    bx.restore();
+
+    const P = nodes.map(n => project(n, ry, rx, s * beat, cx, cy));
+    bx.lineWidth = 0.8;
+    edges.forEach(([a, b]) => {
+      const A = P[a], B = P[b], depth = (A.z + B.z + 2) / 4;
+      bx.strokeStyle = `rgba(41,227,255,${(0.06 + 0.22 * energy) * (0.4 + depth * 0.6)})`;
+      bx.beginPath(); bx.moveTo(A.x, A.y); bx.lineTo(B.x, B.y); bx.stroke();
+    });
+    P.forEach((p, i) => {
+      const flick = 0.5 + 0.5 * Math.sin(t * 3 + nodes[i].p);
+      const front = (p.z + 1) / 2;
+      const a = (0.25 + 0.55 * front) * (0.6 + 0.4 * flick * energy + 0.2 * energy);
+      bx.beginPath();
+      bx.fillStyle = `rgba(200,250,255,${Math.min(1, a)})`;
+      bx.shadowColor = '#29E3FF'; bx.shadowBlur = front > 0.6 ? 10 * energy : 0;
+      bx.arc(p.x, p.y, (1.2 + 1.1 * front) * p.k * 0.9, 0, Math.PI * 2);
+      bx.fill(); bx.shadowBlur = 0;
+    });
+    if (Math.random() < energy * 0.4 && edges.length) {
+      signals.push({ e: Math.floor(Math.random() * edges.length), p: 0, v: 0.01 + Math.random() * 0.02 });
+    }
+    signals = signals.filter(sg => {
+      sg.p += sg.v;
+      if (sg.p >= 1) return false;
+      const [a, b] = edges[sg.e], A = P[a], B = P[b];
+      bx.beginPath();
+      bx.fillStyle = '#3DFFA0'; bx.shadowColor = '#3DFFA0'; bx.shadowBlur = 14;
+      bx.arc(A.x + (B.x - A.x) * sg.p, A.y + (B.y - A.y) * sg.p, 2.6, 0, Math.PI * 2);
+      bx.fill(); bx.shadowBlur = 0;
+      return true;
+    });
+    bursts = bursts.filter(b => {
+      b.r += 2.2; b.a -= 0.018;
+      if (b.a <= 0) return false;
+      const p = P[b.i];
+      bx.beginPath(); bx.strokeStyle = `rgba(61,255,160,${b.a})`; bx.lineWidth = 1.5;
+      bx.arc(p.x, p.y, b.r, 0, Math.PI * 2); bx.stroke();
+      return true;
+    });
+    requestAnimationFrame(frame);
+  }
+  return {
+    init() { resize(); build(); requestAnimationFrame(frame); },
+    resize,
+    burst() { bursts.push({ i: Math.floor(Math.random() * nodes.length), r: 2, a: 0.9 }); }
+  };
+})();
+
+function setState(s) {
+  state = s;
+  const el = $('#brainState');
+  el.textContent = { idle: 'IDLE', thinking: 'THINKING', working: 'WORKING', error: 'ERROR' }[s];
+  el.className = 'state ' + s;
+  energyTarget = { idle: 0.25, thinking: 0.7, working: 1, error: 0.5 }[s];
+}
+
+/* ===================== chat ===================== */
+function persistChat() { LS.set('nova_chat', chat.slice(-60)); }
+function addMsg(role, text, save = true) {
+  if (save) { chat.push({ role, text, t: Date.now() }); persistChat(); }
+  const d = document.createElement('div');
+  d.className = 'msg ' + role;
+  d.textContent = text;
+  if (role === 'agent') {
+    const b = document.createElement('button');
+    b.className = 'copy';
+    b.setAttribute('aria-label', 'Copy');
+    b.innerHTML = ic('copy', 14);
+    b.onclick = () => copyText(text);
+    d.appendChild(b);
+  }
+  $('#log').appendChild(d);
+  $('#log').scrollTop = 1e9;
+}
+function copyText(txt) {
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
+    .then(() => toast('কপি হয়েছে')).catch(() => toast('কপি করা যায়নি', 'err'));
+}
+let typingEl = null;
+function showTyping(on) {
+  if (on && !typingEl) {
+    typingEl = document.createElement('div');
+    typingEl.className = 'typing';
+    typingEl.innerHTML = '<i></i><i></i><i></i>';
+    $('#log').appendChild(typingEl);
+    $('#log').scrollTop = 1e9;
+  } else if (!on && typingEl) { typingEl.remove(); typingEl = null; }
+}
+function speak(text) {
+  if (!voiceMode || !cfg.speak || !('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(text.slice(0, 300));
+  u.lang = /[\u0980-\u09FF]/.test(text) ? 'bn-BD' : 'en-US';
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function reply(text) {
+  showTyping(false);
+  addMsg('agent', text);
+  speak(text);
+}
+function clearChat() {
+  chat = []; history = []; persistChat();
+  $('#log').innerHTML = '';
+  addMsg('sys', 'Chat পরিষ্কার হয়েছে।');
+}
+
+/* ===================== local commands ===================== */
+function claimDaily() {
+  const today = new Date().toDateString();
+  if (LS.get('nova_daily', '') === today) return 'আজকের bonus আগেই নেওয়া হয়েছে। কাল আবার আসুন।';
+  LS.set('nova_daily', today);
+  saveCoins(50);
+  toast('+50 coins');
+  return 'আজকের bonus পেয়েছেন: +50 coins';
+}
+const HELP = 'কমান্ড:\n• time বা date\n• calc 2+3*4\n• note: আপনার কথা\n• bonus (প্রতিদিন +50 coins)\n• clear (chat মুছবে)\n• help\n\nAPI key দিলে যেকোনো প্রশ্নের AI উত্তর পাবেন।';
+function localReply(s) {
+  const low = s.toLowerCase();
+  if (/^(note|নোট)[:\s]/i.test(s)) {
+    const body = s.replace(/^(note|নোট)[:\s]+/i, '').trim();
+    if (!body) return 'নোটের লেখা লিখুন। যেমন: note: কাল মিটিং';
+    notes.unshift({ t: Date.now(), text: body });
+    LS.set('nova_notes', notes);
+    saveCoins(5);
+    return 'নোট সেভ হয়েছে (+5 coins)';
+  }
+  if (low === 'clear') { clearChat(); return ''; }
+  if (/^(bonus|daily|বোনাস)/i.test(low)) return claimDaily();
+  if (/^(time|সময়)/i.test(low) && s.length < 30) return 'এখন সময়: ' + new Date().toLocaleTimeString('en-US');
+  if (/^(date|তারিখ|আজ কত)/i.test(low)) return 'আজ: ' + new Date().toDateString();
+  if (/^(calc|হিসাব)\s+/i.test(s)) {
+    const ex = s.replace(/^(calc|হিসাব)\s+/i, '');
+    if (!/^[\d+\-*/().\s%]+$/.test(ex)) return 'শুধু সংখ্যা ও + - * / ( ) ব্যবহার করুন।';
+    try { return ex + ' = ' + Function('"use strict";return (' + ex + ')')(); }
+    catch { return 'হিসাব করা যায়নি।'; }
+  }
+  if (/^(help|সাহায্য)/i.test(low)) return HELP;
+  if (/^(hi|hello|hey)\b/i.test(low) || /^(হ্যালো|হাই|আসসালামু)/.test(s)) return 'হ্যালো! আমি TS। কী করতে পারি বলুন।';
+  return null;
+}
+
+/* ===================== send to chat ===================== */
+async function send(raw) {
+  const text = raw.trim();
+  if (!text) return;
+  $('#input').value = '';
+  addMsg('user', text);
+  history.push({ role: 'user', content: text });
+  const local = localReply(text);
+  if (local !== null) { if (local) reply(local); return; }
+  if (!cfg.key) { reply('এখন offline mode। পূর্ণ AI উত্তরের জন্য Settings-এ API key দিন। "help" লিখে কমান্ড দেখুন।'); return; }
+  if (busy) { toast('আগের কাজ এখনো চলছে', 'err'); return; }
+  setState('thinking');
+  showTyping(true);
+  try {
+    const out = await callAI([
+      { role: 'system', content: SYS },
+      ...history.slice(-12)
+    ]);
+    history.push({ role: 'assistant', content: out });
+    setState('idle');
+    reply(out);
+  } catch (e) {
+    setState('idle');
+    reply('সমস্যা হয়েছে: ' + e.message + '। Settings-এ API key ও endpoint চেক করুন।');
+  }
+}
+
+async function callAI(messages) {
+  const res = await fetch(cfg.endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key },
+    body: JSON.stringify({ model: cfg.model, messages })
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const d = await res.json();
+  return d.choices[0].message.content.trim();
+}
+
+/* ===================== voice (native bridge via polyfill, or browser API) ===================== */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+function toggleMic() {
+  if (!SR) { toast('এই ডিভাইসে voice সাপোর্ট নেই', 'err'); return; }
+  if (listening) { rec && rec.stop(); return; }
+  rec = new SR();
+  rec.lang = cfg.lang || 'bn-BD';
+  rec.interimResults = true;
+  rec.continuous = false;
+  let finalText = '';
+  rec.onstart = () => {
+    listening = true; voiceMode = true;
+    $('#mic').classList.add('on');
+    setState('working');
+    toast('শুনছি... এখন বলুন');
+  };
+  rec.onresult = e => {
+    let txt = '';
+    for (const r of e.results) txt += r[0].transcript;
+    finalText = txt;
+    $('#input').value = txt;
+  };
+  rec.onerror = e => toast('Mic সমস্যা: ' + (e.error || 'আবার চেষ্টা করুন'), 'err');
+  rec.onend = () => {
+    listening = false;
+    $('#mic').classList.remove('on');
+    setState('idle');
+    if (finalText.trim()) send(finalText);
+    finalText = '';
+  };
+  try { rec.start(); } catch { listening = false; setState('idle'); }
+}
+
+/* ===================== flows: run one step after another ===================== */
+let currentFlow = null;
+function renderFlowList() {
+  $('#flowList').innerHTML = Object.entries(FLOWS).map(([k, f], i) => `
+    <div class="flow-card" data-flow="${k}" style="animation-delay:${i * 80}ms">
+      <div class="fi">${ic(f.icon, 22)}</div>
+      <div class="tx"><b>${esc(f.title)}</b><small>${esc(f.desc)}</small></div>
+      <div class="go">${ic('play', 16)}</div>
+    </div>`).join('');
+}
+function renderStepper(f) {
+  $('#runTitle').textContent = f.title;
+  $('#stepper').innerHTML = f.steps.map((s, i) => `
+    <div class="step pending" id="st${i}">
+      <div class="node">${ic(STEP_ICON[s.kind] || 'chip', 18)}</div>
+      <div class="sx"><b>${esc(s.label)}</b><small id="ss${i}"></small></div>
+    </div>`).join('');
+}
+function setStep(i, cls) {
+  const el = $('#st' + i);
+  el.className = 'step ' + cls;
+  if (cls === 'active') brain.burst();
+}
+function showOut(text, typing = false) {
+  const o = $('#out');
+  o.classList.add('show');
+  o.classList.toggle('typing', typing);
+  o.textContent = text;
+  o.scrollTop = o.scrollHeight;
+}
+
+async function runFlow(key) {
+  if (busy) { toast('আগের flow এখনো চলছে', 'err'); return; }
+  const f = FLOWS[key];
+  if (!f) return;
+  currentFlow = key;
+  busy = true;
+  setState('working');
+  $('#runBox').classList.remove('hidden');
+  $('#runState').className = 'state working';
+  $('#runState').textContent = 'RUNNING';
+  $('#prog').style.width = '0%';
+  $$('.flow-card').forEach(c => c.classList.toggle('running', c.dataset.flow === key));
+  $('#out').classList.remove('show', 'typing');
+  renderStepper(f);
+  $('#runBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  const ctx = { notes: [], out: '', toRemove: [] };
+  let ok = true;
+  for (let i = 0; i < f.steps.length; i++) {
+    const step = f.steps[i];
+    setStep(i, 'active');
+    await sleep(450);
+    try {
+      const sub = await execStep(step, ctx);
+      $('#ss' + i).textContent = sub || '';
+      setStep(i, 'done');
+      $('#prog').style.width = Math.round(((i + 1) / f.steps.length) * 100) + '%';
+      await sleep(300);
+    } catch (e) {
+      ok = false;
+      setStep(i, 'error');
+      $('#ss' + i).textContent = e.message;
+      toast(e.message, 'err');
+      break;
+    }
+  }
+
+  busy = false;
+  $$('.flow-card').forEach(c => c.classList.remove('running'));
+  $('#runState').className = 'state ' + (ok ? 'idle' : 'error');
+  $('#runState').textContent = ok ? 'DONE' : 'ERROR';
+  setState(ok ? 'idle' : 'error');
+  if (!ok) setTimeout(() => setState('idle'), 2500);
+  else toast(f.title + ' সম্পন্ন');
+}
+
+async function execStep(step, ctx) {
+  switch (step.kind) {
+    case 'collect': {
+      ctx.notes = notes.slice(0, 60);
+      if (!ctx.notes.length) throw new Error('কোনো নোট নেই। আগে Memory-তে নোট যোগ করুন');
+      ctx.data = ctx.notes.map((n, i) => `${i + 1}. ${n.text}`).join('\n');
+      return `${ctx.notes.length} টি নোট`;
+    }
+    case 'ai': {
+      if (!cfg.key) throw new Error('AI-র জন্য Settings-এ API key দিন');
+      ctx.out = await callAI([
+        { role: 'system', content: SYS },
+        { role: 'user', content: step.prompt + '\n\n' + ctx.data }
+      ]);
+      showOut(ctx.out, true);
+      return 'উত্তর তৈরি';
+    }
+    case 'save': {
+      notes.unshift({ t: Date.now(), text: 'সারাংশ: ' + ctx.out });
+      LS.set('nova_notes', notes);
+      saveCoins(5);
+      return 'Memory-তে যোগ হয়েছে';
+    }
+    case 'show': {
+      showOut(ctx.out, true);
+      return 'দেখানো হলো';
+    }
+    case 'dedupe': {
+      const seen = new Set();
+      ctx.toRemove = [];
+      notes.forEach(n => {
+        const k = n.text.trim().toLowerCase();
+        if (seen.has(k)) ctx.toRemove.push(n); else seen.add(k);
+      });
+      if (!ctx.toRemove.length) return 'কোনো ডুপ্লিকেট নেই';
+      return `${ctx.toRemove.length} টি ডুপ্লিকেট`;
+    }
+    case 'apply': {
+      if (!ctx.toRemove.length) return 'কিছু বদলাতে হবে না';
+      if (!confirm(`${ctx.toRemove.length} টি ডুপ্লিকেট নোট মুছে ফেলা হবে। অনুমতি দেবেন?`)) {
+        throw new Error('আপনি বাতিল করেছেন');
+      }
+      notes = notes.filter(n => !ctx.toRemove.includes(n));
+      LS.set('nova_notes', notes);
+      return `${ctx.toRemove.length} টি মুছা হলো`;
+    }
+  }
+  throw new Error('অজানা ধাপ');
+}
+
+/* ===================== memory ===================== */
+function renderMemory() {
+  const q = ($('#memSearch').value || '').toLowerCase();
+  const list = notes.map((n, i) => ({ ...n, i })).filter(n => !q || n.text.toLowerCase().includes(q));
+  $('#noteCount').textContent = notes.length + ' টি';
+  if (!list.length) {
+    $('#memList').innerHTML = `<div class="empty">${ic('brain', 40)}<span>${notes.length ? 'মিল পাওয়া যায়নি।' : 'এখনো কোনো নোট নেই। উপরে লিখে সেভ করুন।'}</span></div>`;
+    return;
+  }
+  $('#memList').innerHTML = list.map((n, k) => `
+    <div class="card" style="animation-delay:${Math.min(k, 8) * 40}ms">
+      <div class="tx"><b>${esc(n.text)}</b><small>${new Date(n.t).toLocaleString('en-US')}</small></div>
+      <button class="iconbtn cy" data-copy="${n.i}" aria-label="Copy">${ic('copy', 16)}</button>
+      <button class="iconbtn" data-del="${n.i}" aria-label="Delete">${ic('trash', 16)}</button>
+    </div>`).join('');
+}
+
+/* ===================== coins / plans ===================== */
+function renderPlans() {
+  $('#planList').innerHTML = PLANS.map((p, i) => `
+    <div class="plan ${p.n === plan ? 'cur' : ''} ${p.hot ? 'hot' : ''}" data-buy="${i}" style="animation-delay:${i * 80}ms">
+      <div class="plan-h">
+        <div class="fi">${ic('crown', 20)}</div>
+        <b>${esc(p.n)}</b>
+        <span class="price">${p.c === 0 ? 'FREE' : ic('coin', 12) + p.c}</span>
+      </div>
+      <ul>${p.f.map(f => `<li>${ic('check', 15)}${esc(f)}</li>`).join('')}</ul>
+      ${p.n === plan ? `<div style="margin-top:10px;font-size:12px;color:var(--mint)">${ic('shield', 14)} বর্তমান plan</div>` : ''}
+    </div>`).join('');
+}
+
+/* ===================== navigation ===================== */
+const VIEWS = { chat: 'vChat', flows: 'vFlows', memory: 'vMemory', coins: 'vCoins' };
+function showView(v) {
+  Object.entries(VIEWS).forEach(([k, id]) => $('#' + id).classList.toggle('hidden', k !== v));
+  $$('.nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  const idx = Object.keys(VIEWS).indexOf(v);
+  $('#pill').style.transform = `translateX(${idx * 100}%)`;
+  if (v === 'flows') renderFlowList();
+  if (v === 'memory') renderMemory();
+  if (v === 'coins') renderPlans();
+  if (v === 'chat') $('#log').scrollTop = 1e9;
+}
+
+/* ===================== settings ===================== */
+function openSettings() {
+  $('#sName').value = cfg.name;
+  $('#sEp').value = cfg.endpoint;
+  $('#sKey').value = cfg.key;
+  $('#sModel').value = cfg.model;
+  $('#sSpeak').checked = !!cfg.speak;
+  $('#setOverlay').classList.remove('hidden');
+}
+function closeSettings() { $('#setOverlay').classList.add('hidden'); }
+
+/* ===================== wiring ===================== */
+$('#send').addEventListener('click', () => send($('#input').value));
+$('#input').addEventListener('keydown', e => { if (e.key === 'Enter') send($('#input').value); });
+$('#mic').addEventListener('click', toggleMic);
+$('#btnSettings').addEventListener('click', openSettings);
+$$('.nav button').forEach(b => b.addEventListener('click', () => showView(b.dataset.v)));
+$$('.chip').forEach(c => c.addEventListener('click', () => send(c.dataset.q)));
+
+$('#flowList').addEventListener('click', e => {
+  const c = e.target.closest('[data-flow]');
+  if (c) runFlow(c.dataset.flow);
+});
+$('#memSearch').addEventListener('input', renderMemory);
+$('#memAddBtn').addEventListener('click', () => {
+  const v = $('#memAdd').value.trim();
+  if (!v) return;
+  notes.unshift({ t: Date.now(), text: v });
+  LS.set('nova_notes', notes);
+  saveCoins(5);
+  $('#memAdd').value = '';
+  renderMemory();
+  toast('নোট সেভ হয়েছে +5 coins');
+});
+$('#memList').addEventListener('click', e => {
+  const c = e.target.closest('[data-copy]');
+  const d = e.target.closest('[data-del]');
+  if (c) copyText(notes[+c.dataset.copy].text);
+  if (d) { notes.splice(+d.dataset.del, 1); LS.set('nova_notes', notes); renderMemory(); }
+});
+$('#btnDaily').addEventListener('click', () => { reply(claimDaily()); });
+$('#planList').addEventListener('click', e => {
+  const c = e.target.closest('[data-buy]');
+  if (!c) return;
+  const p = PLANS[+c.dataset.buy];
+  if (p.n === plan) { toast(p.n + ' আগে থেকেই সক্রিয়'); return; }
+  if (coins < p.c) { toast('Coins যথেষ্ট নেই (' + coins + ' / ' + p.c + ')', 'err'); return; }
+  saveCoins(-p.c);
+  plan = p.n;
+  LS.set('nova_plan', plan);
+  renderStats();
+  renderPlans();
+  toast(p.n + ' সক্রিয় হয়েছে');
+});
+
+$('#sCancel').addEventListener('click', closeSettings);
+$('#setOverlay').addEventListener('click', e => { if (e.target.id === 'setOverlay') closeSettings(); });
+$('#sSave').addEventListener('click', () => {
+  cfg = {
+    name: 'TS',
+    owner: cfg.owner || 'You',
+    endpoint: $('#sEp').value.trim() || 'https://api.openai.com/v1/chat/completions',
+    key: $('#sKey').value.trim(),
+    model: $('#sModel').value.trim() || 'gpt-4o-mini',
+    speak: $('#sSpeak').checked,
+    lang: $('#sLang').value, rate: +$('#sRate').value, voice: $('#sVoice').value
+  };
+  LS.set('nova_cfg', cfg);
+  closeSettings();
+  renderStats();
+  reply(cfg.key ? 'সেটিংস সেভ হয়েছে। এখন AI online।' : 'সেটিংস সেভ হয়েছে। API key ছাড়া offline mode চলবে।');
+});
+$('#sClear').addEventListener('click', () => { clearChat(); closeSettings(); showView('chat'); });
+let resetArmed = false;
+$('#sReset').addEventListener('click', e => {
+  if (!resetArmed) { resetArmed = true; e.target.textContent = 'আবার চাপুন'; return; }
+  ['nova_cfg','nova_coins','nova_plan','nova_notes','nova_chat','nova_daily'].forEach(k => localStorage.removeItem(k));
+  location.reload();
+});
+
+new ResizeObserver(() => brain.resize()).observe(bc.parentElement);
+window.addEventListener('resize', () => brain.resize());
+
+/* ===================== init ===================== */
+paintIcons();
+$('#logo').innerHTML = '<img src="brand/mobile_mark.png" alt="TS Agent Mobile" style="width:100%;height:100%;border-radius:inherit">';
+renderStats();
+brain.init();
+setState('idle');
+chat.forEach(m => addMsg(m.role, m.text, false));
+if (!chat.length) addMsg('sys', 'TS প্রস্তুত। "help" লিখে কমান্ড দেখুন।', false);
+$('#ver').textContent = 'TS v3.0';
+
+/* ===== AI service presets + voice settings ===== */
+const PROVIDERS = {
+  chatgpt: { name: 'ChatGPT (OpenAI)', endpoint: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini' },
+  gemini:  { name: 'Gemini (Google)', endpoint: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: 'gemini-2.0-flash' },
+  groq:    { name: 'Groq', endpoint: 'https://api.groq.com/openai/v1/chat/completions', model: 'llama-3.3-70b-versatile' },
+  custom:  { name: 'Custom (OpenAI-compatible)', endpoint: '', model: '' }
+};
+function detectProvider(ep) {
+  for (const [k, p] of Object.entries(PROVIDERS)) if (p.endpoint && p.endpoint === ep) return k;
+  return 'custom';
+}
+function fillProviderSelect(sel) {
+  sel.innerHTML = Object.entries(PROVIDERS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join('');
+}
+function fillVoiceSelect(sel, current) {
+  const vs = ('speechSynthesis' in window) ? speechSynthesis.getVoices() : [];
+  sel.innerHTML = '<option value="">ডিফল্ট ভয়েস</option>' + vs.map(v => `<option value="${String(v.name).replace(/"/g, '&quot;')}">${v.name} (${v.lang})</option>`).join('');
+  sel.value = current || '';
+}
+function speakText(text, c) {
+  if (!c || !c.speak || !('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(String(text).slice(0, 400));
+  u.lang = c.lang || (/[\u0980-\u09FF]/.test(text) ? 'bn-BD' : 'en-US');
+  u.rate = c.rate || 1;
+  const v = speechSynthesis.getVoices().find(x => x.name === c.voice);
+  if (v) u.voice = v;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+/* ----- settings overrides (latest definitions win) ----- */
+function speak(text) { if (voiceMode) speakText(text, cfg); }
+function openSettings() {
+  fillProviderSelect($('#sProv'));
+  fillVoiceSelect($('#sVoice'), cfg.voice);
+  $('#sProv').value = detectProvider(cfg.endpoint || '');
+  $('#sName').value = cfg.name;
+  $('#sEp').value = cfg.endpoint;
+  $('#sKey').value = cfg.key;
+  $('#sModel').value = cfg.model;
+  $('#sSpeak').checked = !!cfg.speak;
+  $('#sLang').value = cfg.lang || 'bn-BD';
+  $('#sRate').value = cfg.rate || 1;
+  $('#sRateVal').textContent = (+(cfg.rate || 1)).toFixed(2) + 'x';
+  $('#setOverlay').classList.remove('hidden');
+}
+$('#sProv').addEventListener('change', () => {
+  const p = PROVIDERS[$('#sProv').value];
+  if (p && p.endpoint) { $('#sEp').value = p.endpoint; $('#sModel').value = p.model; }
+});
+$('#sRate').addEventListener('input', () => { $('#sRateVal').textContent = (+$('#sRate').value).toFixed(2) + 'x'; });
+</script>
+</body>
+</html>

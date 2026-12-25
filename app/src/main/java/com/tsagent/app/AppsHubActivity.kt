@@ -76,6 +76,21 @@ class AppsHubActivity : Activity() {
                 for (app in list) publishedBox.addView(PublishedApps.card(this, app, token, { dp(it) }), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
             }
         }.start()
+        // our apps (the 29 projects): logo, name, and open. Buying and approval are handled in the catalog screen.
+        col.addView(label("OUR APPS"))
+        val ourRows = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val catalog = try { AppCatalog.all(this) } catch (e: Exception) { emptyList() }
+        catalog.chunked(3).forEach { chunk ->
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; weightSum = 3f }
+            chunk.forEach { o ->
+                val logoPath = AppCatalog.logoPath(o)
+                row.addView(tile(o.optString("title", o.optString("name")), {
+                    try { if (logoPath != null) android.graphics.drawable.BitmapDrawable(resources, assets.open(logoPath).use { android.graphics.BitmapFactory.decodeStream(it) }) else null } catch (e: Exception) { null }
+                }, { startActivity(Intent(this@AppsHubActivity, AppCatalogActivity::class.java)) }), LinearLayout.LayoutParams(0, -2, 1f))
+            }
+            ourRows.addView(row, LinearLayout.LayoutParams(-1, -2))
+        }
+        col.addView(ourRows, LinearLayout.LayoutParams(-1, -2))
         col.addView(label("TS AGENT"))
         val own = GridLayout(this).apply { columnCount = 4 }
         for (app in AppRegistry.installed(this)) {
