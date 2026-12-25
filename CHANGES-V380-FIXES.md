@@ -61,3 +61,13 @@
 - The four Kotlin Android projects (TS Expense, TS QR Studio, TS Scan Pro, TS Clipboard Pro) cannot run inside the app: they are native code. They need an APK build and install.
 - The page bridge (main AI) is added to these four too.
 - Not tested on a device.
+
+## v386 (native apps through the website download)
+- The four Android projects (TS Expense, TS QR Studio, TS Scan Pro, TS Clipboard Pro) stay in the apps section with their logos. Tapping one opens the Apps page on the website, where the owner's uploaded APK is downloaded.
+- Flow: owner builds the APK (GitHub, with the signing key) → uploads it in the owner panel and publishes it → the app's Apps page lists it with its logo → user downloads.
+- Not tested on a device.
+
+## v387 (home restored correctly)
+- The launcher is the MainActivity home again (the design with MEMORY-less bottom bar: HOME, VOICE MODE, AI TOOLS, HISTORY, PROFILE, and SIGNAL SCAN / TODAY.TASKS).
+- The classic home from the backup is kept in the project but is not the launcher.
+- Apps section, logos and the native-app download page from v382-v386 are kept.

@@ -59,7 +59,7 @@ class AppCatalogActivity : Activity() {
 
     private fun openLabel(id: String, o: org.json.JSONObject): String = when {
         o.optBoolean("local") -> "খুলুন"
-        o.optString("kind").startsWith("native") -> "APK-এর তথ্য"
+        o.optString("kind").startsWith("native") -> "Download APK"
         else -> "খুলুন"
     }
 
@@ -104,7 +104,11 @@ class AppCatalogActivity : Activity() {
                 else Toast.makeText(this, "আগে ৫০০ টাকায় কিনুন। অনুমোদনের পর খুলবে।", Toast.LENGTH_LONG).show()
             }
             o.optString("kind").startsWith("desktop") -> Toast.makeText(this, "এটি কম্পিউটারের অ্যাপ, ফোনে চলবে না।", Toast.LENGTH_LONG).show()
-            else -> Toast.makeText(this, "এই অ্যাপটি Android প্রজেক্ট। APK বানিয়ে ইনস্টল করতে হবে (GitHub build)।", Toast.LENGTH_LONG).show()
+            else -> {
+                // native apps: the APK is uploaded on the website (Apps page); the phone opens that page to download it
+                try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Config.AUTH_BASE.trimEnd('/') + "/apps.php"))) }
+                catch (e: Exception) { Toast.makeText(this, "ডাউনলোড পেজ খোলা যায়নি।", Toast.LENGTH_LONG).show() }
+            }
         }
     }
 }
