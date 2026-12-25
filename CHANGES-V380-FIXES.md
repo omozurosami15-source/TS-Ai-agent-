@@ -71,3 +71,19 @@
 - The launcher is the MainActivity home again (the design with MEMORY-less bottom bar: HOME, VOICE MODE, AI TOOLS, HISTORY, PROFILE, and SIGNAL SCAN / TODAY.TASKS).
 - The classic home from the backup is kept in the project but is not the launcher.
 - Apps section, logos and the native-app download page from v382-v386 are kept.
+
+## v388 (main home: MISS SARA design)
+- Header: MISS SARA logo (ms_sara_logo.png), typed MISS SARA title, tagline "Your AI Assistant". SETTINGS and SETUP buttons on the right, in the header (they were in the side menu).
+- Robot logo, "TS Agent" glitch title and the Hello greeting card removed from the home screen.
+- Kept: side menu (hamburger) with all pages, UPTIME / ACCESSIBILITY / OWNER / PLAN / COINS / COMPANION row, MEMORY / CHAT / SOUL buttons, AI CORE, terminal text, SIGNAL SCAN, TODAY.TASKS, sphere, ABORT, mic, footer.
+- Not yet: the bottom bar with HOME / VOICE MODE / AI TOOLS / HISTORY / PROFILE is still in the side menu, not at the bottom of the screen as in the target.
+- Not compiled or tested on a device.
+
+## v389 (owner opens apps without login)
+- When the owner is unlocked, an app in the list opens directly: no login prompt and no purchase check.
+- Other users still need to log in and buy as before.
+- Not tested on a device.
+
+## v390 (bottom bar on the home screen)
+- The bottom bar HOME / VOICE MODE / AI TOOLS / HISTORY / PROFILE is back at the bottom of the main screen, above the footer, as in the design. The side menu keeps its copies, so nothing is removed.
+- Not tested on a device.

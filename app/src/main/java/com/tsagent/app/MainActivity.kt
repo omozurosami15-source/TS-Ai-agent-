@@ -317,20 +317,31 @@ class MainActivity : Activity() {
         // ===== Home screen (follows the Figma design) =====
         // header: photo, name, tagline, SETTINGS and SETUP
         val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        // the robot logo in a glowing ring, as in the reference design
+        // MISS SARA title (typed in letter by letter), in the header of this screen
+        val name = "MISS SARA"
+        val title = TextView(this).apply {
+            text = ""; typeface = mono; textSize = 26f; setTextColor(Theme.G); letterSpacing = 0.16f
+            setShadowLayer(dp(10).toFloat(), 0f, 0f, Theme.G)
+            gravity = android.view.Gravity.CENTER; setPadding(0, dp(10), 0, dp(2)); minHeight = dp(52)
+        }
+        (android.animation.ValueAnimator.ofInt(0, name.length).apply {
+            startDelay = 150; duration = name.length * 100L
+            interpolator = android.view.animation.LinearInterpolator()
+            addUpdateListener { title.text = name.substring(0, it.animatedValue as Int) }
+            start()
+        })
+        // the MISS SARA logo in a glowing frame (as in the main design)
         val robotLogo = android.widget.ImageView(this).apply {
-            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER; setPadding(dp(6), dp(6), dp(6), dp(6))
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER; setPadding(dp(4), dp(4), dp(4), dp(4))
             background = NeonBg(Theme.G, 0xDD02100A.toInt(), 40f, 1.6f)
-            val bmp = try { assets.open("icons/robot_logo.png").use { android.graphics.BitmapFactory.decodeStream(it) } } catch (e: Exception) { null }
+            val bmp = try { assets.open("ms_sara_logo.png").use { android.graphics.BitmapFactory.decodeStream(it) } } catch (e: Exception) { null }
             if (bmp != null) setImageBitmap(bmp)
         }
         header.addView(robotLogo, LinearLayout.LayoutParams(dp(68), dp(68)).apply { marginEnd = dp(10) })
         val titleCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val gt = GlitchTitle(this, "TS Agent")
-        titleView = gt
-        titleCol.addView(gt)
+        titleCol.addView(title)
         titleCol.addView(TextView(this).apply {
-            text = "Your AI Assistant & Productivity Hub"; textSize = 12f; setTextColor(Theme.DIM); typeface = Typeface.DEFAULT; maxLines = 1
+            text = "Your AI Assistant"; textSize = 12f; setTextColor(Theme.DIM); typeface = Typeface.DEFAULT; maxLines = 1
         })
         header.addView(titleCol, LinearLayout.LayoutParams(0, -2, 1f))
         val btnBox = LinearLayout(this).apply {
@@ -372,32 +383,15 @@ class MainActivity : Activity() {
         drawerPanel.addView(ScrollView(this).apply { setBackgroundColor(0x00000000); addView(drawer) }, FrameLayout.LayoutParams(dp(290), -1, Gravity.START))
         root.addView(drawerPanel, FrameLayout.LayoutParams(-1, -1))
         drawer.addView(TextView(this).apply { text = "MENU"; textSize = 14f; setTextColor(Theme.G); typeface = Typeface.DEFAULT_BOLD; setPadding(dp(4), 0, 0, dp(12)) })
-        drawer.addView(btnBox, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+
         val menuBtn = TextView(this).apply {
             text = "\u2630"; textSize = 20f; setTextColor(Theme.G); gravity = Gravity.CENTER
             background = NeonBg(Theme.G, 0xDD02100A.toInt(), 8f, 1.4f)
             setOnClickListener { drawerPanel.visibility = if (drawerPanel.visibility == View.GONE) View.VISIBLE else View.GONE }
         }
+        header.addView(btnBox, LinearLayout.LayoutParams(dp(128), -2).apply { marginStart = dp(8) })
         header.addView(menuBtn, LinearLayout.LayoutParams(dp(42), dp(42)).apply { marginStart = dp(8) })
         content.addView(header)
-        // "Hello" card: a greeting and the robot, as in the reference design
-        val greet = FrameLayout(this).apply {
-            background = NeonBg(Theme.G, 0xCC02100A.toInt(), 18f, 1.6f)
-            setPadding(dp(16), dp(14), dp(12), dp(14))
-            val name = Profiles.prefs(this@MainActivity).getString("user_name", "")?.ifBlank { null } ?: "there"
-            addView(LinearLayout(this@MainActivity).apply {
-                orientation = LinearLayout.VERTICAL
-                addView(TextView(this@MainActivity).apply { text = "Hello, $name!"; textSize = 20f; setTextColor(Theme.TX); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) })
-                addView(TextView(this@MainActivity).apply { text = "How can I help you today?"; textSize = 13f; setTextColor(Theme.DIM); setPadding(0, dp(4), 0, 0) })
-            }, FrameLayout.LayoutParams(-1, -2, Gravity.START or Gravity.CENTER_VERTICAL).apply { marginEnd = dp(96) })
-            val robotBig = android.widget.ImageView(this@MainActivity).apply {
-                scaleType = android.widget.ImageView.ScaleType.FIT_END
-                val bmp = try { assets.open("icons/robot_logo.png").use { android.graphics.BitmapFactory.decodeStream(it) } } catch (e: Exception) { null }
-                if (bmp != null) setImageBitmap(bmp)
-            }
-            addView(robotBig, FrameLayout.LayoutParams(dp(96), dp(96), Gravity.END or Gravity.CENTER_VERTICAL))
-        }
-        content.addView(greet, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10); bottomMargin = dp(6) })
         // version and an overview of the features, shown on the home screen
         val left = Entitlements.trialLeftMs(this) / 3600_000L
         content.addView(TextView(this).apply {
@@ -592,6 +586,13 @@ class MainActivity : Activity() {
         if (HomeLayout.isShown(this, "AITOOLS")) drawer.addView(navBtn("AI TOOLS", 0xFF28E070.toInt(), NavIconView(this, 1, 0xFF3DF08A.toInt()), false) { openPage(Pg.TOOLS) }, drawerLp())
         if (HomeLayout.isShown(this, "HISTORY")) drawer.addView(navBtn("HISTORY", 0xFFFFA726.toInt(), NavIconView(this, 2, 0xFFFFB84D.toInt()), false) { openPage(Pg.HISTORY) }, drawerLp())
         if (HomeLayout.isShown(this, "PROFILE")) drawer.addView(navBtn("PROFILE", 0xFF22D3EE.toInt(), NavIconView(this, 3, 0xFF3FE0F5.toInt()), false) { openPage(Pg.PROFILE) }, drawerLp().apply { marginEnd = 0 })
+        // bottom bar: HOME / VOICE MODE / AI TOOLS / HISTORY / PROFILE (as in the main design). Own views, not the drawer's.
+        nav.addView(navBtn("HOME", 0xFF2D8CFF.toInt(), NavIconView(this, 0, 0xFF5AA9FF.toInt()), true) { openPage(Pg.NONE); flashIn(stage) }, navLp())
+        if (HomeLayout.isShown(this, "VOICE")) nav.addView(navBtn("VOICE MODE", 0xFFD13CFF.toInt(), MicView(this), false) { openPage(Pg.VOICE) }, navLp())
+        if (HomeLayout.isShown(this, "AITOOLS")) nav.addView(navBtn("AI TOOLS", 0xFF28E070.toInt(), NavIconView(this, 1, 0xFF3DF08A.toInt()), false) { openPage(Pg.TOOLS) }, navLp())
+        if (HomeLayout.isShown(this, "HISTORY")) nav.addView(navBtn("HISTORY", 0xFFFFA726.toInt(), NavIconView(this, 2, 0xFFFFB84D.toInt()), false) { openPage(Pg.HISTORY) }, navLp())
+        if (HomeLayout.isShown(this, "PROFILE")) nav.addView(navBtn("PROFILE", 0xFF22D3EE.toInt(), NavIconView(this, 3, 0xFF3FE0F5.toInt()), false) { openPage(Pg.PROFILE) }, navLp().apply { marginEnd = 0 })
+        content.addView(nav, LinearLayout.LayoutParams(-1, -2))
         content.addView(TextView(this).apply {
             text = "──────   TS Agent v16  •  Smart AI for You   ──────"
             textSize = 10.5f; setTextColor(Theme.C); gravity = Gravity.CENTER; typeface = Typeface.DEFAULT_BOLD

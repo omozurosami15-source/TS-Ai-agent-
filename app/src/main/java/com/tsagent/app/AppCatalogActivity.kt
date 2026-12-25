@@ -65,6 +65,7 @@ class AppCatalogActivity : Activity() {
 
     /** True when the owner has approved a paid order for this app (checked on the server). */
     private fun checkAccess(id: String, done: (Boolean) -> Unit) {
+        if (OwnerAuth.unlocked(this)) { done(true); return }
         val t = try { SecretVault.decryptString(Profiles.prefs(this).getString("auth_token_enc", "").orEmpty()) } catch (e: Exception) { null }
         if (t.isNullOrBlank()) { Toast.makeText(this, "আগে লগইন করুন", Toast.LENGTH_LONG).show(); return }
         Thread {
@@ -98,6 +99,11 @@ class AppCatalogActivity : Activity() {
     }
 
     private fun open(id: String, o: org.json.JSONObject) {
+        // the owner (unlocked) opens any app directly: no login and no purchase
+        if (OwnerAuth.unlocked(this) && o.optBoolean("local")) {
+            startActivity(Intent(this, AppHostActivity::class.java).putExtra("id", id))
+            return
+        }
         when {
             o.optBoolean("local") -> checkAccess(id) { ok ->
                 if (ok) startActivity(Intent(this, AppHostActivity::class.java).putExtra("id", id))
