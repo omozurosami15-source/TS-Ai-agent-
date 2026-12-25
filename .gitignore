@@ -1,0 +1,25 @@
+# Build output and IDE files
+build/
+.gradle/
+.kotlin/
+.idea/
+*.iml
+captures/
+.DS_Store
+
+# Local settings and secrets: never commit
+local.properties
+*.jks
+*.keystore
+*.pem
+*.p12
+google-services.json
+.env
+
+# Built packages
+*.apk
+*.aab
+
+# Large archives and old copies (kept locally, not pushed)
+backups/
+*.zip

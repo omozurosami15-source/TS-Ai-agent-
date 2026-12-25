@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script src="ts-bridge.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06141a">
+<title>TS Robot Desk</title>
+<link rel="stylesheet" href="css/desk.css">
+<link rel="stylesheet" href="css/ui3d.css">
+<link rel="stylesheet" href="css/ts-loader.css">
+<link rel="stylesheet" href="css/ts-brand.css">
+</head>
+<body>
+<div id="ts-loader" aria-label="loading"><div class="ts-stage"><img src="img/logo.png" alt=""><span class="ts-ring"></span><span class="ts-ring r2"></span></div><div class="ts-bar"><i></i></div></div>
+<div class="desk">
+  <canvas id="bgDesk" aria-hidden="true"></canvas>
+
+  <header class="top">
+    <img class="ts-brand-img" src="img/logo.png" alt="">
+    <div class="t"><b>ROBOT DESK</b><small id="stateTxt">Ready</small></div>
+    <small id="clock">--:--</small>
+  </header>
+
+  <section class="stage">
+    <div class="mod left" id="modL"></div>
+    <div class="center">
+      <button class="face" data-act="talk" aria-label="talk to robot"><canvas id="faceC"></canvas></button>
+      <div class="pedestal"><i></i></div>
+      <p class="say" id="say">Tap my face to talk</p>
+    </div>
+    <div class="mod right" id="modR"></div>
+  </section>
+
+  <section class="panels">
+    <div class="pn net"><div class="ph">NETWORK</div><canvas id="netC"></canvas><div class="pf" id="netTxt">—</div></div>
+    <div class="pn brain"><div class="ph">MEMORY CORE</div><canvas id="brainC"></canvas><div class="pf" id="memTxt">0 memories</div></div>
+  </section>
+
+  <nav class="tools">
+    <button class="tl" data-act="terminal" aria-label="terminal" data-ico="scan"><span>Terminal</span></button>
+    <button class="tl" data-act="files" aria-label="files" data-ico="file"><span>Notes</span></button>
+    <button class="tl" data-act="settings" aria-label="settings" data-ico="settings"><span>Voice</span></button>
+    <button class="tl" data-act="reminders" aria-label="reminders" data-ico="clock"><span>Tasks</span></button>
+  </nav>
+
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-card">
+      <div class="grab"></div>
+      <div class="sh"><b id="shTitle">Terminal</b><button class="tl small" data-act="close" aria-label="close" data-ico="close"></button></div>
+      <div class="body" id="shBody"></div>
+      <form class="cform" id="chatForm"><input id="chatInput" type="text" placeholder="Type a command…" autocomplete="off"><button class="send" type="submit" aria-label="send" data-ico="send"></button></form>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="js/icons.js"></script>
+<script>
+  document.querySelectorAll("[data-ico]").forEach(function (el) {
+    el.insertAdjacentHTML("afterbegin", window.AG.icon(el.getAttribute("data-ico")));
+  });
+</script>
+<script src="js/store.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/mini3d.js"></script>
+<script src="js/app.js"></script>
+<script src="js/ui3d.js"></script>
+<script src="js/ts-loader.js"></script>
+</body>
+</html>

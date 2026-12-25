@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head><script src="ts-bridge.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TS Core</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/ui3d.css">
+<link rel="stylesheet" href="css/ts-loader.css">
+<link rel="stylesheet" href="css/ts-brand.css">
+</head>
+<body>
+<div id="ts-loader" aria-label="loading"><div class="ts-stage"><img src="img/logo.png" alt=""><span class="ts-ring"></span><span class="ts-ring r2"></span></div><div class="ts-bar"><i></i></div></div>
+
+<canvas id="bg"></canvas>
+
+<div class="title">
+  <img class="ts-brand-img" src="img/logo.png" alt="">
+  <h1>AI AUTOMATION AGENT</h1>
+  <p>NEURAL CORE · ONLINE</p>
+</div>
+
+<div class="scene">
+  <div class="ring r1"></div>
+  <div class="ring r2"></div>
+  <div class="core"><canvas id="brain"></canvas><div class="hint">TAP TO TALK</div></div>
+
+  <div class="panel p1">
+    <h4>WORKFLOW ENGINE</h4>
+    <svg viewBox="0 0 220 130">
+      <g stroke="#3ff5e0" stroke-width="1" fill="rgba(63,245,224,.12)">
+        <rect x="8" y="12" width="60" height="22" rx="5"/>
+        <rect x="8" y="54" width="60" height="22" rx="5"/>
+        <rect x="8" y="96" width="60" height="22" rx="5"/>
+        <rect x="104" y="34" width="62" height="22" rx="5" stroke="#a855f7" fill="rgba(168,85,247,.15)"/>
+        <rect x="150" y="84" width="62" height="22" rx="5"/>
+      </g>
+      <g stroke="#3ff5e0" stroke-width="1" fill="none" opacity=".7">
+        <path d="M68 23 H86 V45 H104"/><path d="M68 65 H104"/><path d="M68 107 H86 V95 H150"/>
+      </g>
+      <circle r="3" fill="#3ff5e0"><animateMotion dur="3s" repeatCount="indefinite" path="M68 23 H86 V45 H104"/></circle>
+      <circle r="3" fill="#a855f7"><animateMotion dur="2.4s" repeatCount="indefinite" path="M68 65 H104 V45"/></circle>
+    </svg>
+  </div>
+
+  <div class="panel p2">
+    <h4>CONVERSATION FLOW</h4>
+    <div class="chat" id="chat"></div>
+  </div>
+
+  <div class="panel p3">
+    <h4>TASK COMPLETION</h4>
+    <svg viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="36" fill="none" stroke="rgba(63,245,224,.15)" stroke-width="10"/>
+      <circle id="arc" cx="50" cy="50" r="36" fill="none" stroke="#3ff5e0" stroke-width="10"
+        stroke-dasharray="226" stroke-dashoffset="226" transform="rotate(-90 50 50)"
+        style="transition: stroke-dashoffset .6s"/>
+      <text id="pct" x="50" y="56" text-anchor="middle" fill="#cdfbf5" font-size="16">0%</text>
+    </svg>
+  </div>
+
+  <div class="panel p4">
+    <h4>DEVICE VIEW</h4>
+    <div class="phone">
+      <div class="screen" id="screen">
+        <div class="bar" id="appname">HOME</div>
+        <div class="rows" id="rows"><div></div><div></div><div></div><div></div></div>
+        <div class="field" id="field"></div>
+        <div class="fab"></div>
+        <div class="scanline"></div>
+        <div class="badge" id="badge">✔</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel p5">
+    <h4>ACTIVITY</h4>
+    <svg viewBox="0 0 160 100">
+      <g fill="rgba(63,245,224,.7)">
+        <rect x="10" y="60" width="16" height="30"><animate attributeName="height" values="10;30;10" dur="3s" repeatCount="indefinite"/><animate attributeName="y" values="80;60;80" dur="3s" repeatCount="indefinite"/></rect>
+        <rect x="36" y="40" width="16" height="50"><animate attributeName="height" values="50;20;50" dur="2.6s" repeatCount="indefinite"/><animate attributeName="y" values="40;70;40" dur="2.6s" repeatCount="indefinite"/></rect>
+        <rect x="62" y="30" width="16" height="60" fill="#a855f7"><animate attributeName="height" values="60;35;60" dur="3.4s" repeatCount="indefinite"/><animate attributeName="y" values="30;55;30" dur="3.4s" repeatCount="indefinite"/></rect>
+        <rect x="88" y="50" width="16" height="40"><animate attributeName="height" values="20;50;20" dur="2.2s" repeatCount="indefinite"/><animate attributeName="y" values="70;50;70" dur="2.2s" repeatCount="indefinite"/></rect>
+        <rect x="114" y="20" width="16" height="70"><animate attributeName="height" values="70;45;70" dur="3s" repeatCount="indefinite"/><animate attributeName="y" values="20;45;20" dur="3s" repeatCount="indefinite"/></rect>
+      </g>
+    </svg>
+  </div>
+
+  <div class="panel p6">
+    <h4>PERFORMANCE TREND</h4>
+    <svg viewBox="0 0 220 110">
+      <defs>
+        <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#3ff5e0" stop-opacity=".45"/>
+          <stop offset="1" stop-color="#3ff5e0" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path d="M0 90 C30 70 50 85 80 55 S130 40 160 45 S200 15 220 20 V110 H0Z" fill="url(#ag)"/>
+      <path d="M0 90 C30 70 50 85 80 55 S130 40 160 45 S200 15 220 20" fill="none" stroke="#3ff5e0" stroke-width="2"/>
+      <path d="M0 100 C40 95 70 80 110 88 S180 60 220 62" fill="none" stroke="#a855f7" stroke-width="1.5" opacity=".8"/>
+    </svg>
+  </div>
+
+  <div class="panel p7">
+    <h4>AGENT LOG</h4>
+    <div class="log" id="log"></div>
+  </div>
+
+  <div class="panel p8">
+    <h4>STEP TIMELINE</h4>
+    <div class="q-head"><span class="qi" id="qicon"></span><span id="qhead">কোনো কাজ নেই</span></div>
+    <div class="bar-track"><div class="bar-fill" id="qbar"></div></div>
+    <div class="steps" id="steps"></div>
+    <div class="recent" id="recent"></div>
+  </div>
+</div>
+
+<div class="talk" id="talk" hidden>
+  <div class="talk-card">
+    <div class="talk-head">
+      <span class="talk-orb" id="torb"></span>
+      <div><b>এজেন্টের সাথে কথা</b><small id="tstate">প্রস্তুত</small></div>
+      <button class="ibtn on" id="tspk" aria-label="voice"></button>
+      <button class="ibtn" id="tovl" aria-label="floating orb"></button>
+      <button class="ibtn" id="tclose" aria-label="close"></button>
+    </div>
+    <div class="talk-msgs" id="tmsgs"></div>
+    <div class="talk-wave" id="twave"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="talk-bar">
+      <button class="ibtn" id="tmic" aria-label="mic"></button>
+      <input id="tinput" type="text" placeholder="কথা বলুন বা লিখুন..." autocomplete="off">
+      <button class="ibtn primary" id="tsend" aria-label="send"></button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<div class="hud">
+  <span class="pulse" id="pulse"></span>
+  <span id="status">Agent ready</span>
+  <input id="cmd" type="text" placeholder="লিখুন: open YouTube / tap Login / type hello / swipe up / note: ..." autocomplete="off">
+  <button id="send">Run</button>
+  <button id="toggle">Pause</button>
+</div>
+
+<script src="js/mini3d.js"></script>
+<script src="js/bg.js"></script>
+<script src="js/brain.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+<script src="js/talk.js"></script>
+<script src="js/ui3d.js"></script>
+<script src="js/ts-loader.js"></script>
+</body>
+</html>

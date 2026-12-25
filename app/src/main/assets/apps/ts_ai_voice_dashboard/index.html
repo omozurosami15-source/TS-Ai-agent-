@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head><script src="ts-bridge.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050d0a">
+<title>TS Voice Dashboard</title>
+<link rel="stylesheet" href="css/dash.css">
+<link rel="stylesheet" href="css/ui3d.css">
+<link rel="stylesheet" href="css/ts-loader.css">
+<link rel="stylesheet" href="css/ts-brand.css">
+</head>
+<body>
+<div id="ts-loader" aria-label="loading"><div class="ts-stage"><img src="img/logo.png" alt=""><span class="ts-ring"></span><span class="ts-ring r2"></span></div><div class="ts-bar"><i></i></div></div>
+<div class="dash">
+
+  <aside class="rail">
+    <div class="me"><span class="avatar" id="meInit">A</span></div>
+    <nav class="nav">
+      <button class="nav-btn active" data-act="view" data-view="analytics" aria-label="analytics"><i data-ico="activity"></i><span>Analytics</span></button>
+      <button class="nav-btn" data-act="view" data-view="settings" aria-label="settings"><i data-ico="settings"></i><span>Settings</span></button>
+      <button class="nav-btn" data-act="view" data-view="team" aria-label="team"><i data-ico="user"></i><span>Team</span></button>
+      <button class="nav-btn" data-act="view" data-view="history" aria-label="history"><i data-ico="clock"></i><span>History</span></button>
+    </nav>
+    <button class="nav-btn out" data-act="logout" aria-label="logout"><i data-ico="logout"></i><span>Logout</span></button>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+    <img class="ts-brand-img" src="img/logo.png" alt="">
+      <div class="title"><h1>Advanced AI Voice Assistant</h1><small id="clockLine"></small></div>
+      <div class="top-r">
+        <button class="ib" data-act="notify" aria-label="notifications" data-ico="bell"><em id="bellDot" hidden></em></button>
+        <label class="team-sel"><i data-ico="user"></i>
+          <select id="teamSel" aria-label="team members"></select>
+        </label>
+      </div>
+    </header>
+
+    <!-- ===== ANALYTICS ===== -->
+    <section class="view active" id="v-analytics">
+      <div class="grid">
+        <div class="panel wave-p">
+          <div class="ph"><span>Waveform Visualization</span><span class="status" id="status"><i></i>Status</span></div>
+          <div class="stage wave-stage"><canvas id="waveC"></canvas></div>
+          <div class="wave-foot">
+            <button class="mic-btn" id="micBtn" data-act="voice-toggle" aria-label="voice" data-ico="mic"></button>
+            <small id="waveNote">Tap to start listening</small>
+          </div>
+        </div>
+
+        <div class="panel route-p">
+          <div class="ph"><span>Intelligent Call Routing</span><span class="dots" data-ico="dots"></span></div>
+          <div class="stage route-stage">
+            <canvas id="routeC"></canvas>
+            <div class="agents" id="agents"></div>
+          </div>
+        </div>
+
+        <div class="minis">
+          <div class="panel mini">
+            <div class="ph"><span>Current call volume</span></div>
+            <div class="stage mini-stage"><canvas id="barC"></canvas></div>
+          </div>
+          <div class="panel mini">
+            <div class="ph"><span>Average call duration</span></div>
+            <div class="stage mini-stage donut-wrap"><canvas id="donutC"></canvas><b id="avgTxt">0:00</b></div>
+          </div>
+          <div class="panel mini">
+            <div class="ph"><span>AI performance</span></div>
+            <div class="stage mini-stage"><canvas id="perfC"></canvas><b id="perfTxt" class="perf-tag">—</b></div>
+          </div>
+        </div>
+      </div>
+
+      <form class="cmd" id="cmdForm">
+        <span class="cmd-ico" data-ico="zap"></span>
+        <input id="cmdInput" type="text" placeholder="Ask the assistant or run a command: open YouTube, note: ..., agent: ..." autocomplete="off">
+        <button class="send" type="submit" aria-label="send" data-ico="send"></button>
+      </form>
+    </section>
+
+    <!-- ===== SETTINGS ===== -->
+    <section class="view" id="v-settings">
+      <div class="panel form-p">
+        <div class="ph"><span>Assistant settings</span></div>
+        <form id="setForm" class="form">
+          <label>Name<input name="name" id="sName" type="text" maxlength="40"></label>
+          <label>Language
+            <select name="lang" id="sLang"><option value="bn-BD">বাংলা (bn-BD)</option><option value="en-US">English (en-US)</option></select>
+          </label>
+          <label>Speech rate <input name="rate" id="sRate" type="range" min="0.6" max="1.6" step="0.1"></label>
+          <label class="check"><input name="speak" id="sSpeak" type="checkbox"> Speak replies aloud</label>
+          <button class="btn" type="submit">Save</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===== TEAM ===== -->
+    <section class="view" id="v-team">
+      <div class="panel form-p">
+        <div class="ph"><span>Team members</span></div>
+        <form id="teamForm" class="form row-form">
+          <input name="member" type="text" placeholder="নতুন সদস্যের নাম" required>
+          <button class="btn" type="submit">Add</button>
+        </form>
+        <div id="teamList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- ===== HISTORY ===== -->
+    <section class="view" id="v-history">
+      <div class="panel form-p">
+        <div class="ph"><span>Call history</span><button class="btn small" data-act="clear-hist">Clear</button></div>
+        <div id="histList" class="list"></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="js/icons.js"></script>
+<script>
+  document.querySelectorAll("[data-ico]").forEach(function (el) {
+    el.insertAdjacentHTML("afterbegin", window.AG.icon(el.getAttribute("data-ico")));
+  });
+</script>
+<script src="js/store.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/mini3d.js"></script>
+<script src="js/app.js"></script>
+<script src="js/ui3d.js"></script>
+<script src="js/ts-loader.js"></script>
+</body>
+</html>

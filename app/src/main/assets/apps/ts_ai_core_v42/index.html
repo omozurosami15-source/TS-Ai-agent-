@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script src="ts-bridge.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070818">
+<title>TS Core v42</title>
+<link rel="stylesheet" href="css/core.css">
+<link rel="stylesheet" href="css/ui3d.css">
+<link rel="stylesheet" href="css/ts-loader.css">
+<link rel="stylesheet" href="css/ts-brand.css">
+</head>
+<body>
+<div id="ts-loader" aria-label="loading"><div class="ts-stage"><img src="img/logo.png" alt=""><span class="ts-ring"></span><span class="ts-ring r2"></span></div><div class="ts-bar"><i></i></div></div>
+<div class="core">
+  <canvas id="room" aria-hidden="true"></canvas>
+
+  <header class="top">
+    <img class="ts-brand-img" src="img/logo.png" alt="">
+    <div class="ttl"><span class="tag">AI CORE</span><b>v4.2</b></div>
+    <div class="tr"><span class="live"><i></i><span id="liveTxt">ONLINE</span></span><small id="clock">--:--</small></div>
+  </header>
+
+  <section class="board">
+    <div class="pn net">
+      <div class="ph">NEURAL PATHWAYS</div>
+      <canvas id="netC"></canvas>
+    </div>
+    <div class="pn stream">
+      <div class="ph">DATA STREAM</div>
+      <div class="lines" id="streamList"></div>
+    </div>
+  </section>
+
+  <section class="center">
+    <button class="brain" id="chipBtn" data-act="chat" aria-label="open assistant">
+      <canvas id="brainC"></canvas>
+      <span class="chip">AI</span>
+    </button>
+    <div class="pedestal"><i></i></div>
+  </section>
+
+  <section class="bottom">
+    <div class="pn lat">
+      <div class="ph">GLOBAL LATENCY</div>
+      <canvas id="latC"></canvas>
+      <div class="pf" id="latTxt">— ms</div>
+    </div>
+    <div class="pn pred">
+      <div class="ph">PREDICTIVE ANALYTICS</div>
+      <canvas id="predC"></canvas>
+      <div class="pf" id="predTxt">messages · 7 days</div>
+    </div>
+    <form class="cmd" id="cmdForm">
+      <input id="cmdInput" type="text" placeholder="Ask AI Core anything…" autocomplete="off">
+      <button class="go" type="submit" aria-label="send" data-ico="send"></button>
+    </form>
+  </section>
+
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-card">
+      <div class="grab"></div>
+      <div class="sh"><b>AI Core</b><button class="x" data-act="sheet-close" aria-label="close" data-ico="close"></button></div>
+      <div class="thread" id="thread"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="js/icons.js"></script>
+<script>
+  document.querySelectorAll("[data-ico]").forEach(function (el) {
+    el.insertAdjacentHTML("afterbegin", window.AG.icon(el.getAttribute("data-ico")));
+  });
+</script>
+<script src="js/store.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/mini3d.js"></script>
+<script src="js/app.js"></script>
+<script src="js/ui3d.js"></script>
+<script src="js/ts-loader.js"></script>
+</body>
+</html>

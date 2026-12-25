@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script src="ts-bridge.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#041014">
+<title>TS Operations Room</title>
+<link rel="stylesheet" href="css/ops.css">
+<link rel="stylesheet" href="css/ui3d.css">
+<link rel="stylesheet" href="css/ts-loader.css">
+<link rel="stylesheet" href="css/ts-brand.css">
+</head>
+<body>
+<div id="ts-loader" aria-label="loading"><div class="ts-stage"><img src="img/logo.png" alt=""><span class="ts-ring"></span><span class="ts-ring r2"></span></div><div class="ts-bar"><i></i></div></div>
+<div class="ops">
+  <canvas id="hall" aria-hidden="true"></canvas>
+
+  <header class="top">
+    <img class="ts-brand-img" src="img/logo.png" alt="">
+    <div class="t"><span class="dot"></span><b>OPERATIONS ROOM</b></div>
+    <div class="tr"><small id="clock">--:--</small><button class="ib" data-act="brief" aria-label="briefing" data-ico="layers"></button></div>
+  </header>
+
+  <section class="wall">
+    <div class="pn map"><div class="ph">GLOBAL LOAD</div><canvas id="mapC"></canvas><div class="pf" id="mapTxt">—</div></div>
+    <div class="pn nodes"><div class="ph">EDGE NODES</div><div class="nl" id="nodeList"></div></div>
+    <div class="pn an"><div class="ph">ANALYTICS</div><canvas id="anC"></canvas><div class="pf" id="anTxt">—</div></div>
+    <div class="pn logs"><div class="ph">OPERATIONS LOG</div><div class="ll" id="logList"></div></div>
+  </section>
+
+  <section class="desk">
+    <div class="figure"><canvas id="figC"></canvas></div>
+    <div class="console">
+      <div class="cb-row">
+        <button class="cb" data-act="sheet" data-ico="chat"><span>Chat</span></button>
+        <button class="cb main" id="micBtn" data-act="mic" aria-label="voice" data-ico="mic"></button>
+        <button class="cb" data-act="brief" data-ico="layers"><span>Brief</span></button>
+      </div>
+      <p class="hint" id="hint">Tap the mic or open chat</p>
+    </div>
+  </section>
+
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-card">
+      <div class="grab"></div>
+      <div class="sh"><b>Operations Chat</b><button class="cb small" data-act="close" aria-label="close" data-ico="close"></button></div>
+      <div class="thread" id="thread"></div>
+      <form class="cform" id="chatForm"><input id="chatInput" type="text" placeholder="Command the room…" autocomplete="off"><button class="send" type="submit" aria-label="send" data-ico="send"></button></form>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="js/icons.js"></script>
+<script>
+  document.querySelectorAll("[data-ico]").forEach(function (el) {
+    el.insertAdjacentHTML("afterbegin", window.AG.icon(el.getAttribute("data-ico")));
+  });
+</script>
+<script src="js/store.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/mini3d.js"></script>
+<script src="js/app.js"></script>
+<script src="js/ui3d.js"></script>
+<script src="js/ts-loader.js"></script>
+</body>
+</html>
