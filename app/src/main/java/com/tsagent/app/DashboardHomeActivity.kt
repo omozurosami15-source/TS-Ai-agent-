@@ -221,14 +221,14 @@ class DashboardHomeActivity : Activity() {
     private fun bottomBar(): LinearLayout {
         val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(dp(4), dp(8), dp(4), dp(10)); setBackgroundColor(0xFF081311.toInt()) }
         val items = listOf(Triple("ui_sun.png", "হোম", DashboardHomeActivity::class.java), Triple("ui_chat.png", "চ্যাট", ChatPageActivity::class.java), Triple("ui_robot.png", "এজেন্ট", AgentRolesActivity::class.java), Triple("ui_checklist.png", "কাজ", TaskMonitorActivity::class.java), Triple("ui_people.png", "প্রোফাইল", MainActivity::class.java))
-        for ((i, it) in items.withIndex()) {
+        for ((i, item) in items.withIndex()) {
             val active = i == 0
             bar.addView(LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-                addView(ImageView(this@DashboardHomeActivity).apply { setImageDrawable(bitmapAsset(it.first)); alpha = if (active) 1f else 0.6f }, LinearLayout.LayoutParams(dp(26), dp(26)).apply { gravity = Gravity.CENTER_HORIZONTAL })
-                addView(text(it.second, 11f, if (active) green else muted).apply { gravity = Gravity.CENTER })
+                addView(ImageView(this@DashboardHomeActivity).apply { setImageDrawable(bitmapAsset(item.first)); alpha = if (active) 1f else 0.6f }, LinearLayout.LayoutParams(dp(26), dp(26)).apply { gravity = Gravity.CENTER_HORIZONTAL })
+                addView(text(item.second, 11f, if (active) green else muted).apply { gravity = Gravity.CENTER })
                 if (active) addView(View(this@DashboardHomeActivity).apply { setBackgroundColor(green) }, LinearLayout.LayoutParams(dp(56), dp(3)).apply { topMargin = dp(4) })
-                setOnClickListener { if (!active) startActivity(Intent(this@DashboardHomeActivity, it.third)) }
+                setOnClickListener { if (!active) startActivity(Intent(this@DashboardHomeActivity, item.third)) }
             }, LinearLayout.LayoutParams(0, -2, 1f))
         }
         return bar

@@ -139,8 +139,8 @@ class ToolsHubActivity : Activity() {
         col.addView(button("Sentence case", green) { show(input.text.toString().lowercase().replaceFirstChar { it.uppercase() }) })
         col.addView(label("COUNT"))
         val t = input.text.toString()
-        val words = t.trim().split(Regex("\\s+")).count { it.isNotEmpty() }
-        col.addView(card("Words: $words\nCharacters: ${t.length}\nCharacters without spaces: ${t.count { !it.isWhitespace() }}\nLines: ${if (t.isEmpty()) 0 else t.lines().size}"))
+        val wordCount = t.trim().split(Regex("\\s+")).count { it.isNotEmpty() }
+        col.addView(card("Words: $wordCount\nCharacters: ${t.length}\nCharacters without spaces: ${t.count { !it.isWhitespace() }}\nLines: ${if (t.isEmpty()) 0 else t.lines().size}"))
         col.addView(label("PASSWORD STRENGTH"))
         val pw = field("type a password to check (it stays on this phone)", "")
         col.addView(pw)

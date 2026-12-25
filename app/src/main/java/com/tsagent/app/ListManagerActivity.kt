@@ -42,7 +42,7 @@ open class ListManagerActivity : Activity() {
 
     /** Days left until a yyyy-MM-dd date, or null if the text is not a date. */
     private fun daysLeft(text: String): Long? = try {
-        val d = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(text.trim()) ?: return null
+        val d = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(text.trim()) ?: throw IllegalStateException("bad date")
         val today = Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0) }.timeInMillis
         (d.time - today) / 86_400_000L
     } catch (e: Exception) { null }

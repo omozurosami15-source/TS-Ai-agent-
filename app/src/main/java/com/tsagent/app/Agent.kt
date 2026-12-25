@@ -305,10 +305,10 @@ Recent conversation (background only, answer only the newest message): $recent""
                 }
                 "tap", "type", "scroll", "back", "home", "long_press", "swipe", "recents", "notifications", "open_app", "n8n" -> {
                     val label = svc?.labelAt(obj.optInt("index", -1)) ?: ""
-                    if (!ToolRegistry.enabled(act, a) || !PermissionEngine.allow(act, a, label) { q, done -> svc?.confirm(q, done) }) {
-                        history.add("result: not allowed by the permission settings (" + a + ")")
+                    if (!ToolRegistry.enabled(act, action) || !PermissionEngine.allow(act, action, label) { q, done -> svc?.confirm(q, done) }) {
+                        history.add("result: not allowed by the permission settings (" + action + ")")
                         post("এই কাজটি করা হবে না (অনুমতি সেটিং অনুযায়ী)।")
-                    } else when (a) {
+                    } else when (action) {
                         "tap" -> history.add("result: " + (svc?.tapIndex(obj.optInt("index", -1)) ?: false))
                         "type" -> history.add("result: " + (svc?.typeIndex(obj.optInt("index", -1), obj.optString("text")) ?: false))
                         "scroll" -> svc?.scrollDown()

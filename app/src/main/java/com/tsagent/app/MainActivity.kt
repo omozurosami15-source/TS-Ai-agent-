@@ -384,7 +384,7 @@ class MainActivity : Activity() {
         val greet = FrameLayout(this).apply {
             background = NeonBg(Theme.G, 0xCC02100A.toInt(), 18f, 1.6f)
             setPadding(dp(16), dp(14), dp(12), dp(14))
-            val name = Profiles.prefs(this).getString("user_name", "")?.ifBlank { null } ?: "there"
+            val name = Profiles.prefs(this@MainActivity).getString("user_name", "")?.ifBlank { null } ?: "there"
             addView(LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(TextView(this@MainActivity).apply { text = "Hello, $name!"; textSize = 20f; setTextColor(Theme.TX); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) })

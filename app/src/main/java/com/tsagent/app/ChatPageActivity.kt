@@ -56,7 +56,7 @@ class ChatPageActivity : Activity() {
         top.addView(text("‹ BACK", 13f, accent).apply { setOnClickListener { finish() } })
         top.addView(robotView(), LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginEnd = dp(8) })
         top.addView(text("CHAT", 18f, Theme.G, true).apply { gravity = Gravity.CENTER; typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL); setShadowLayer(14f, 0f, 0f, accent) }, LinearLayout.LayoutParams(0, -2, 1f))
-        top.addView(text("NEW", 13f, accent).apply { setOnClickListener { msgs.clear(); list.removeAllViews(); ChatHistory.newChat(this); hint() } })
+        top.addView(text("NEW", 13f, accent).apply { setOnClickListener { msgs.clear(); list.removeAllViews(); ChatHistory.newChat(this@ChatPageActivity); hint() } })
         root.addView(top)
 
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(4), dp(12), dp(8)) }
@@ -64,7 +64,7 @@ class ChatPageActivity : Activity() {
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         hint()
 
-        col.addView(AppUi.button(this, "সারসংক্ষেপ (কাজের ধাপ)", Theme.C) { SummaryPanel.show(this) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+        top.addView(text("সারসংক্ষেপ", 13f, Theme.C).apply { setOnClickListener { SummaryPanel.show(this@ChatPageActivity) } })
 
         val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(10), dp(8), dp(10), dp(10)) }
         bar.addView(TextView(this).apply {
@@ -144,7 +144,7 @@ class ChatPageActivity : Activity() {
                 1 -> pickFile()
                 2 -> prefs.edit().putBoolean("search_on", !search).apply()
                 3 -> summarize()
-                4 -> { msgs.clear(); list.removeAllViews(); ChatHistory.newChat(this); hint() }
+                4 -> { msgs.clear(); list.removeAllViews(); ChatHistory.newChat(this@ChatPageActivity); hint() }
                 5 -> saveLastAs("docx")
                 6 -> saveLastAs("xlsx")
                 7 -> saveLastAs("pdf")
@@ -503,13 +503,13 @@ class ChatPageActivity : Activity() {
                 }
                 makeAnimations(q, pending); return@Thread
             }
-            var limit: LimitReached? = null
+            var limit: Llm.LimitReached? = null
             val reply = try {
                 val build = Project.looksLikeBuild(display)
                 val sys = SYSTEM + OwnerInfo.block(this) + ProblemLog.promptBlock(this) + AppKnowledge.block() + MemoryStore.promptBlock(this) + (if (build) BUILD_RULES else "")
                 streamRow = if (build || search) null else pending
                 try { gem(sys, if (history.isBlank()) q else "Earlier:\n$history\n\nNewest message:\n$q", if (build) 6000 else 1400, search) } finally { streamRow = null }
-            } catch (e: LimitReached) { limit = e; "" }
+            } catch (e: Llm.LimitReached) { limit = e; "" }
               catch (e: Exception) { ProblemLog.add(this@ChatPageActivity, "chat", e.message ?: "unknown error"); "Not available: " + (e.message ?: "") }
             runOnUiThread {
                 val l = limit
@@ -618,7 +618,7 @@ class ChatPageActivity : Activity() {
                     add(false, "Animation $idx of $n is ready and saved.")
                     if (idx == 1) { Animate3D.lastHtml = html; startActivity(Intent(this, Animate3DViewActivity::class.java)) }
                 }
-            } catch (e: LimitReached) {
+            } catch (e: Llm.LimitReached) {
                 runOnUiThread { showLimit(row, e.resetAtMs) }; return
             } catch (e: Exception) {
                 runOnUiThread { replace(row, "Animation $i could not be made: " + (e.message ?: "")) }

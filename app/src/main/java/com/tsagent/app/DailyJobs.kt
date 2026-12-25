@@ -21,6 +21,20 @@ object DailyJobs {
         else cancel(ctx, "weekly")
     }
 
+    /** Owner command: turn the daily summary and weekly report on. */
+    fun on(ctx: Context): String {
+        Profiles.prefs(ctx).edit().putBoolean("job_daily_summary", true).putBoolean("job_weekly_report", true).apply()
+        armAll(ctx)
+        return "দৈনিক কাজ চালু হলো: সকাল ৯টায় দৈনিক সারসংক্ষেপ। সাপ্তাহিক রিপোর্ট প্রতি রবিবার সকাল ৯টায়।"
+    }
+
+    /** Owner command: turn the daily summary and weekly report off. */
+    fun off(ctx: Context): String {
+        Profiles.prefs(ctx).edit().putBoolean("job_daily_summary", false).putBoolean("job_weekly_report", false).apply()
+        armAll(ctx)
+        return "দৈনিক কাজ বন্ধ হলো।"
+    }
+
     private fun next(hour: Int, minute: Int, weekday: Int): Long {
         val c = Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, hour); set(Calendar.MINUTE, minute); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0) }
         if (weekday > 0) c.set(Calendar.DAY_OF_WEEK, weekday)

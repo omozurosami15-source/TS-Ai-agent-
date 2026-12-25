@@ -54,7 +54,7 @@ class MyOrdersActivity : Activity() {
     }
 
     private fun render(orders: List<JSONObject>?, names: Map<String, String>) {
-        if (orders.isEmpty()) { col.addView(TextView(this).apply { text = "এখনো কোনো অর্ডার নেই।"; setTextColor(Theme.DIM) }); return }
+        if (orders.isNullOrEmpty()) { col.addView(TextView(this).apply { text = "এখনো কোনো অর্ডার নেই।"; setTextColor(Theme.DIM) }); return }
         val fmt = SimpleDateFormat("d MMM yyyy, h:mm a", Locale.US)
         for (o in orders) {
             val status = o.optString("status")

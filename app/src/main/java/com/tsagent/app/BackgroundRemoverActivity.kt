@@ -55,7 +55,7 @@ class BackgroundRemoverActivity : Activity() {
                         Thread {
                             try {
                                 val w = mask.width; val h = mask.height
-                                val buf = mask.buffer
+                                val buf = mask.buffer.order(java.nio.ByteOrder.nativeOrder()).asFloatBuffer()
                                 val px = IntArray(bmp.width * bmp.height)
                                 bmp.getPixels(px, 0, bmp.width, 0, 0, bmp.width, bmp.height)
                                 val out = IntArray(bmp.width * bmp.height)

@@ -27,7 +27,7 @@ class MealTimesActivity : Activity() {
         col.removeAllViews()
         col.addView(AppUi.header(this, "খাবার ও ঘুমের সময়", "প্রতিটা মনে করিয়ে দেওয়ার সময় বদলান।", { finish() }))
         times.forEachIndexed { i, (h, m) ->
-            col.addView(AppUi.button(this, "%02d:%02d  ·  %s".format(h, m, MealReminders.labelOf(i).take(22) + "…")) {
+            col.addView(AppUi.button(this, "%02d:%02d  ·  %s".format(h, m, MealReminders.labelOf(i).take(22) + "…"), Theme.G) {
                 TimePickerDialog(this, { _, hh, mm -> times[i] = hh to mm; show() }, h, m, true).show()
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         }

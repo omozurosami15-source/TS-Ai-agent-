@@ -52,23 +52,7 @@ object AppUi {
         background = Glow.wrap(GradientDrawable().apply { setColor(Theme.PANEL); setStroke(dp(a, 2), color); cornerRadius = dp(a, 16).toFloat() }, color)
         setOnClickListener { onTap() }
     }
-}
 
-/** A green on/off switch like the photos: a rounded track with a round knob. Tap to flip it. */
-fun AppUi.toggle(a: Activity, label: String, on: Boolean, onChange: (Boolean) -> Unit): LinearLayout =
-    LinearLayout(a).apply {
-        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(a, 14), dp(a, 12), dp(a, 14), dp(a, 12))
-        background = card(a, radius = 16)
-        addView(TextView(a).apply { text = label; textSize = 14f; setTextColor(Theme.TX); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) },
-            LinearLayout.LayoutParams(0, -2, 1f))
-        val track = FrameLayout(a).apply {
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(if (on) 0xFF34D27B.toInt() else 0xFF2A2A44.toInt(), if (on) Theme.C else 0xFF2A2A44.toInt())).apply { cornerRadius = dp(a, 16).toFloat() }
-            addView(View(a).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFFFFFFF.toInt()) } },
-                FrameLayout.LayoutParams(dp(a, 24), dp(a, 24), (if (on) Gravity.END else Gravity.START) or Gravity.CENTER_VERTICAL).apply { setMargins(dp(a, 4), 0, dp(a, 4), 0) })
-        }
-        addView(track, LinearLayout.LayoutParams(dp(a, 56), dp(a, 32)))
-        setOnClickListener { onChange(!on) }
-    
     /** A solid bright button (the main action on the sheet): bright fill, dark bold text. */
     fun solid(a: Activity, label: String, onTap: () -> Unit): TextView = TextView(a).apply {
         text = label; textSize = 14f; gravity = Gravity.CENTER; setTypeface(typeface, Typeface.BOLD)
@@ -103,3 +87,19 @@ fun AppUi.toggle(a: Activity, label: String, on: Boolean, onChange: (Boolean) ->
         return android.widget.ImageView(a).apply { scaleType = android.widget.ImageView.ScaleType.FIT_CENTER; setImageBitmap(bmp) }
     }
 }
+
+/** A green on/off switch like the photos: a rounded track with a round knob. Tap to flip it. */
+fun AppUi.toggle(a: Activity, label: String, on: Boolean, onChange: (Boolean) -> Unit): LinearLayout =
+    LinearLayout(a).apply {
+        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(a, 14), dp(a, 12), dp(a, 14), dp(a, 12))
+        background = card(a, radius = 16)
+        addView(TextView(a).apply { text = label; textSize = 14f; setTextColor(Theme.TX); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) },
+            LinearLayout.LayoutParams(0, -2, 1f))
+        val track = FrameLayout(a).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(if (on) 0xFF34D27B.toInt() else 0xFF2A2A44.toInt(), if (on) Theme.C else 0xFF2A2A44.toInt())).apply { cornerRadius = dp(a, 16).toFloat() }
+            addView(View(a).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFFFFFFF.toInt()) } },
+                FrameLayout.LayoutParams(dp(a, 24), dp(a, 24), (if (on) Gravity.END else Gravity.START) or Gravity.CENTER_VERTICAL).apply { setMargins(dp(a, 4), 0, dp(a, 4), 0) })
+        }
+        addView(track, LinearLayout.LayoutParams(dp(a, 56), dp(a, 32)))
+        setOnClickListener { onChange(!on) }
+    }

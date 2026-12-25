@@ -39,7 +39,7 @@ class MemoryActivity : Activity() {
         for ((label, n) in MemoryTypes.report(this)) col.addView(TextView(this).apply {
             text = label + ": " + n; textSize = 13f; setTextColor(Theme.TX); setPadding(dp(12), dp(8), dp(12), dp(8)); background = AppUi.card(this@MemoryActivity, radius = 12)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
-        val srch = field("খোঁজো (মেমোরিতে)")
+        val srch = android.widget.EditText(this).apply { hint = "খোঁজো (মেমোরিতে)"; setTextColor(Theme.TX); setHintTextColor(Theme.DIM); setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@MemoryActivity, radius = 16) }
         col.addView(srch, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         col.addView(AppUi.button(this, "খোঁজো", Theme.C) {
             val hits = MemoryTools.search(this, srch.text.toString())

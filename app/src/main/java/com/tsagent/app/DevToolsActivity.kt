@@ -58,8 +58,8 @@ class DevToolsActivity : Activity() {
             when (tool) {
                 "json" -> {
                     val s = t.trim()
-                    if (s.startsWith("[")) JSONArray(s).toString(2) else JSONObject(s).toString(2)
-                }.let { "✔ ঠিক আছে\n$it" }
+                    "✔ ঠিক আছে\n" + (if (s.startsWith("[")) JSONArray(s).toString(2) else JSONObject(s).toString(2))
+                }
                 "hash" -> {
                     fun hex(alg: String) = MessageDigest.getInstance(alg).digest(t.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
                     "SHA-256: ${hex("SHA-256")}\nMD5: ${hex("MD5")}"

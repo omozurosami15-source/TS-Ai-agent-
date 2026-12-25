@@ -21,14 +21,14 @@ object SummaryPanel {
         } else {
             box.addView(TextView(ctx).apply {
                 text = last.optString("goal") + "\n" + stateLabel(last.optString("state")) + "  ·  চেষ্টা: " + last.optInt("retries")
-                setTextColor(Theme.TX); textSize = 14f; setPadding(0, 0, 0, dp(10))
+                setTextColor(Theme.TX); textSize = 14f; setPadding(0, 0, 0, dp(ctx, 10))
             })
             val ev = last.optJSONArray("events")
             if (ev != null) for (i in 0 until ev.length()) {
                 val o = ev.getJSONObject(i)
                 box.addView(TextView(ctx).apply {
                     text = "•  " + o.optString("text") + "\n     " + SimpleDateFormat("h:mm:ss a", Locale.US).format(Date(o.optLong("t")))
-                    setTextColor(Theme.TX); textSize = 13f; setPadding(0, dp(4), 0, dp(4)); setLineSpacing(0f, 1.2f)
+                    setTextColor(Theme.TX); textSize = 13f; setPadding(0, dp(ctx, 4), 0, dp(ctx, 4)); setLineSpacing(0f, 1.2f)
                 })
             }
         }
