@@ -35,18 +35,18 @@ class PromoStudioActivity : Activity() {
         goal = EditText(this).apply { hint = "উদ্দেশ্য (যেমন: নতুন ক্রেতা খোঁজা, টিউটোরিয়াল)"; setTextColor(Theme.TX); setHintTextColor(Theme.DIM); setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@PromoStudioActivity, radius = 16) }
         col.addView(source, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         col.addView(goal, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        col.addView(AppUi.solid(this, "পরিকল্পনা বানাও") { build() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        col.addView(AppUi.solid(this, "Make plan") { build() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         out = TextView(this).apply { textSize = 13f; setTextColor(Theme.TX); setTextIsSelectable(true); setLineSpacing(0f, 1.3f); setPadding(dp(12), dp(10), dp(12), dp(10)); background = AppUi.card(this@PromoStudioActivity, radius = 14) }
         col.addView(out, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        col.addView(AppUi.button(this, "স্ক্রিন রেকর্ড করো (আপনার অনুমতিতে)", Theme.G) {
+        col.addView(AppUi.button(this, "Record screen (with your permission)", Theme.G) {
             // the recorder asks for permission each time; the video is saved to Downloads/TS Agent
             startActivity(android.content.Intent(this, ScreenRecorderActivity::class.java))
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        col.addView(AppUi.button(this, "সাবটাইটেল (SRT) ও ভয়েস বানাও", Theme.G) { makeSubtitlesAndVoice() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        col.addView(AppUi.button(this, "রেকর্ড করা ভিডিওর ক্লিপ কাটো", Theme.C) {
+        col.addView(AppUi.button(this, "Make subtitles (SRT) and voice", Theme.G) { makeSubtitlesAndVoice() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        col.addView(AppUi.button(this, "Cut a clip from the recording", Theme.C) {
             startActivityForResult(android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT).addCategory(android.content.Intent.CATEGORY_OPENABLE).setType("video/*"), 991)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        col.addView(AppUi.button(this, "পরিকল্পনা ফাইলে সেভ করো", Theme.C) {
+        col.addView(AppUi.button(this, "Save plan to file", Theme.C) {
             if (lastPlan.isBlank()) Toast.makeText(this, "আগে পরিকল্পনা বানান", Toast.LENGTH_SHORT).show()
             else {
                 val name = "promo-plan-" + (System.currentTimeMillis() / 1000) + ".txt"

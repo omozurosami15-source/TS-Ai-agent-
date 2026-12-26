@@ -38,6 +38,6 @@ class AdminDashboardActivity : Activity() {
         card("বাইরের সেবা", ExternalServices.all.joinToString("\n") { (if (it.isSet()) "✔ " else "✖ ") + it.name + " — " + it.purpose })
         val problems = ProblemLog.summary(this)
         card("সমস্যার লগ", if (problems.isEmpty()) "কোনো সমস্যা জমা নেই।" else problems.take(1500))
-        col.addView(AppUi.button(this, "সমস্যার লগ মুছুন", Theme.RED) { ProblemLog.clear(this); show() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        col.addView(AppUi.button(this, "Clear problem log", Theme.RED) { ProblemLog.clear(this); show() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
     }
 }

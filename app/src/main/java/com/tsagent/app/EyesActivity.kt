@@ -34,9 +34,9 @@ class EyesActivity : Activity() {
             background = AppUi.card(this@EyesActivity, radius = 18)
         }
         col.addView(question, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        col.addView(AppUi.button(this, "ছবি দিন", Theme.G) { pick("image/*", "img") }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        col.addView(AppUi.button(this, "ভিডিও দিন", Theme.C) { pick("video/*", "vid") }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        col.addView(AppUi.button(this, "স্ক্রিন দেখো (এখন)", Theme.A) { lookAtScreen() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        col.addView(AppUi.button(this, "Give photo", Theme.G) { pick("image/*", "img") }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        col.addView(AppUi.button(this, "Give video", Theme.C) { pick("video/*", "vid") }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        col.addView(AppUi.button(this, "See screen (now)", Theme.A) { lookAtScreen() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         answer = TextView(this).apply { text = status; textSize = 15f; setTextColor(Theme.TX); setLineSpacing(0f, 1.35f); setPadding(0, dp(14), 0, 0) }
         col.addView(answer)
     }

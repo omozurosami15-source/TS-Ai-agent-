@@ -33,7 +33,7 @@ class RecentActivityActivity : Activity() {
             textSize = 14f; setTextColor(Theme.TX); setPadding(dp(14), dp(10), dp(14), dp(10))
             background = AppUi.card(this@RecentActivityActivity, radius = 14)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        col.addView(AppUi.button(this, "ইতিহাস মুছুন", Theme.RED) { RecentLog.clear(this); show() },
+        col.addView(AppUi.button(this, "Clear history", Theme.RED) { RecentLog.clear(this); show() },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
     }
 }

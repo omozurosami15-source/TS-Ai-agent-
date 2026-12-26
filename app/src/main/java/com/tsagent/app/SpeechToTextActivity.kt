@@ -24,7 +24,7 @@ class SpeechToTextActivity : Activity() {
         col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(28)) }
         setContentView(ScrollView(this).apply { setBackgroundColor(Theme.BG); addView(col) })
         col.addView(AppUi.header(this, "Speech to Text", "কথা বলুন, লেখা হয়ে যাবে। ফোনের নিজের স্বীকৃতি ব্যবহার হয়, কোনো খরচ নেই।", { finish() }))
-        col.addView(AppUi.solid(this, "বলুন") {
+        col.addView(AppUi.solid(this, "Speak") {
             startActivityForResult(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "bn-BD")
@@ -33,7 +33,7 @@ class SpeechToTextActivity : Activity() {
         out = TextView(this).apply { textSize = 16f; setTextColor(Theme.TX); setTextIsSelectable(true); setLineSpacing(0f, 1.3f); setPadding(dp(14), dp(14), dp(14), dp(14)); minHeight = dp(120)
             background = AppUi.card(this@SpeechToTextActivity, radius = 16) }
         col.addView(out, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        col.addView(AppUi.button(this, "কপি করো", Theme.C) {
+        col.addView(AppUi.button(this, "Copy", Theme.C) {
             val cm = getSystemService(android.content.ClipboardManager::class.java)
             cm.setPrimaryClip(android.content.ClipData.newPlainText("speech", out.text))
             Toast.makeText(this, "কপি হয়েছে", Toast.LENGTH_SHORT).show()

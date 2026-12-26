@@ -35,7 +35,7 @@ class AutoRestoreActivity : Activity() {
             else Toast.makeText(this, "Google সাইন ইন ও সার্ভার সেটআপ দেখুন", Toast.LENGTH_LONG).show()
             show()
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
-        col.addView(AppUi.toggle(this, "নিজে থেকে পুনরুদ্ধার চালু", AutoRestore.enabled(this)) { next ->
+        col.addView(AppUi.toggle(this, "Turn on automatic restore", AutoRestore.enabled(this)) { next ->
             if (next) {
                 val p = pass.text.toString()
                 if (p.length < 6) { Toast.makeText(this, "আগে পাসফ্রেজ লিখুন (৬ অক্ষরের বেশি)", Toast.LENGTH_SHORT).show(); show(); return@toggle }
@@ -54,17 +54,17 @@ class AutoRestoreActivity : Activity() {
             AutoRestore.openStore(this, o.optString("pkg"))
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         col.addView(TextView(this).apply { text = "অ্যান্ড্রয়েড অন্য অ্যাপ চুপচাপ ইনস্টল করতে দেয় না। প্রতিটা অ্যাপ আপনি Play Store থেকে নিজে নিশ্চিত করবেন।"; textSize = 12f; setTextColor(Theme.DIM); setPadding(0, dp(10), 0, 0) })
-        col.addView(AppUi.button(this, "রিকভারি কী দেখাও (একবার সেভ করুন)", Theme.C) {
+        col.addView(AppUi.button(this, "Show recovery key (save once)", Theme.C) {
             val k = AutoRestore.recoveryKey(this)
             status.text = if (k == null) "আগে Gmail-only মোড চালু করুন।" else "রিকভারি কী (লিখে রাখুন, কাউকে দেবেন না):\n" + k
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         val rk = EditText(this).apply { hint = "রিকভারি কী (৬৪ অক্ষর) — নতুন ফোনে বা সার্ভার ছাড়া পুনরুদ্ধারে"; setTextColor(Theme.TX); setHintTextColor(Theme.DIM); setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@AutoRestoreActivity, radius = 16) }
         col.addView(rk, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        col.addView(AppUi.button(this, "রিকভারি কী দিয়ে চালু করো", Theme.G) {
+        col.addView(AppUi.button(this, "Start with recovery key", Theme.G) {
             if (AutoRestore.useRecoveryKey(this, rk.text.toString())) { Toast.makeText(this, "চালু হয়েছে", Toast.LENGTH_SHORT).show(); AutoRestore.startIfDue(this); show() }
             else Toast.makeText(this, "রিকভারি কী সঠিক নয়", Toast.LENGTH_LONG).show()
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        col.addView(AppUi.solid(this, "এখনই পুনরুদ্ধার করো") {
+        col.addView(AppUi.solid(this, "Restore now") {
             if (!AutoRestore.enabled(this)) { status.text = "আগে উপরের সুইচ চালু করুন।"; return@solid }
             status.text = "পুনরুদ্ধার চলছে..."
             Thread { AutoRestore.startIfDue(this); runOnUiThread { status.text = "শুরু হয়েছে। কিছুক্ষণ পরে ফল দেখাবে।" } }.start()

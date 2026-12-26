@@ -23,7 +23,7 @@ class ToolRegistryActivity : Activity() {
         col.addView(AppUi.header(this, "টুল তালিকা", "এজেন্ট কোন টুল ব্যবহার করতে পারবে। বন্ধ টুল কখনো ব্যবহার হবে না।", { finish() }))
         for (t in ToolRegistry.tools) {
             val on = ToolRegistry.enabled(this, t.id)
-            col.addView(AppUi.toggle(this, "${t.name}  ·  ${t.category}  ·  অনুমতি: ${t.level}", on) { _ ->
+            col.addView(AppUi.toggle(this, "${t.name}  ·  ${t.category}  ·  permission: ${t.level}", on) { _ ->
                 ToolRegistry.setEnabled(this, t.id, !on); show()
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         }

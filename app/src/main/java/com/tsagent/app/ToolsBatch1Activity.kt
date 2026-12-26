@@ -24,18 +24,18 @@ class ToolsBatch1Activity : Activity() {
         setContentView(ScrollView(this).apply { setBackgroundColor(Theme.BG); addView(col) })
         col.addView(AppUi.header(this, "সরঞ্জাম (১ম ব্যাচ)", "সারসংক্ষেপ, ক্যালেন্ডার, ফাইল খোঁজা ও নাম বদল।", { finish() }))
         out = TextView(this).apply { textSize = 14f; setTextColor(Theme.TX); setTextIsSelectable(true); setLineSpacing(0f, 1.35f); setPadding(dp(12), dp(12), dp(12), dp(12)); background = AppUi.card(this@ToolsBatch1Activity, radius = 14) }
-        col.addView(AppUi.solid(this, "১. দৈনিক সারসংক্ষেপ") { out.text = DailySummary.text(this) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        col.addView(AppUi.button(this, "২. পরের ৭ দিনের ক্যালেন্ডার", Theme.C) {
+        col.addView(AppUi.solid(this, "1. Daily summary") { out.text = DailySummary.text(this) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        col.addView(AppUi.button(this, "2. Next 7 days calendar", Theme.C) {
             if (!CalendarTools.hasPermission(this)) requestPermissions(arrayOf(Manifest.permission.READ_CALENDAR), askCal)
             else { val l = CalendarTools.nextWeek(this); out.text = if (l.isEmpty()) "এই ৭ দিনে কোনো ইভেন্ট নেই।" else l.joinToString("\n") }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        col.addView(AppUi.button(this, "৩. নতুন ইভেন্ট (ক্যালেন্ডার অ্যাপে খুলুন)", Theme.C) {
+        col.addView(AppUi.button(this, "3. New event (opens calendar app)", Theme.C) {
             val now = System.currentTimeMillis()
             startActivity(CalendarTools.newEventIntent("TS Agent ইভেন্ট", now + 3600_000L, now + 7200_000L))
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         val search = EditText(this).apply { hint = "৪. ফাইল খোঁজো (নামের অংশ, TS Agent ফোল্ডারে)"; setTextColor(Theme.TX); setHintTextColor(Theme.DIM); setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@ToolsBatch1Activity, radius = 16) }
         col.addView(search, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        col.addView(AppUi.button(this, "খোঁজো", Theme.C) {
+        col.addView(AppUi.button(this, "Search", Theme.C) {
             val q = search.text.toString().trim().lowercase()
             val hits = folder().walkTopDown().filter { it.isFile && it.name.lowercase().contains(q) }.take(40).map { it.relativeTo(folder()).path }.toList()
             out.text = if (hits.isEmpty()) "কিছু পাওয়া যায়নি।" else hits.joinToString("\n")
@@ -44,7 +44,7 @@ class ToolsBatch1Activity : Activity() {
         val to = EditText(this).apply { hint = "নতুন নাম"; setTextColor(Theme.TX); setHintTextColor(Theme.DIM); setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@ToolsBatch1Activity, radius = 16) }
         col.addView(from, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         col.addView(to, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        col.addView(AppUi.button(this, "নাম বদলাও", Theme.G) {
+        col.addView(AppUi.button(this, "Rename", Theme.G) {
             val src = File(folder(), from.text.toString().trim()); val dst = File(folder(), to.text.toString().trim())
             val ok = src.isFile && dst.name.isNotBlank() && !dst.exists() && !dst.name.contains("/") && src.renameTo(dst)
             Toast.makeText(this, if (ok) "নাম বদলানো হয়েছে" else "নাম বদলানো গেল না (নাম ঠিক আছে কিনা দেখুন)", Toast.LENGTH_SHORT).show()

@@ -25,7 +25,7 @@ class SimpleGuideActivity : Activity() {
             }
             col.addView(TextView(this).apply { text = it.title + "\n" + it.what; textSize = 13f; setTextColor(Theme.TX); setLineSpacing(0f, 1.3f); setPadding(dp(12), dp(8), dp(12), dp(8)); background = AppUi.card(this@SimpleGuideActivity, radius = 12) },
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
-            col.addView(AppUi.button(this, "খুলুন", Theme.G) {
+            col.addView(AppUi.button(this, "Open", Theme.G) {
                 val r = ChatRouter.tryOpen(this, it.openWord)
                 if (r != null) Toast.makeText(this, r, Toast.LENGTH_SHORT).show()
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(2) })

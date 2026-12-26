@@ -39,7 +39,7 @@ class TelegramAutoActivity : Activity() {
         val status = TextView(this).apply { textSize = 13f; setTextColor(Theme.TX); setPadding(0, dp(6), 0, dp(6)) }
         status.text = if (TelegramAuto.token(this) != null) "সংযুক্ত: টোকেন সেভ আছে (এনক্রিপ্টেড)" else "সংযুক্ত নেই"
         col.addView(status)
-        col.addView(AppUi.button(this, "টোকেন যাচাই ও সেভ করো", Theme.C) {
+        col.addView(AppUi.button(this, "Verify and save token", Theme.C) {
             val raw = tok.text.toString()
             Thread {
                 val name = TelegramAuto.saveToken(this, raw)
@@ -49,7 +49,7 @@ class TelegramAutoActivity : Activity() {
                 }
             }.start()
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        col.addView(AppUi.toggle(this, "অটো রিপ্লাই চালু", TelegramAuto.enabled(this)) { _ ->
+        col.addView(AppUi.toggle(this, "Turn on auto-reply", TelegramAuto.enabled(this)) { _ ->
             val on = !TelegramAuto.enabled(this)
             if (on && TelegramAuto.token(this) == null) Toast.makeText(this, "আগে টোকেন সেভ করুন", Toast.LENGTH_SHORT).show()
             else {
@@ -58,7 +58,7 @@ class TelegramAutoActivity : Activity() {
             }
             show()
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
-        col.addView(AppUi.button(this, "বট সরিয়ে দিন (টোকেন মুছে যাবে)", Theme.RED) {
+        col.addView(AppUi.button(this, "Remove bot (token will be deleted)", Theme.RED) {
             TelegramAuto.forget(this); stopService(Intent(this, TelegramService::class.java)); show()
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         col.addView(TextView(this).apply { text = "কী উত্তর দিয়েছে (সর্বশেষ)"; textSize = 15f; setTextColor(Theme.C); setPadding(0, dp(14), 0, dp(4)) })

@@ -36,7 +36,7 @@ class AgentDashboardActivity : Activity() {
         val hourAgo = System.currentTimeMillis() - 3600_000L
         val activeRoles = AgentBus.list(this).filter { it.optLong("t") >= hourAgo }.map { it.optString("from") }.filter { it in AgentRoles.roles.map { r -> r.id } }.toSet().size
         // batch 3 (safety): emergency stop for everything the agent is doing
-        col.addView(AppUi.button(this, "সব কাজ এখনই থামাও", Theme.RED) { Agent.stopAll(this); show() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        col.addView(AppUi.button(this, "Stop all tasks now", Theme.RED) { Agent.stopAll(this); show() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         col.addView(TextView(this).apply {
             text = "নিরাপত্তা: টাকা, কেনাকাটা ও পাসওয়ার্ড কখনো নয় · মেসেজ পাঠানো, মোছা ও কল আগে জিজ্ঞেস · এজেন্ট নিজে অনুমতি বদলাতে পারে না · সর্বোচ্চ ৩০ ধাপ ও ৫ মিনিট প্রতি কাজে · একসাথে সর্বোচ্চ ৪টা কাজ · প্রতিটা সিদ্ধান্ত ইতিহাসে লেখা থাকে।"
             textSize = 12f; setTextColor(Theme.DIM); setLineSpacing(0f, 1.3f); setPadding(dp(4), dp(10), dp(4), 0)

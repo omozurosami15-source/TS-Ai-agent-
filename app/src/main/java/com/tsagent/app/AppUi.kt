@@ -47,6 +47,7 @@ object AppUi {
     }
 
     fun button(a: Activity, label: String, color: Int, onTap: () -> Unit): TextView = TextView(a).apply {
+        text = Lang.t(a, label)
         text = label; textSize = 14f; gravity = Gravity.CENTER; setTypeface(typeface, Typeface.BOLD)
         setTextColor(color); setPadding(dp(a, 14), dp(a, 14), dp(a, 14), dp(a, 14))
         background = Glow.wrap(GradientDrawable().apply { setColor(Theme.PANEL); setStroke(dp(a, 2), color); cornerRadius = dp(a, 16).toFloat() }, color)
@@ -55,6 +56,7 @@ object AppUi {
 
     /** A solid bright button (the main action on the sheet): bright fill, dark bold text. */
     fun solid(a: Activity, label: String, onTap: () -> Unit): TextView = TextView(a).apply {
+        text = Lang.t(a, label)
         text = label; textSize = 14f; gravity = Gravity.CENTER; setTypeface(typeface, Typeface.BOLD)
         setTextColor(Theme.BG); setPadding(dp(a, 14), dp(a, 14), dp(a, 14), dp(a, 14))
         background = Glow.wrap(GradientDrawable().apply { setColor(Theme.G); cornerRadius = dp(a, 16).toFloat() }, Theme.G)
@@ -68,8 +70,8 @@ object AppUi {
             "সব চ্যাট" to "ui_chat", "chats" to "ui_chat", "কাজের অবস্থা" to "ui_running", "task" to "ui_checklist", "কাজ" to "ui_checklist",
             "মেমোরি" to "ui_brain", "memory" to "ui_brain", "এজেন্ট ড্যাশবোর্ড" to "ui_growth", "dashboard" to "ui_growth", "analytics" to "ui_pie",
             "সেটিংস" to "ui_settings", "অনুমতি" to "ui_shield", "permission" to "ui_shield", "টুল তালিকা" to "ui_sliders", "tool" to "ui_sliders",
-            "ফাইল" to "ui_folder", "সোর্স" to "ui_search", "রিপোর্ট" to "ui_pie", "ক্যালেন্ডার" to "ui_calendar", "নোটিফিকেশন" to "ui_bell",
-            "অ্যাপ স্টোর" to "ui_menu", "মার্কেটপ্লেস" to "ui_growth", "কানেক্টর" to "ui_share", "connector" to "ui_share",
+            "ফাইল" to "ui_folder", "সোর্স" to "ui_search", "রিপোর্ট" to "ui_pie", "ক্যালেন্ডার" to "ui_calendar", "Notifications" to "ui_bell",
+            "App store" to "ui_menu", "মার্কেটপ্লেস" to "ui_growth", "কানেক্টর" to "ui_share", "connector" to "ui_share",
             "আমার ডেটা" to "ui_cloud_upload", "স্বয়ংক্রিয়" to "ui_history", "n8n" to "ui_history", "অটোমেশন" to "ui_history",
             "command" to "command", "agent" to "agent", "background" to "background", "live voice" to "live_voice",
             "search" to "search", "thumbnail" to "thumbnail", "qr" to "codes", "tools" to "tools", "markdown" to "markdown",

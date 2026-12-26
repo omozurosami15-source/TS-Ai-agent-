@@ -22,7 +22,7 @@ class TsNotificationsActivity : Activity() {
                 intArrayOf(0xFF0A1F36.toInt(), 0xFF03080D.toInt(), 0xFF020408.toInt()))
             addView(col)
         })
-        col.addView(AppUi.header(this, "নোটিফিকেশন", "TS Chat-এ পাওয়া সাম্প্রতিক মেসেজ।", { finish() }))
+        col.addView(AppUi.header(this, "Notifications", "TS Chat-এ পাওয়া সাম্প্রতিক মেসেজ।", { finish() }))
         val items = TsChatStore.inbox(this).asReversed()
         if (items.isEmpty()) col.addView(TextView(this).apply { text = "এখনো কোনো নতুন মেসেজ নেই।"; textSize = 13f; setTextColor(Theme.DIM); gravity = Gravity.CENTER; setPadding(0, dp(18), 0, 0) })
         for (o in items) col.addView(LinearLayout(this).apply {

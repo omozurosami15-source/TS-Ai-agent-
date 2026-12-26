@@ -30,7 +30,7 @@ class BackgroundRemoverActivity : Activity() {
         col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(28)) }
         setContentView(ScrollView(this).apply { setBackgroundColor(Theme.BG); addView(col) })
         col.addView(AppUi.header(this, "Background Remover", "ছবির পেছনের অংশ সরায়। মানুষের ছবিতে সবচেয়ে ভালো। ফোনেই হয়।", { finish() }))
-        col.addView(AppUi.solid(this, "ছবি বাছাই করো") {
+        col.addView(AppUi.solid(this, "Choose photos") {
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), pick)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         status = TextView(this).apply { textSize = 13f; setTextColor(Theme.DIM); setPadding(0, dp(12), 0, dp(8)) }

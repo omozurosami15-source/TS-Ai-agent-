@@ -28,12 +28,12 @@ class TsContactsActivity : Activity() {
 
     private fun show() {
         col.removeAllViews()
-        col.addView(AppUi.header(this, "কন্টাক্ট", "TS Chat-এর বন্ধু ও যোগাযোগ।", { finish() }))
+        col.addView(AppUi.header(this, "Contacts", "TS Chat-এর বন্ধু ও যোগাযোগ।", { finish() }))
         val name = EditText(this).apply { hint = "নাম"; setTextColor(Theme.TX); setHintTextColor(Theme.DIM); setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@TsContactsActivity, radius = 16) }
         val phone = EditText(this).apply { hint = "ফোন নম্বর"; setTextColor(Theme.TX); setHintTextColor(Theme.DIM); setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@TsContactsActivity, radius = 16) }
         col.addView(name, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         col.addView(phone, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        col.addView(AppUi.solid(this, "কন্টাক্ট যোগ করো") {
+        col.addView(AppUi.solid(this, "Add contact") {
             val n = name.text.toString().trim(); val p = phone.text.toString().trim()
             if (n.isEmpty() || p.isEmpty()) return@solid
             TsChatStore.saveContacts(this, TsChatStore.contacts(this) + JSONObject().put("name", n).put("phone", p)); show()

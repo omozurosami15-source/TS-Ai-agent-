@@ -31,7 +31,7 @@ class MealTimesActivity : Activity() {
                 TimePickerDialog(this, { _, hh, mm -> times[i] = hh to mm; show() }, h, m, true).show()
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         }
-        col.addView(AppUi.button(this, "সেভ করুন", Theme.G) {
+        col.addView(AppUi.button(this, "Save", Theme.G) {
             MealReminders.saveTimes(this, times)
             Toast.makeText(this, "সময় সেভ হয়েছে।", Toast.LENGTH_SHORT).show()
             finish()

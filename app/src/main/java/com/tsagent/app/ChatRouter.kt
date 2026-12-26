@@ -46,11 +46,11 @@ object ChatRouter {
         listOf("api কী", "api", "এপিআই") to ApiGuideActivity::class.java,
         listOf("telegram", "টেলিগ্রাম") to TelegramAutoActivity::class.java,
         listOf("একাডেমি", "academy", "কোর্স", "course", "শেখ") to CourseActivity::class.java,
-        listOf("অ্যাপ স্টোর", "mini app store", "মিনি অ্যাপ") to MiniAppStoreActivity::class.java,
+        listOf("App store", "mini app store", "মিনি অ্যাপ") to MiniAppStoreActivity::class.java,
         listOf("অ্যাপস", "apps", "অ্যাপ তালিকা") to AppsHubActivity::class.java,
         listOf("টিএস চ্যাট", "ts chat", "tschat") to TsChatActivity::class.java,
-        listOf("কন্টাক্ট", "contacts") to TsContactsActivity::class.java,
-        listOf("নোটিফিকেশন", "notifications") to TsNotificationsActivity::class.java
+        listOf("Contacts", "contacts") to TsContactsActivity::class.java,
+        listOf("Notifications", "notifications") to TsNotificationsActivity::class.java
     ).filter { true }.map { it.first to it.second }
 
     /** If the message asks to open something, opens it and returns a short reply. Otherwise null. */

@@ -30,10 +30,10 @@ class VoiceStudioActivity : Activity() {
         col.addView(AppUi.header(this, "ভয়েস স্টুডিও", "স্ক্রিপ্ট লিখুন, MP3 ভয়েস বানাবে (OpenAI API কী দিয়ে)।", { finish() }))
         input = EditText(this).apply { hint = "স্ক্রিপ্ট লিখুন..."; minLines = 6; setText(intent?.getStringExtra("prefill") ?: ""); setTextColor(Theme.TX); setHintTextColor(Theme.DIM); setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@VoiceStudioActivity, radius = 16) }
         col.addView(input, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        col.addView(AppUi.button(this, "কণ্ঠ: " + voice + " (বদলাতে চাপুন)", Theme.C) {
+        col.addView(AppUi.button(this, "Voice: " + voice + " (বদলাতে চাপুন)", Theme.C) {
             voice = voices[(voices.indexOf(voice) + 1) % voices.size]; recreate()
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        col.addView(AppUi.solid(this, "ভয়েস বানাও ও সেভ করো") { generate() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        col.addView(AppUi.solid(this, "Make voice and save") { generate() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         out = TextView(this).apply { textSize = 13f; setTextColor(Theme.TX); setTextIsSelectable(true); setPadding(dp(12), dp(10), dp(12), dp(10)); background = AppUi.card(this@VoiceStudioActivity, radius = 14) }
         col.addView(out, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
     }

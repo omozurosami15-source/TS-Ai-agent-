@@ -35,20 +35,20 @@ class ScheduleActivity : Activity() {
         goal = EditText(this).apply { hint = "যেমন: আজ রাতে আমার অর্ডার তালিকা খুলে দেখো"; setTextColor(Theme.TX); setHintTextColor(Theme.DIM); minLines = 2; setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@ScheduleActivity, radius = 16) }
         col.addView(goal, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         val fmt = SimpleDateFormat("d MMM yyyy, h:mm a", Locale.US).format(when_.time)
-        col.addView(AppUi.button(this, "সময়: $fmt (বদলাতে চাপুন)", Theme.C) {
+        col.addView(AppUi.button(this, "Time: $fmt (tap to change)", Theme.C) {
             DatePickerDialog(this, { _, y, m, d ->
                 when_.set(y, m, d)
                 TimePickerDialog(this, { _, h, mi -> when_.set(Calendar.HOUR_OF_DAY, h); when_.set(Calendar.MINUTE, mi); show() }, when_.get(Calendar.HOUR_OF_DAY), when_.get(Calendar.MINUTE), false).show()
             }, when_.get(Calendar.YEAR), when_.get(Calendar.MONTH), when_.get(Calendar.DAY_OF_MONTH)).show()
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        col.addView(AppUi.solid(this, "এই সময়ে চালাও") {
+        col.addView(AppUi.solid(this, "Run at this time") {
             val g = goal.text.toString().trim(); if (g.isEmpty()) return@solid
             if (when_.timeInMillis <= System.currentTimeMillis()) { Toast.makeText(this, "ভবিষ্যতের সময় দিন।", Toast.LENGTH_SHORT).show(); return@solid }
             TaskScheduler.schedule(this, g, when_.timeInMillis); Toast.makeText(this, "নির্ধারিত হয়েছে।", Toast.LENGTH_SHORT).show(); show()
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        col.addView(AppUi.toggle(this, "সারিতে থাকা সব কাজ সফল হলে তবেই এটি চলবে", dependOnLast) { _ -> dependOnLast = !dependOnLast; show() },
+        col.addView(AppUi.toggle(this, "Runs only after all queued tasks succeed", dependOnLast) { _ -> dependOnLast = !dependOnLast; show() },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        col.addView(AppUi.button(this, "সারিতে যোগ করো (একের পর এক চলবে)", Theme.G) {
+        col.addView(AppUi.button(this, "Add to queue (runs one after another)", Theme.G) {
             val g = goal.text.toString().trim(); if (g.isEmpty()) return@button
             val waitFor = TaskQueue.list(this).filter { it.optString("state") == "WAITING" }.map { it.optString("id") }.joinToString(",")
             TaskQueue.add(this, g, if (dependOnLast) waitFor else ""); Toast.makeText(this, "সারিতে যোগ হয়েছে।", Toast.LENGTH_SHORT).show(); show()

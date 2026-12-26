@@ -26,7 +26,7 @@ class ServerSettingsActivity : Activity() {
         ai.setText(Profiles.prefs(this).getString("server_ai", "") ?: "")
         col.addView(TextView(this).apply { text = "AI সার্ভার (ঐচ্ছিক)"; textSize = 13f; setTextColor(Theme.C); setPadding(0, dp(12), 0, dp(4)) })
         col.addView(ai, LinearLayout.LayoutParams(-1, -2))
-        col.addView(AppUi.solid(this, "সেভ করো") {
+        col.addView(AppUi.solid(this, "Save") {
             val a = auth.text.toString().trim().trimEnd('/')
             if (a.isNotEmpty() && !a.startsWith("https://")) { Toast.makeText(this, "https:// দিয়ে শুরু হতে হবে", Toast.LENGTH_LONG).show(); return@solid }
             Profiles.prefs(this).edit().putString("server_auth_base", a).putString("server_ai", ai.text.toString().trim().trimEnd('/')).apply()

@@ -52,7 +52,7 @@ object PermissionEngine {
         val t = targetLabel.lowercase()
         val money = listOf("pay", "buy", "checkout", "purchase", "bkash", "nagad", "rocket", "transfer", "send money", "কিনুন", "পেমেন্ট", "টাকা", "কেনা")
         val security = listOf("password", "otp", "pin", "passcode", "পাসওয়ার্ড", "ওটিপি", "পিন", "permission", "allow")
-        val change = listOf("send", "submit", "delete", "remove", "call", "post", "save", "confirm", "পাঠাও", "পাঠান", "মুছ", "কল", "জমা", "সেভ")
+        val change = listOf("send", "submit", "delete", "remove", "call", "post", "save", "confirm", "Send", "Send", "মুছ", "কল", "জমা", "সেভ")
         return when {
             money.any { t.contains(it) } -> "MONEY"
             security.any { t.contains(it) } -> "SECURITY"

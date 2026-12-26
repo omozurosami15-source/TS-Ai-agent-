@@ -24,7 +24,7 @@ class PasswordCheckActivity : Activity() {
             setTextColor(Theme.TX); setHintTextColor(Theme.DIM); setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@PasswordCheckActivity, radius = 16) }
         col.addView(pw, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         result = TextView(this).apply { textSize = 14f; setTextColor(Theme.TX); setPadding(dp(14), dp(12), dp(14), dp(12)); setLineSpacing(0f, 1.3f); background = AppUi.card(this@PasswordCheckActivity, radius = 16) }
-        col.addView(AppUi.solid(this, "শক্তি দেখাও") { result.text = check(pw.text.toString()) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        col.addView(AppUi.solid(this, "Show power") { result.text = check(pw.text.toString()) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         col.addView(result, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
     }
 

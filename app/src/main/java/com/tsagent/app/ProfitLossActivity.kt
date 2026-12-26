@@ -41,7 +41,7 @@ class ProfitLossActivity : Activity() {
             val amt = EditText(this).apply { hint = "টাকা"; inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL; setTextColor(Theme.TX); setHintTextColor(Theme.DIM); setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@ProfitLossActivity, radius = 16) }
             col.addView(what, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
             col.addView(amt, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-            col.addView(AppUi.solid(this, "$label যোগ করো") {
+            col.addView(AppUi.solid(this, "Add $label") {
                 val n = what.text.toString().trim(); val a = amt.text.toString().toDoubleOrNull() ?: return@solid
                 if (n.isEmpty()) return@solid
                 val arr = list(key); arr.put(JSONObject().put("n", n).put("a", a)); save(key, arr); show()

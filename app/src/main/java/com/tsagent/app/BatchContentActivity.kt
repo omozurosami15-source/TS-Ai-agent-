@@ -46,9 +46,9 @@ class BatchContentActivity : Activity() {
         col.addView(AppUi.header(this, "ব্যাচ কনটেন্ট", "একসাথে ১০টা বিষয় পর্যন্ত: স্ক্রিপ্ট, ক্যাপশন, চার্ট ও ভয়েস।", { finish() }))
         topics = EditText(this).apply { hint = "প্রতি লাইনে একটা বিষয় (সর্বোচ্চ ১০টি)"; minLines = 6; setTextColor(Theme.TX); setHintTextColor(Theme.DIM); setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@BatchContentActivity, radius = 16) }
         col.addView(topics, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        col.addView(AppUi.toggle(this, "চার্ট বানাও", withChart) { _ -> withChart = !withChart; draw() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        col.addView(AppUi.toggle(this, "ভয়েসও বানাও (OpenAI কী লাগবে)", withVoice) { _ -> withVoice = !withVoice; draw() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        col.addView(AppUi.solid(this, "ব্যাচ শুরু করো") { start() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        col.addView(AppUi.toggle(this, "Make chart", withChart) { _ -> withChart = !withChart; draw() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        col.addView(AppUi.toggle(this, "Also make voice (needs OpenAI key)", withVoice) { _ -> withVoice = !withVoice; draw() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        col.addView(AppUi.solid(this, "Start batch") { start() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         out = TextView(this).apply { textSize = 13f; setTextColor(Theme.TX); setTextIsSelectable(true); setLineSpacing(0f, 1.3f); setPadding(dp(12), dp(10), dp(12), dp(10)); background = AppUi.card(this@BatchContentActivity, radius = 14) }
         col.addView(out, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         col.addView(TextView(this).apply { text = "আগের ফল"; textSize = 15f; setTextColor(Theme.C); setPadding(0, dp(14), 0, dp(4)) })

@@ -72,7 +72,7 @@ class AppsHubActivity : Activity() {
             if (list.isEmpty()) return@Thread
             val token = try { SecretVault.decryptString(Profiles.prefs(this).getString("auth_token_enc", "").orEmpty()) } catch (e: Exception) { null }
             runOnUiThread {
-                publishedBox.addView(label("উপলব্ধ অ্যাপ"))
+                publishedBox.addView(label("Available apps"))
                 for (app in list) publishedBox.addView(PublishedApps.card(this, app, token, { dp(it) }), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
             }
         }.start()

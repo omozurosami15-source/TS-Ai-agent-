@@ -45,7 +45,7 @@ class InvoiceActivity : Activity() {
         col.addView(name, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         col.addView(qty, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         col.addView(price, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        col.addView(AppUi.solid(this, "লাইন যোগ করো") {
+        col.addView(AppUi.solid(this, "Add line") {
             val n = name.text.toString().trim(); val q = qty.text.toString().toDoubleOrNull() ?: return@solid; val p = price.text.toString().toDoubleOrNull() ?: return@solid
             if (n.isEmpty()) return@solid
             lines.add(Triple(n, q, p)); name.setText(""); qty.setText(""); price.setText(""); show()
@@ -57,7 +57,7 @@ class InvoiceActivity : Activity() {
             setOnLongClickListener { lines.removeAt(i); show(); true }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         col.addView(TextView(this).apply { text = "মোট: ৳ ${"%.0f".format(total)}"; textSize = 18f; setTextColor(Theme.G); setTypeface(typeface, android.graphics.Typeface.BOLD); setPadding(0, dp(12), 0, dp(4)) })
-        col.addView(AppUi.button(this, "ইনভয়েস শেয়ার করো", Theme.C) {
+        col.addView(AppUi.button(this, "Share invoice", Theme.C) {
             val text = buildString {
                 append("ইনভয়েস\nগ্রাহক: ${customer.text}\n")
                 for (l in lines) append("${l.first}: ${"%.0f".format(l.second)} × ${"%.0f".format(l.third)} = ${"%.0f".format(l.second * l.third)}\n")

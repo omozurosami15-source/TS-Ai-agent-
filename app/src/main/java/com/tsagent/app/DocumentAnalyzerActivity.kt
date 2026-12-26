@@ -29,12 +29,12 @@ class DocumentAnalyzerActivity : Activity() {
         col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(28)) }
         setContentView(ScrollView(this).apply { setBackgroundColor(Theme.BG); addView(col) })
         col.addView(AppUi.header(this, "AI Document Analyzer", "PDF-এর প্রথম ৩ পাতা AI দেখবে, আর আপনার প্রশ্নের উত্তর দেবে।", { finish() }))
-        col.addView(AppUi.button(this, "PDF বাছাই করো", Theme.C) {
+        col.addView(AppUi.button(this, "Choose PDF", Theme.C) {
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/pdf"), pick)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         question = EditText(this).apply { hint = "প্রশ্ন (যেমন এই নথির সারাংশ দাও)"; setTextColor(Theme.TX); setHintTextColor(Theme.DIM); minLines = 2; setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@DocumentAnalyzerActivity, radius = 16) }
         col.addView(question, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        col.addView(AppUi.solid(this, "উত্তর দাও") { ask() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        col.addView(AppUi.solid(this, "Reply") { ask() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         answer = TextView(this).apply { textSize = 14f; setTextColor(Theme.TX); setTextIsSelectable(true); setLineSpacing(0f, 1.35f); setPadding(0, dp(14), 0, 0) }
         col.addView(answer)
     }

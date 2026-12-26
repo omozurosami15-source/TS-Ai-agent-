@@ -14,11 +14,11 @@ object AppCatalog {
     const val PRICE = 500
 
     val categories = listOf(
-        "ai_agents" to "AI এজেন্ট",
-        "earn_business" to "আয় ও ব্যবসা",
-        "video_media" to "ভিডিও ও মিডিয়া",
-        "web_design" to "ওয়েব ও ডিজাইন",
-        "tools" to "টুলস"
+        "ai_agents" to "AI Agents",
+        "earn_business" to "Earn & Business",
+        "video_media" to "Video & Media",
+        "web_design" to "Web & Design",
+        "tools" to "Tools"
     )
 
     fun all(ctx: Context): List<JSONObject> {

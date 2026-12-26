@@ -35,9 +35,9 @@ class DocumentScannerActivity : Activity() {
     private fun show() {
         col.removeAllViews()
         col.addView(AppUi.header(this, "Document Scanner", "কাগজের প্রতিটা পাতার ছবি তুলুন, শেষে একটা PDF হবে।", { finish() }))
-        col.addView(AppUi.solid(this, "পাতা তোলো (ক্যামেরা)") { takePage() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        col.addView(AppUi.button(this, "PDF বানাও (${pages.size} পাতা)", Theme.C) { makePdf() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        col.addView(AppUi.button(this, "সব পাতা মুছুন", Theme.RED) { pages.clear(); show() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        col.addView(AppUi.solid(this, "Take page (camera)") { takePage() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        col.addView(AppUi.button(this, "Make PDF (${pages.size} pages)", Theme.C) { makePdf() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        col.addView(AppUi.button(this, "Delete all pages", Theme.RED) { pages.clear(); show() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         status = TextView(this).apply { textSize = 13f; setTextColor(Theme.DIM); setPadding(0, dp(12), 0, 0) }
         status.text = "এখন ${pages.size} টা পাতা আছে। নতুন পাতা যোগ করতে ক্যামেরা চাপুন।"
         col.addView(status)

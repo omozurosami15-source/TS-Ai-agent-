@@ -40,13 +40,13 @@ class ChartStudioActivity : Activity() {
         col.addView(AppUi.header(this, "AI চার্ট", "একটা বিষয় লিখুন: AI চার্টের তথ্য, চার্ট ও ভিডিওর স্ক্রিপ্ট বানাবে।", { finish() }))
         topic = EditText(this).apply { hint = "যেমন: ২০২৫ সালে বাংলাদেশে মোবাইল ব্যবহার বৃদ্ধি"; minLines = 2; setTextColor(Theme.TX); setHintTextColor(Theme.DIM); setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@ChartStudioActivity, radius = 16) }
         col.addView(topic, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        col.addView(AppUi.solid(this, "চার্ট ও স্ক্রিপ্ট বানাও") { build() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        col.addView(AppUi.solid(this, "Make chart and script") { build() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         chartView = ImageView(this).apply { adjustViewBounds = true }
         col.addView(chartView, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         out = TextView(this).apply { textSize = 13f; setTextColor(Theme.TX); setTextIsSelectable(true); setLineSpacing(0f, 1.3f); setPadding(dp(12), dp(10), dp(12), dp(10)); background = AppUi.card(this@ChartStudioActivity, radius = 14) }
         col.addView(out, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        col.addView(AppUi.button(this, "চার্ট ছবি সেভ করো", Theme.C) { saveChart() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        col.addView(AppUi.button(this, "স্ক্রিপ্ট দিয়ে ভয়েস বানাও", Theme.G) {
+        col.addView(AppUi.button(this, "Save chart image", Theme.C) { saveChart() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        col.addView(AppUi.button(this, "Make voice from script", Theme.G) {
             if (script.isBlank()) Toast.makeText(this, "আগে চার্ট ও স্ক্রিপ্ট বানান", Toast.LENGTH_SHORT).show()
             else startActivity(Intent(this, VoiceStudioActivity::class.java).putExtra("prefill", script))
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })

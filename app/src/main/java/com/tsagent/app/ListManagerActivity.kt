@@ -56,7 +56,7 @@ open class ListManagerActivity : Activity() {
             background = AppUi.card(this@ListManagerActivity, radius = 16) }
         col.addView(name, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         col.addView(note, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        col.addView(AppUi.solid(this, "যোগ করো") {
+        col.addView(AppUi.solid(this, "Add") {
             val n = name.text.toString().trim(); val t = note.text.toString().trim()
             if (n.isEmpty()) return@solid
             val a = items(); a.put(JSONObject().put("n", n).put("t", t)); save(a); name.setText(""); note.setText(""); show()

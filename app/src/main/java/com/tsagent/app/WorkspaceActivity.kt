@@ -18,7 +18,7 @@ class WorkspaceActivity : Activity() {
         col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(28)) }
         setContentView(ScrollView(this).apply { setBackgroundColor(Theme.BG); addView(col) })
         col.addView(AppUi.header(this, "TS AGENT · AI Workspace", "কাজ বেছে নিন, অথবা MISS SARA-কে সরাসরি লিখুন।", { finish() }))
-        col.addView(AppUi.button(this, "হোম ড্যাশবোর্ড", Theme.G) { startActivity(Intent(this, DashboardHomeActivity::class.java)) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        col.addView(AppUi.button(this, "Home dashboard", Theme.G) { startActivity(Intent(this, DashboardHomeActivity::class.java)) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         col.addView(AppUi.solid(this, "Ask MISS SARA") { startActivity(Intent(this, ChatPageActivity::class.java)) },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         group("AI Agents", listOf(
@@ -34,6 +34,9 @@ class WorkspaceActivity : Activity() {
             "AI Memory" to { startActivity(Intent(this, MemoryActivity::class.java)) },
             "Analytics" to { startActivity(Intent(this, AgentDashboardActivity::class.java)) },
             "Agent Activity" to { startActivity(Intent(this, TaskMonitorActivity::class.java)) }
+        ))
+        group("Language", listOf(
+            "Language" to { Lang.set(this, !Lang.isBangla(this)); recreate() }
         ))
         group("Connect", listOf(
             "কানেক্টর (সব সেবা)" to { startActivity(Intent(this, ConnectorsActivity::class.java)) }
@@ -55,7 +58,7 @@ class WorkspaceActivity : Activity() {
 
     /** Icon from the app's icon sheet for each workspace item. */
     private val iconFor = mapOf(
-        "Ask MISS SARA" to "ui_chat.png", "হোম ড্যাশবোর্ড" to "ui_menu.png",
+        "Ask MISS SARA" to "ui_chat.png", "Home dashboard" to "ui_menu.png",
         "Computer Use" to "ui_phone.png", "Developer" to "ui_doc.png", "Web Research" to "ui_search.png",
         "Business" to "ui_growth.png", "Content Creator" to "ui_photo.png", "File Manager" to "ui_folder.png",
         "Phone Agent" to "ui_phone.png", "Automation" to "ui_history.png", "Multi-Agent" to "ui_people.png",
@@ -72,7 +75,7 @@ class WorkspaceActivity : Activity() {
                 addView(android.widget.ImageView(this@WorkspaceActivity).apply { setImageBitmap(bmp) }, LinearLayout.LayoutParams(dp(30), dp(30)).apply { rightMargin = dp(12) })
             } catch (e: Exception) { }
         }
-        addView(TextView(this@WorkspaceActivity).apply { text = label; textSize = 15f; setTextColor(Theme.TX) }, LinearLayout.LayoutParams(0, -2, 1f))
+        addView(TextView(this@WorkspaceActivity).apply { text = Lang.t(this@WorkspaceActivity, label); textSize = 15f; setTextColor(Theme.TX) }, LinearLayout.LayoutParams(0, -2, 1f))
         setOnClickListener { action() }
     }
 

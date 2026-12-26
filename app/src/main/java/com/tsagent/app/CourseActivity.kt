@@ -14,7 +14,7 @@ import org.json.JSONObject
 
 /**
  * Learning course: three choices (device, hours a day, material), then the course plan.
- * "আমার কোর্স শুরু করো" saves the daily routine as tasks in the Task List.
+ * "Start my course" saves the daily routine as tasks in the Task List.
  */
 class CourseActivity : Activity() {
     private lateinit var col: LinearLayout
@@ -50,7 +50,7 @@ class CourseActivity : Activity() {
                 }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
             }
         }
-        col.addView(AppUi.solid(this, "আমার কোর্স শুরু করো") { startCourse() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) })
+        col.addView(AppUi.solid(this, "Start my course") { startCourse() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) })
         if (started) showPlan()
     }
 
@@ -135,7 +135,7 @@ class CourseActivity : Activity() {
                 }
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
         }
-        col.addView(AppUi.button(this, "এই স্কিল AI দিয়ে বোঝো", Theme.C) {
+        col.addView(AppUi.button(this, "Explain this skill with AI", Theme.C) {
             startActivity(android.content.Intent(this, ChatPageActivity::class.java).putExtra("prefill", "${skill.name} শেখাও, এই ধাপগুলো ধরে ধাপে ধাপে, সহজ বাংলায়: ${skill.steps.joinToString("; ")}"))
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         // the first examples: a HTML page and a Flutter screen, shown as code to copy
@@ -183,7 +183,7 @@ class CourseActivity : Activity() {
                 text = "ধাপ ${i + 1}:  $st"; textSize = 13f; setTextColor(Theme.TX); setPadding(dp(12), dp(8), dp(12), dp(8))
                 background = GradientDrawable().apply { setColor(Theme.PANEL); setStroke(dp(1), Theme.G); cornerRadius = dp(12).toFloat() }
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) }) }
-            col.addView(AppUi.button(this, "এই প্রজেক্ট AI দিয়ে ধাপে ধাপে বোঝো", Theme.C) {
+            col.addView(AppUi.button(this, "Explain this project step by step with AI", Theme.C) {
                 startActivity(android.content.Intent(this, ChatPageActivity::class.java).putExtra("prefill", "$title প্রজেক্টটা ধাপে ধাপে, সহজ বাংলায় বুঝিয়ে দাও।"))
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         }

@@ -35,10 +35,10 @@ class PdfToolsActivity : Activity() {
         col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(28)) }
         setContentView(ScrollView(this).apply { setBackgroundColor(Theme.BG); addView(col) })
         col.addView(AppUi.header(this, "PDF Tools", "ছবি থেকে PDF বানান, অথবা PDF-এর প্রথম পাতা দেখুন। ফোনেই হয়।", { finish() }))
-        col.addView(AppUi.solid(this, "ছবি বেছে PDF বানাও") {
+        col.addView(AppUi.solid(this, "Make PDF from chosen photos") {
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), pickPhotos)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        col.addView(AppUi.button(this, "PDF খুলে প্রথম পাতা দেখো", Theme.C) {
+        col.addView(AppUi.button(this, "Open PDF and see the first page", Theme.C) {
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/pdf"), pickPdf)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         status = TextView(this).apply { textSize = 13f; setTextColor(Theme.DIM); setPadding(0, dp(12), 0, dp(8)) }

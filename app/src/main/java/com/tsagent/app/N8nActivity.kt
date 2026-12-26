@@ -31,14 +31,14 @@ class N8nActivity : Activity() {
         val secret = field("গোপন কী (ঐচ্ছিক, n8n-এ একই মান দিন)")
         col.addView(url, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         col.addView(secret, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        col.addView(AppUi.button(this, "সেভ করো", Theme.C) {
+        col.addView(AppUi.button(this, "Save", Theme.C) {
             N8nBridge.save(this, url.text.toString(), secret.text.toString()); Toast.makeText(this, "সেভ হয়েছে", Toast.LENGTH_SHORT).show()
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         out = TextView(this).apply { textSize = 13f; setTextColor(Theme.TX); setTextIsSelectable(true); setLineSpacing(0f, 1.3f); setPadding(dp(12), dp(10), dp(12), dp(10)); background = AppUi.card(this@N8nActivity, radius = 14) }
-        col.addView(AppUi.button(this, "পরীক্ষা করো (test)", Theme.G) { run("test", "connection check") }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        col.addView(AppUi.button(this, "Test", Theme.G) { run("test", "connection check") }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         val task = field("n8n-কে কী করতে বলবেন (যেমন: আজকের অর্ডারের সারসংক্ষেপ টেলিগ্রামে পাঠাও)", 3)
         col.addView(task, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
-        col.addView(AppUi.solid(this, "কাজ পাঠাও") { run("task", task.text.toString()) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        col.addView(AppUi.solid(this, "Send task") { run("task", task.text.toString()) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         col.addView(out, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
     }
 

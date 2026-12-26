@@ -29,7 +29,7 @@ class ApiGuideActivity : Activity() {
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         }
         text("ধাপ ২: কী বসান", "TS Agent-এ কী বসাতে: সেটিংস খুলুন, তারপর AI কী-এর ঘরে কপি করা কী বসিয়ে সেভ করুন। অথবা নিচের বোতামে সরাসরি সেটিংস খুলুন।")
-        col.addView(AppUi.solid(this, "সেটিংস খুলে কী বসাও") {
+        col.addView(AppUi.solid(this, "Open settings and add the key") {
             startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("open_settings", true))
             finish()
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })

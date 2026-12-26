@@ -62,10 +62,10 @@ class TaskMonitorActivity : Activity() {
             if (ev != null) for (i in maxOf(0, ev.length() - 6) until ev.length()) card.addView(TextView(this).apply {
                 text = "• " + ev.getJSONObject(i).optString("text"); textSize = 12f; setTextColor(Theme.DIM); setPadding(0, dp(2), 0, 0)
             })
-            card.addView(AppUi.button(this, "চূড়ান্ত রিপোর্ট", Theme.C) {
+            card.addView(AppUi.button(this, "Final report", Theme.C) {
                 android.app.AlertDialog.Builder(this, R.style.NeonDialog).setTitle("রিপোর্ট").setMessage(TaskEngine.finalReport(t)).setPositiveButton("বন্ধ", null).show()
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-            if (state == "RUNNING" || state == "WAITING_APPROVAL" || state == "PLANNING") card.addView(AppUi.button(this, "এই কাজ বাতিল করো", Theme.RED) {
+            if (state == "RUNNING" || state == "WAITING_APPROVAL" || state == "PLANNING") card.addView(AppUi.button(this, "Cancel this task", Theme.RED) {
                 Agent.stopAll(this); show()
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
             col.addView(card, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })

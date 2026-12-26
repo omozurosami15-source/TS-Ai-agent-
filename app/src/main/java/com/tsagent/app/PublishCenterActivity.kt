@@ -39,8 +39,8 @@ class PublishCenterActivity : Activity() {
         val chan = field("টেলিগ্রাম চ্যানেল (@username বা -100... আইডি)")
         chan.setText(TelegramBotChannel.channel(this))
         col.addView(chan, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
-        col.addView(AppUi.button(this, "চ্যানেল সেভ করো", Theme.C) { TelegramBotChannel.saveChannel(this, chan.text.toString()); Toast.makeText(this, "সেভ হয়েছে", Toast.LENGTH_SHORT).show() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
-        col.addView(AppUi.solid(this, "পোস্ট যোগ করো (খসড়া)") {
+        col.addView(AppUi.button(this, "Save channel", Theme.C) { TelegramBotChannel.saveChannel(this, chan.text.toString()); Toast.makeText(this, "সেভ হয়েছে", Toast.LENGTH_SHORT).show() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+        col.addView(AppUi.solid(this, "Add post (draft)") {
             if (title.text.isBlank()) Toast.makeText(this, "শিরোনাম লিখুন", Toast.LENGTH_SHORT).show()
             else { PublishCenter.add(this, title.text.toString(), desc.text.toString(), tags.text.toString()); draw() }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
@@ -55,8 +55,8 @@ class PublishCenterActivity : Activity() {
                 text = pf.uppercase() + ": " + (if (PublishCenter.canPublish(p, false)) "প্রকাশ করা যাবে" else if (approved) "সংযোগ ও API অনুমোদন দরকার" else "অনুমোদনের অপেক্ষায়")
                 textSize = 12f; setTextColor(Theme.DIM)
             })
-            if (!approved) box.addView(AppUi.button(this, "অনুমোদন দিচ্ছি", Theme.G) { PublishCenter.approve(this, p.optString("id")); draw() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-            if (approved) box.addView(AppUi.button(this, "টেলিগ্রাম চ্যানেলে পোস্ট করো", Theme.G) {
+            if (!approved) box.addView(AppUi.button(this, "Approve", Theme.G) { PublishCenter.approve(this, p.optString("id")); draw() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+            if (approved) box.addView(AppUi.button(this, "Post to Telegram channel", Theme.G) {
                 val pkg = PublishCenter.packageFor(p, "telegram")
                 Thread {
                     val err = TelegramBotChannel.send(this, pkg)
@@ -66,7 +66,7 @@ class PublishCenterActivity : Activity() {
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
             val res = try { JSONObject(p.optString("results", "{}")) } catch (e: Exception) { JSONObject() }
             if (res.length() > 0) box.addView(TextView(this).apply { text = "ফল: " + res.keys().asSequence().joinToString("; ") { k -> k + " → " + res.optString(k) }; textSize = 12f; setTextColor(Theme.DIM) })
-            box.addView(AppUi.button(this, "মুছো", Theme.RED) { PublishCenter.remove(this, p.optString("id")); draw() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+            box.addView(AppUi.button(this, "Delete", Theme.RED) { PublishCenter.remove(this, p.optString("id")); draw() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
             col.addView(box, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         }
     }

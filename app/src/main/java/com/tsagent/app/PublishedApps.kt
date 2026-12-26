@@ -66,7 +66,7 @@ object PublishedApps {
             fun pill(label: String, action: () -> Unit) = addPill(btns, label, dp, action)
             val canOpen = app.optBoolean("can_open") || app.optBoolean("web")
             val canDownload = app.optBoolean("can_download") || app.optString("apk").isNotBlank()
-            if (canOpen) pill("খুলুন") {
+            if (canOpen) pill("Open") {
                 val target = fullUrl(app.optString("open"))
                 // the login is sent only to our own server, never to another website
                 val safeToken = if (target.startsWith(base())) token ?: "" else ""

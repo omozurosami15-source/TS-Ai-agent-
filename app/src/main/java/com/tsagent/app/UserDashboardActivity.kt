@@ -68,9 +68,9 @@ class UserDashboardActivity : Activity() {
         }
 
         col.addView(TextView(this).apply { text = "সহায়তা ও AI সহকারী"; textSize = 15f; setTextColor(Theme.C); setTypeface(typeface, android.graphics.Typeface.BOLD); setPadding(0, dp(14), 0, dp(4)) })
-        col.addView(AppUi.button(this, "AI সহকারীকে জিজ্ঞেস করুন", Theme.C) { startActivity(Intent(this, ChatPageActivity::class.java)) },
+        col.addView(AppUi.button(this, "Ask the AI assistant", Theme.C) { startActivity(Intent(this, ChatPageActivity::class.java)) },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
-        col.addView(AppUi.button(this, "অ্যাপ স্টোর", Theme.G) { startActivity(Intent(this, StoreActivity::class.java)) },
+        col.addView(AppUi.button(this, "App store", Theme.G) { startActivity(Intent(this, StoreActivity::class.java)) },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
         col.addView(TextView(this).apply { text = "পেমেন্ট, রিফান্ড বা সমস্যার জন্য অ্যাডমিনকে লিখুন। টাকা ও অ্যাক্সেসের সিদ্ধান্ত অ্যাডমিন দেয়।"; textSize = 12f; setTextColor(Theme.DIM); setPadding(0, dp(8), 0, 0) })
     }

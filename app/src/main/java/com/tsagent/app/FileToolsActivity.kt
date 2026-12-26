@@ -25,10 +25,10 @@ class FileToolsActivity : Activity() {
         col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(28)) }
         setContentView(ScrollView(this).apply { setBackgroundColor(Theme.BG); addView(col) })
         col.addView(AppUi.header(this, "ফাইল সরঞ্জাম", "ZIP খুলুন, অথবা একাধিক ফাইল দিয়ে একই ফাইল খুঁজুন।", { finish() }))
-        col.addView(AppUi.solid(this, "ZIP খোলো") {
+        col.addView(AppUi.solid(this, "Open ZIP") {
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip"), pickZip)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        col.addView(AppUi.button(this, "ডুপ্লিকেট ফাইল খোঁজো (একাধিক বাছাই)", Theme.C) {
+        col.addView(AppUi.button(this, "Find duplicate files (several selected)", Theme.C) {
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), pickFiles)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         out = TextView(this).apply { textSize = 14f; setTextColor(Theme.TX); setTextIsSelectable(true); setLineSpacing(0f, 1.35f); setPadding(dp(12), dp(12), dp(12), dp(12)); background = AppUi.card(this@FileToolsActivity, radius = 14) }

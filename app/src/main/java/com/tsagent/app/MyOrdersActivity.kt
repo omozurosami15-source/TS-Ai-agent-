@@ -63,10 +63,10 @@ class MyOrdersActivity : Activity() {
             box.addView(TextView(this).apply { text = names[o.optString("app_id")] ?: o.optString("app_id"); textSize = 15f; setTextColor(Theme.TX); setTypeface(typeface, android.graphics.Typeface.BOLD) })
             box.addView(TextView(this).apply { text = "অর্ডার ${o.optInt("id")} · মূল্য ${o.optString("price")} টাকা · " + fmt.format(Date(o.optLong("created") * 1000)); textSize = 12f; setTextColor(Theme.DIM) })
             box.addView(TextView(this).apply { text = label; textSize = 13f; setTextColor(if (status == "approved") Theme.G else Theme.TX); setPadding(0, dp(4), 0, 0) })
-            if (status == "pending") box.addView(AppUi.button(this, "পেমেন্ট পেজ খুলুন", Theme.G) { payAgain(o.optString("app_id")) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+            if (status == "pending") box.addView(AppUi.button(this, "Open payment page", Theme.G) { payAgain(o.optString("app_id")) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
             col.addView(box, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         }
-        col.addView(AppUi.button(this, "সব অ্যাপ (অ্যাপ লিস্ট)", Theme.C) { startActivity(Intent(this, AppCatalogActivity::class.java)) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        col.addView(AppUi.button(this, "All apps (app list)", Theme.C) { startActivity(Intent(this, AppCatalogActivity::class.java)) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
     }
 
     /** Asks the server for the payment page of this app's open order, then opens it. */

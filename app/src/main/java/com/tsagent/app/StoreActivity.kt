@@ -26,7 +26,7 @@ class StoreActivity : Activity() {
         super.onCreate(savedInstanceState)
         col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(28)) }
         setContentView(ScrollView(this).apply { setBackgroundColor(Theme.BG); addView(col) })
-        col.addView(AppUi.header(this, "অ্যাপ স্টোর", "সব অ্যাপ এক জায়গায়। পেইড অ্যাপ অনুমোদনের পর চালু হবে।", { finish() }))
+        col.addView(AppUi.header(this, "App store", "সব অ্যাপ এক জায়গায়। পেইড অ্যাপ অনুমোদনের পর চালু হবে।", { finish() }))
         Thread {
             val list = PublishedApps.fetch()
             main.post { render(list) }
@@ -44,11 +44,11 @@ class StoreActivity : Activity() {
                 textSize = 14f; setTextColor(Theme.TX); setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@StoreActivity, radius = 16)
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
             col.addView(PublishedApps.card(this, app, token(), { dp(it) }), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
-            if (price > 0) col.addView(AppUi.button(this, "কিনুন (অর্ডার তৈরি)", Theme.G) { buy(app.optString("id")) },
+            if (price > 0) col.addView(AppUi.button(this, "Buy (create order)", Theme.G) { buy(app.optString("id")) },
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
         }
-        col.addView(AppUi.button(this, "অ্যাপ লিস্ট (ক্যাটাগরি অনুযায়ী)", Theme.G) { startActivity(Intent(this, AppCatalogActivity::class.java)) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
-        col.addView(AppUi.button(this, "আমার অর্ডার দেখুন", Theme.C) { startActivity(Intent(this, MyOrdersActivity::class.java)) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
+        col.addView(AppUi.button(this, "App list (by category)", Theme.G) { startActivity(Intent(this, AppCatalogActivity::class.java)) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
+        col.addView(AppUi.button(this, "View my orders", Theme.C) { startActivity(Intent(this, MyOrdersActivity::class.java)) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
     }
 
     private fun buy(appId: String) {

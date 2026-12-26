@@ -31,7 +31,7 @@ class BrowserSandboxActivity : Activity() {
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8), dp(8), dp(8), dp(8)); setBackgroundColor(Theme.BG) }
         addr = EditText(this).apply { hint = "https://... (শুধু অনুমোদিত সাইট)"; setTextColor(Theme.TX); setHintTextColor(Theme.DIM); setPadding(dp(12), dp(10), dp(12), dp(10)); background = AppUi.card(this@BrowserSandboxActivity, radius = 14) }
         root.addView(addr, LinearLayout.LayoutParams(-1, -2))
-        root.addView(AppUi.button(this, "খুলুন", Theme.G) { go(addr.text.toString().trim()) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        root.addView(AppUi.button(this, "Open", Theme.G) { go(addr.text.toString().trim()) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         web = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = false
@@ -48,7 +48,7 @@ class BrowserSandboxActivity : Activity() {
             }
         }
         root.addView(FrameLayout(this).apply { addView(web, FrameLayout.LayoutParams(-1, dp(360))) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        root.addView(AppUi.button(this, "পাতার লেখা পড়ো", Theme.C) {
+        root.addView(AppUi.button(this, "Read page text", Theme.C) {
             web.evaluateJavascript("(function(){return document.body ? document.body.innerText.slice(0,4000) : ''})()") { s ->
                 out.text = (s ?: "").trim('"').replace("\\n", "\n")
             }

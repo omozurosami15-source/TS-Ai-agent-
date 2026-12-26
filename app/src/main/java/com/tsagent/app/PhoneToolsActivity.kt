@@ -25,7 +25,7 @@ class PhoneToolsActivity : Activity() {
 
         val app = field("অ্যাপের নাম (যেমন WhatsApp)")
         col.addView(app, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        col.addView(AppUi.button(this, "অ্যাপ খোঁজো / খোলো", Theme.C) {
+        col.addView(AppUi.button(this, "Find / open app", Theme.C) {
             val list = PhoneToolsC.findApps(this, app.text.toString())
             if (list.size == 1 && app.text.isNotBlank()) {
                 packageManager.getLaunchIntentForPackage(list[0].second)?.let { startActivity(it) }
@@ -35,7 +35,7 @@ class PhoneToolsActivity : Activity() {
 
         val secs = field("টাইমার (সেকেন্ড, যেমন 300)")
         col.addView(secs, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        col.addView(AppUi.button(this, "টাইমার সেট করো (ঘড়ি অ্যাপে খুলবে)", Theme.C) {
+        col.addView(AppUi.button(this, "Set timer (opens the clock app)", Theme.C) {
             val s = secs.text.toString().toIntOrNull()
             if (s == null) Toast.makeText(this, "সেকেন্ড লিখুন", Toast.LENGTH_SHORT).show()
             else startActivity(PhoneToolsC.timerIntent(s, "TS Agent"))
@@ -46,7 +46,7 @@ class PhoneToolsActivity : Activity() {
         val time = field("সময় (HH:MM, যেমন 09:00)")
         col.addView(goal, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
         col.addView(time, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        col.addView(AppUi.solid(this, "রুটিন যোগ করো") {
+        col.addView(AppUi.solid(this, "Add routine") {
             val m = Regex("(\\d{1,2}):(\\d{2})").find(time.text.toString().trim())
             if (goal.text.isBlank() || m == null) Toast.makeText(this, "কাজ ও সময় (HH:MM) দিন", Toast.LENGTH_SHORT).show()
             else { PhoneToolsC.addRoutine(this, goal.text.toString().trim(), m.groupValues[1].toInt().coerceIn(0, 23), m.groupValues[2].toInt().coerceIn(0, 59)); show() }

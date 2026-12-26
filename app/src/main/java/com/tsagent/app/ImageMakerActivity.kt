@@ -39,12 +39,12 @@ class ImageMakerActivity : Activity() {
         for ((k, label) in listOf("app_logo" to "অ্যাপ লোগো", "poster" to "পোস্টার", "thumbnail" to "থাম্বনেইল", "icon_set" to "আইকন সেট")) styles.addView(AppUi.pill(this, label, style == k) { style = k; recreate() },
             LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(2), dp(8), dp(2), 0) })
         col.addView(styles, LinearLayout.LayoutParams(-1, -2))
-        col.addView(AppUi.solid(this, "ছবি বানাও") { make() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        col.addView(AppUi.solid(this, "Make image") { make() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         status = TextView(this).apply { textSize = 13f; setTextColor(Theme.DIM); setPadding(0, dp(12), 0, dp(8)) }
         col.addView(status)
         preview = ImageView(this).apply { adjustViewBounds = true; scaleType = ImageView.ScaleType.FIT_CENTER }
         col.addView(preview, LinearLayout.LayoutParams(-1, -2))
-        col.addView(AppUi.button(this, "PNG হিসেবে সেভ করো", Theme.C) {
+        col.addView(AppUi.button(this, "Save as PNG", Theme.C) {
             val b = last ?: run { status.text = "আগে একটা ছবি বানাও।"; return@button }
             val bos = ByteArrayOutputStream(); b.compress(Bitmap.CompressFormat.PNG, 100, bos)
             FileOut.save(this, "image-${System.currentTimeMillis() / 1000}.png", bos.toByteArray())

@@ -37,7 +37,7 @@ open class BusinessListActivity : Activity() {
             if (numeric) inputType = android.text.InputType.TYPE_CLASS_NUMBER }
         col.addView(name, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         col.addView(note, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        col.addView(AppUi.solid(this, "যোগ করো") {
+        col.addView(AppUi.solid(this, "Add") {
             val n = name.text.toString().trim(); if (n.isEmpty()) return@solid
             val a = items(); a.put(JSONObject().put("n", n).put("t", note.text.toString().trim())); save(a); show()
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })

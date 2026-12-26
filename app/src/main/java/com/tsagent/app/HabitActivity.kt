@@ -44,7 +44,7 @@ class HabitActivity : Activity() {
         col.addView(AppUi.header(this, "Habit Tracker", "প্রতিদিনের অভ্যাস। আজকে টিক দিন, ধারা (streak) দেখুন।", { finish() }))
         val name = EditText(this).apply { hint = "নতুন অভ্যাস (যেমন ৩০ মিনিট পড়া)"; setTextColor(Theme.TX); setHintTextColor(Theme.DIM); setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@HabitActivity, radius = 16) }
         col.addView(name, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        col.addView(AppUi.solid(this, "যোগ করো") {
+        col.addView(AppUi.solid(this, "Add") {
             val n = name.text.toString().trim(); if (n.isEmpty()) return@solid
             val a = habits(); a.put(JSONObject().put("n", n).put("d", JSONArray())); save(a); show()
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })

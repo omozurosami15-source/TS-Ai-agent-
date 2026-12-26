@@ -31,10 +31,10 @@ class ContentPipelineActivity : Activity() {
         col.addView(AppUi.header(this, "কনটেন্ট পাইপলাইন", "বিষয় লিখুন: গবেষক, লেখক, এডিটর ও ভয়েস ধাপে ধাপে কাজ করবে।", { finish() }))
         topic = EditText(this).apply { hint = "যেমন: এআই এজেন্ট দিয়ে সোশ্যাল মিডিয়া কনটেন্ট"; minLines = 2; setTextColor(Theme.TX); setHintTextColor(Theme.DIM); setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@ContentPipelineActivity, radius = 16) }
         col.addView(topic, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        col.addView(AppUi.solid(this, "ধাপগুলো চালাও") { run() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        col.addView(AppUi.solid(this, "Run the steps") { run() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         out = TextView(this).apply { textSize = 13f; setTextColor(Theme.TX); setTextIsSelectable(true); setLineSpacing(0f, 1.3f); setPadding(dp(12), dp(10), dp(12), dp(10)); background = AppUi.card(this@ContentPipelineActivity, radius = 14) }
         col.addView(out, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        col.addView(AppUi.button(this, "স্ক্রিপ্ট দিয়ে ভয়েস বানাও", Theme.G) {
+        col.addView(AppUi.button(this, "Make voice from script", Theme.G) {
             if (script.isBlank()) Toast.makeText(this, "আগে ধাপগুলো চালান", Toast.LENGTH_SHORT).show()
             else startActivity(Intent(this, VoiceStudioActivity::class.java).putExtra("prefill", script))
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })

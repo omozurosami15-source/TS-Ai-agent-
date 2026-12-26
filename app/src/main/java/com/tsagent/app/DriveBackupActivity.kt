@@ -39,7 +39,7 @@ class DriveBackupActivity : Activity() {
                 startActivityForResult(GoogleSignIn.getClient(this, DriveBackup.signInOptions()).signInIntent, 401)
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         } else {
-            col.addView(AppUi.toggle(this, "শুধু বর্তমান প্রোফাইল ব্যাকআপ", Profiles.prefs(this).getBoolean("drive_current_only", false)) { next ->
+            col.addView(AppUi.toggle(this, "Back up current profile only", Profiles.prefs(this).getBoolean("drive_current_only", false)) { next ->
                 Profiles.prefs(this).edit().putBoolean("drive_current_only", next).apply(); show()
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
             col.addView(AppUi.button(this, "BACK UP TO DRIVE", Theme.G) { askPass(true) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })

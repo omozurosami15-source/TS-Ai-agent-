@@ -34,7 +34,7 @@ class SocialToolsActivity : Activity() {
         col.addView(row2, LinearLayout.LayoutParams(-1, -2))
         topic = EditText(this).apply { hint = "বিষয় বা ভিডিওর কথা লিখুন"; setTextColor(Theme.TX); setHintTextColor(Theme.DIM); minLines = 3; setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@SocialToolsActivity, radius = 16) }
         col.addView(topic, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
-        col.addView(AppUi.solid(this, "লিখে দাও") { Thread { val r = write(); runOnUiThread { out.text = r } }.start(); out.text = "লেখা হচ্ছে..." },
+        col.addView(AppUi.solid(this, "Write it") { Thread { val r = write(); runOnUiThread { out.text = r } }.start(); out.text = "লেখা হচ্ছে..." },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         out = TextView(this).apply { textSize = 14f; setTextColor(Theme.TX); setTextIsSelectable(true); setLineSpacing(0f, 1.35f); setPadding(dp(12), dp(12), dp(12), dp(12)); background = AppUi.card(this@SocialToolsActivity, radius = 14) }
         col.addView(out, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })

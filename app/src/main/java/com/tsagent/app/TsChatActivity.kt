@@ -48,11 +48,11 @@ class TsChatActivity : Activity() {
         val text = field("মেসেজ লিখুন", "")
         col.addView(me); col.addView(to); col.addView(text)
         intent.getStringExtra("to")?.let { to.setText(it) }
-        col.addView(AppUi.button(this, "কন্টাক্ট", Theme.C) { startActivity(android.content.Intent(this, TsContactsActivity::class.java)) },
+        col.addView(AppUi.button(this, "Contacts", Theme.C) { startActivity(android.content.Intent(this, TsContactsActivity::class.java)) },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        col.addView(AppUi.button(this, "নোটিফিকেশন", Theme.G) { startActivity(android.content.Intent(this, TsNotificationsActivity::class.java)) },
+        col.addView(AppUi.button(this, "Notifications", Theme.G) { startActivity(android.content.Intent(this, TsNotificationsActivity::class.java)) },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        col.addView(AppUi.button(this, "পাঠান", Theme.G) {
+        col.addView(AppUi.button(this, "Send", Theme.G) {
             val from = me.text.toString().trim(); val target = to.text.toString().trim(); val body = text.text.toString().trim()
             if (from.isEmpty() || target.isEmpty() || body.isEmpty()) { note("নম্বর ও মেসেজ লিখুন।"); return@button }
             prefs().edit().putString("tschat_phone", from).apply()
@@ -62,7 +62,7 @@ class TsChatActivity : Activity() {
                 .addOnSuccessListener { text.setText(""); note("পাঠানো হয়েছে।") }
                 .addOnFailureListener { note("পাঠানো যায়নি: ${it.message ?: "ইন্টারনেট দেখুন"}") }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
-        col.addView(AppUi.button(this, "আমার মেসেজ দেখুন", Theme.C) { listenMine(from = me.text.toString().trim()) },
+        col.addView(AppUi.button(this, "View my messages", Theme.C) { listenMine(from = me.text.toString().trim()) },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         col.addView(list)

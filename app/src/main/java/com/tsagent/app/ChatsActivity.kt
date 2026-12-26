@@ -26,13 +26,13 @@ class ChatsActivity : Activity() {
         col.addView(AppUi.header(this, "সব চ্যাট", "পিন, ফোল্ডার, নাম বদল ও মোছা। সব চ্যাটে খোঁজা যায়।", { finish() }))
         val search = EditText(this).apply { hint = "সব চ্যাটে খোঁজো"; setTextColor(Theme.TX); setHintTextColor(Theme.DIM); setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@ChatsActivity, radius = 16) }
         col.addView(search, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        col.addView(AppUi.button(this, "খোঁজো", Theme.C) {
+        col.addView(AppUi.button(this, "Search", Theme.C) {
             val hits = ChatHistory.searchAll(this, search.text.toString())
             val res = if (hits.isEmpty()) "কিছু পাওয়া যায়নি।" else hits.joinToString("\n\n") { "[${it.first}] ${it.second}" }
             col.addView(TextView(this).apply { text = res; textSize = 13f; setTextColor(Theme.TX); setTextIsSelectable(true); setPadding(dp(12), dp(10), dp(12), dp(10)); background = AppUi.card(this@ChatsActivity, radius = 14) },
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        col.addView(AppUi.solid(this, "নতুন চ্যাট") { ChatHistory.newChat(this); startActivity(Intent(this, ChatPageActivity::class.java)); finish() },
+        col.addView(AppUi.solid(this, "New chat") { ChatHistory.newChat(this); startActivity(Intent(this, ChatPageActivity::class.java)); finish() },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         for (c in ChatHistory.ordered(this)) {
             val id = c.optString("id")
@@ -50,13 +50,13 @@ class ChatsActivity : Activity() {
     }
 
     private fun menu(id: String) {
-        val items = arrayOf("পিন / আনপিন", "নাম বদলাও", "ফোল্ডার দাও", "মোছো")
+        val items = arrayOf("পিন / আনপিন", "Rename", "ফোল্ডার দাও", "মোছো")
         AlertDialog.Builder(this, R.style.NeonDialog).setItems(items) { _, which ->
             when (which) {
                 0 -> ChatHistory.update(this, id) { it.put("pinned", !it.optBoolean("pinned")) }
                 1 -> rename(id)
                 2 -> folder(id)
-                3 -> AlertDialog.Builder(this, R.style.NeonDialog).setMessage("এই চ্যাটটি মুছবেন?").setPositiveButton("মুছো") { _, _ -> ChatHistory.delete(this, id) }.setNegativeButton("না", null).show()
+                3 -> AlertDialog.Builder(this, R.style.NeonDialog).setMessage("এই চ্যাটটি মুছবেন?").setPositiveButton("Delete") { _, _ -> ChatHistory.delete(this, id) }.setNegativeButton("না", null).show()
             }
             show()
         }.show()

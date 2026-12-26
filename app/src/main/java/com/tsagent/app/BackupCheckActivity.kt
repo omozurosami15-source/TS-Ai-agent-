@@ -20,7 +20,7 @@ class BackupCheckActivity : Activity() {
         col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(28)) }
         setContentView(ScrollView(this).apply { setBackgroundColor(Theme.BG); addView(col) })
         col.addView(AppUi.header(this, "ব্যাকআপ যাচাই", "একটা ব্যাকআপ বানিয়ে পড়ে দেখা হবে যে সেটি ঠিকভাবে খোলে। আপনার ডেটায় কিছু লেখা হয় না।", { finish() }))
-        col.addView(AppUi.solid(this, "যাচাই শুরু করো") { askPass() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        col.addView(AppUi.solid(this, "Start check") { askPass() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         out = TextView(this).apply { textSize = 14f; setTextColor(Theme.TX); setTextIsSelectable(true); setLineSpacing(0f, 1.3f); setPadding(dp(12), dp(12), dp(12), dp(12)); background = AppUi.card(this@BackupCheckActivity, radius = 14) }
         col.addView(out, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
     }

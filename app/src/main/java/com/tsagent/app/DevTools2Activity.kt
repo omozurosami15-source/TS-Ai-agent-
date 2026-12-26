@@ -22,12 +22,12 @@ class DevTools2Activity : Activity() {
         input = EditText(this).apply { hint = "এখানে কোড বা লেখা দিন"; minLines = 5; setTextColor(Theme.TX); setHintTextColor(Theme.DIM); setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@DevTools2Activity, radius = 16) }
         col.addView(input, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         out = TextView(this).apply { textSize = 13f; setTextColor(Theme.TX); setTextIsSelectable(true); setLineSpacing(0f, 1.3f); setPadding(dp(12), dp(10), dp(12), dp(10)); background = AppUi.card(this@DevTools2Activity, radius = 14) }
-        col.addView(AppUi.button(this, "XML সুন্দর করে সাজাও", Theme.C) { out.text = run { try { DevTools2.formatXml(input.text.toString()) } catch (e: Exception) { "XML ঠিক নয়: " + (e.message ?: "") } } }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        col.addView(AppUi.button(this, "Markdown থেকে HTML", Theme.C) { out.text = DevTools2.markdownToHtml(input.text.toString()) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        col.addView(AppUi.button(this, "SQL সাজাও", Theme.C) { out.text = DevTools2.formatSql(input.text.toString()) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        col.addView(AppUi.button(this, "CSS ছোট করো", Theme.G) { out.text = DevTools2.minify(input.text.toString(), css = true) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        col.addView(AppUi.button(this, "JS ছোট করো (সাবধানে, ফল যাচাই করুন)", Theme.G) { out.text = DevTools2.minify(input.text.toString(), css = false) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        col.addView(AppUi.button(this, "CSS গ্রেডিয়েন্ট (প্রথম দুটো রং, প্রথম লাইনে)", Theme.G) {
+        col.addView(AppUi.button(this, "Format XML", Theme.C) { out.text = run { try { DevTools2.formatXml(input.text.toString()) } catch (e: Exception) { "XML ঠিক নয়: " + (e.message ?: "") } } }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        col.addView(AppUi.button(this, "Markdown to HTML", Theme.C) { out.text = DevTools2.markdownToHtml(input.text.toString()) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        col.addView(AppUi.button(this, "Format SQL", Theme.C) { out.text = DevTools2.formatSql(input.text.toString()) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        col.addView(AppUi.button(this, "Minify CSS", Theme.G) { out.text = DevTools2.minify(input.text.toString(), css = true) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        col.addView(AppUi.button(this, "Minify JS (careful, check the result)", Theme.G) { out.text = DevTools2.minify(input.text.toString(), css = false) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        col.addView(AppUi.button(this, "CSS gradient (first two colours, first line)", Theme.G) {
             val parts = input.text.toString().trim().split(Regex("\\s+"))
             out.text = if (parts.size >= 2) DevTools2.cssGradient(parts[0], parts[1], "to right") else "দুটো রং লিখুন, যেমন #00ff9c #00e5ff"
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })

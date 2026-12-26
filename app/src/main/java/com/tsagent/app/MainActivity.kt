@@ -339,9 +339,10 @@ class MainActivity : Activity() {
         }
         header.addView(robotLogo, LinearLayout.LayoutParams(dp(68), dp(68)).apply { marginEnd = dp(10) })
         val titleCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        title.maxLines = 1; title.textSize = 22f
         titleCol.addView(title)
         titleCol.addView(TextView(this).apply {
-            text = "Your AI Assistant"; textSize = 12f; setTextColor(Theme.DIM); typeface = Typeface.DEFAULT; maxLines = 1
+            text = "Your AI Assistant ♥"; textSize = 12f; setTextColor(Theme.DIM); typeface = Typeface.DEFAULT; maxLines = 1
         })
         header.addView(titleCol, LinearLayout.LayoutParams(0, -2, 1f))
         val btnBox = LinearLayout(this).apply {
@@ -391,6 +392,7 @@ class MainActivity : Activity() {
         }
         header.addView(btnBox, LinearLayout.LayoutParams(dp(128), -2).apply { marginStart = dp(8) })
         header.addView(menuBtn, LinearLayout.LayoutParams(dp(42), dp(42)).apply { marginStart = dp(8) })
+        menuBtn.visibility = View.GONE // the design has no menu button at the top; the pages stay reachable from the bottom bar, MEMORY / CHAT / SOUL and SETTINGS
         content.addView(header)
         // version and an overview of the features, shown on the home screen
         val left = Entitlements.trialLeftMs(this) / 3600_000L
@@ -399,6 +401,7 @@ class MainActivity : Activity() {
                 (if (Entitlements.trialActive(this@MainActivity)) "৩ দিনের ফ্রি ট্রায়াল: আর $left ঘণ্টা (সব ফিচার ফ্রি)" else "ফ্রি ট্রায়াল শেষ")
             textSize = 12f; setTextColor(Theme.C); gravity = Gravity.CENTER
         }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        content.getChildAt(content.childCount - 1).visibility = View.GONE // hidden as in the design; kept in code
         // six status cards from the photo: uptime, accessibility, owner, plan, coins, companion
         val statusBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8), dp(8), dp(8), dp(8)); background = NeonBg(Theme.G, 0xCC02100A.toInt(), 16f, 1.4f) }
         val upMin = (android.os.SystemClock.elapsedRealtime() / 60000L)
@@ -420,6 +423,7 @@ class MainActivity : Activity() {
             }, LinearLayout.LayoutParams(-1, -2))
         }
         content.addView(statusBox, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        statusBox.visibility = View.GONE // the design uses the icon strip below the header instead; kept in code
         // today's numbers (no buttons): messages, replies and unpaid orders
         val statsBox = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; setPadding(dp(12), dp(12), dp(12), dp(12))
@@ -435,10 +439,12 @@ class MainActivity : Activity() {
             }, LinearLayout.LayoutParams(0, -2, 1f))
         }
         content.addView(statsBox, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
+        statsBox.visibility = View.GONE // hidden as in the design; kept in code
         content.addView(TextView(this).apply {
             text = "Open the menu (☰) for settings, tools and every page."
             textSize = 12f; setTextColor(Theme.DIM); gravity = Gravity.CENTER; setPadding(0, dp(4), 0, dp(12))
         }, LinearLayout.LayoutParams(-1, -2))
+        content.getChildAt(content.childCount - 1).visibility = View.GONE // hidden as in the design; kept in code
         // the old "online" badge is kept (it feeds ACCESSIBILITY in the status strip)
         online = TextView(this)
 
@@ -454,8 +460,8 @@ class MainActivity : Activity() {
             addView(transcript)
         }
         val termRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        termRow.addView(transcriptScroll, LinearLayout.LayoutParams(0, dp(100), 1f))
-        termRow.addView(AiCoreBadge(this), LinearLayout.LayoutParams(dp(82), dp(82)).apply { marginStart = dp(6) })
+        termRow.addView(transcriptScroll, LinearLayout.LayoutParams(0, dp(150), 1f))
+        termRow.addView(AiCoreBadge(this), LinearLayout.LayoutParams(dp(112), dp(112)).apply { marginStart = dp(6) })
         content.addView(termRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
 
         // main stage: animated plan background + real 3D plan object (only with a plan) and the HUD on top
@@ -499,6 +505,18 @@ class MainActivity : Activity() {
         }
         pressFx(abortChip)
         stageFrame.addView(abortChip, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(2); marginEnd = dp(2) })
+        // as in the design: the gold "dev" button under SOUL, and the SPEAKING label under the sphere
+        stageFrame.addView(TextView(this).apply {
+            text = "dev Tarek4x"; textSize = 12f; setTextColor(0xFFFFC107.toInt()); gravity = Gravity.CENTER
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            background = NeonBg(0xFFFFC107.toInt(), 0xDD12100A.toInt(), 22f, 1.6f)
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+            setOnClickListener { show("DEV", "Developer: Tarek4x") }
+        }, FrameLayout.LayoutParams(dp(130), -2, Gravity.START or Gravity.TOP).apply { topMargin = dp(236); marginStart = dp(10) })
+        stageFrame.addView(TextView(this).apply {
+            text = "SPEAKING"; textSize = 14f; setTextColor(0xFFFF4FD8.toInt()); gravity = Gravity.CENTER
+            setTypeface(typeface, android.graphics.Typeface.BOLD); letterSpacing = 0.12f
+        }, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(46) })
         stageFrame.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> placePlan3d() }
         content.addView(stageFrame, LinearLayout.LayoutParams(-1, 0, 1f))
 
@@ -512,8 +530,8 @@ class MainActivity : Activity() {
             setOnClickListener { refreshNews() }
         }
         val bottom = LinearLayout(this)
-        bottom.addView(RadarPanel(this), LinearLayout.LayoutParams(0, dp(132), 1f).apply { marginEnd = dp(8) })
-        bottom.addView(tasksText, LinearLayout.LayoutParams(0, dp(132), 1f))
+        bottom.addView(RadarPanel(this), LinearLayout.LayoutParams(0, dp(120), 1f).apply { marginEnd = dp(8) })
+        bottom.addView(tasksText, LinearLayout.LayoutParams(0, dp(120), 1f))
         content.addView(bottom, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         pressFx(tasksText)
         homeMid = listOf(statusPanel, termRow, bottom)
@@ -550,7 +568,8 @@ class MainActivity : Activity() {
 
         // bottom bar: HOME / VOICE MODE / AI TOOLS / HISTORY / PROFILE
         fun voiceToggle() { if (keepListening) stopKeep() else { keepListening = true; listen() } }
-        fun navBtn(label: String, color: Int, icon: View, active: Boolean, run: () -> Unit): LinearLayout {
+        fun navBtn(labelIn: String, color: Int, icon: View, active: Boolean, run: () -> Unit): LinearLayout {
+        val label = Lang.t(this, labelIn)
             val b = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
                 background = NeonBg(color, if (active) ((color and 0xFFFFFF) or 0x55000000) else 0xCC03100C.toInt(), 9f, 1.8f)

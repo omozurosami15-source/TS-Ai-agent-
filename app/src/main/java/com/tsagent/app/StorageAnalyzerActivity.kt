@@ -42,7 +42,7 @@ class StorageAnalyzerActivity : Activity() {
         col.addView(AppUi.header(this, "Storage Analyzer", "ফোনের জায়গা কোথায় বেশি তা দেখায়। কিছু মোছে না।", { finish() }))
         if (!granted()) {
             col.addView(TextView(this).apply { text = "ফাইলের আকার দেখতে ফোনের ছবি, ভিডিও ও অডিওর অনুমতি দিন।"; textSize = 14f; setTextColor(Theme.TX); setPadding(0, dp(12), 0, dp(8)) })
-            col.addView(AppUi.solid(this, "অনুমতি দিন") { requestPermissions(perms(), askCode) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+            col.addView(AppUi.solid(this, "Grant permission") { requestPermissions(perms(), askCode) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
             return
         }
         val coll = listOf("ছবি" to MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "ভিডিও" to MediaStore.Video.Media.EXTERNAL_CONTENT_URI, "অডিও" to MediaStore.Audio.Media.EXTERNAL_CONTENT_URI)

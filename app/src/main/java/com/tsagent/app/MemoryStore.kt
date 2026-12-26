@@ -47,7 +47,7 @@ object MemoryStore {
     /** Words that start a save: "মনে রাখো ...", "remember ...". Returns the text to save, or null. */
     fun saveCommand(message: String): String? {
         val m = message.trim()
-        for (p in listOf("মনে রাখো", "মনে রাখো:", "remember that", "remember")) {
+        for (p in listOf("Remember", "মনে রাখো:", "remember that", "remember")) {
             if (m.lowercase().startsWith(p.lowercase())) return m.substring(p.length).trim(' ', ':', ',').ifBlank { null }
         }
         return null

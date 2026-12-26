@@ -50,7 +50,7 @@ class ApiTesterActivity : Activity() {
         col.addView(url, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         col.addView(headers, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         col.addView(body, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        col.addView(AppUi.solid(this, "অনুরোধ পাঠাও") { Thread { val r = send(); runOnUiThread { out.text = r } }.start() },
+        col.addView(AppUi.solid(this, "Send request") { Thread { val r = send(); runOnUiThread { out.text = r } }.start() },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         out = TextView(this).apply { textSize = 12f; setTextColor(Theme.TX); typeface = android.graphics.Typeface.MONOSPACE; setTextIsSelectable(true); setPadding(dp(12), dp(12), dp(12), dp(12)); minHeight = dp(80)
             background = AppUi.card(this@ApiTesterActivity, radius = 14) }

@@ -22,26 +22,26 @@ class ToolsBatch2Activity : Activity() {
         out = TextView(this).apply { textSize = 14f; setTextColor(Theme.TX); setTextIsSelectable(true); setLineSpacing(0f, 1.35f); setPadding(dp(12), dp(12), dp(12), dp(12)); background = AppUi.card(this@ToolsBatch2Activity, radius = 14) }
         val time = EditText(this).apply { hint = "৬. অ্যালার্ম সময় (যেমন 07:30)"; setTextColor(Theme.TX); setHintTextColor(Theme.DIM); setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@ToolsBatch2Activity, radius = 16) }
         col.addView(time, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        col.addView(AppUi.solid(this, "অ্যালার্ম সেট করো (ঘড়ি অ্যাপে খুলবে)") {
+        col.addView(AppUi.solid(this, "Set alarm (opens the clock app)") {
             val m = Regex("(\\d{1,2}):(\\d{2})").find(time.text.toString().trim())
             if (m == null) Toast.makeText(this, "সময় লিখুন যেমন 07:30", Toast.LENGTH_SHORT).show()
             else startActivity(BatchTwoTools.alarmIntent(m.groupValues[1].toInt().coerceIn(0, 23), m.groupValues[2].toInt().coerceIn(0, 59), "TS Agent"))
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         val q = EditText(this).apply { hint = "৭. ক্লিপবোর্ড ইতিহাসে খোঁজো (খালি রাখলে সব)"; setTextColor(Theme.TX); setHintTextColor(Theme.DIM); setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@ToolsBatch2Activity, radius = 16) }
         col.addView(q, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        col.addView(AppUi.button(this, "খোঁজো", Theme.C) {
+        col.addView(AppUi.button(this, "Search", Theme.C) {
             val l = BatchTwoTools.clipSearch(this, q.text.toString())
             out.text = if (l.isEmpty()) "কিছু পাওয়া যায়নি।" else l.joinToString("\n\n")
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        col.addView(AppUi.button(this, "ক্লিপবোর্ড ইতিহাস মুছুন", Theme.RED) { BatchTwoTools.clipClear(this); out.text = "মুছে ফেলা হয়েছে।" }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        col.addView(AppUi.button(this, "৮. সব নোট টেক্সট ফাইল হিসেবে সেভ", Theme.G) {
+        col.addView(AppUi.button(this, "Clear clipboard history", Theme.RED) { BatchTwoTools.clipClear(this); out.text = "মুছে ফেলা হয়েছে।" }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        col.addView(AppUi.button(this, "8. Save all notes as text file", Theme.G) {
             out.text = "সেভ হয়েছে: Downloads/TS Agent/" + BatchTwoTools.exportNotes(this)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        col.addView(AppUi.button(this, "৯. আসন্ন রিমাইন্ডার দেখাও", Theme.C) {
+        col.addView(AppUi.button(this, "9. Show upcoming reminders", Theme.C) {
             val l = BatchTwoTools.upcomingReminders(this)
             out.text = if (l.isEmpty()) "কোনো রিমাইন্ডার নেই।" else l.joinToString("\n")
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        col.addView(AppUi.button(this, "১০. টাস্ক লিস্ট CSV হিসেবে সেভ", Theme.G) {
+        col.addView(AppUi.button(this, "10. Save task list as CSV", Theme.G) {
             out.text = "সেভ হয়েছে: Downloads/TS Agent/" + BatchTwoTools.exportTasksCsv(this)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         col.addView(out, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })

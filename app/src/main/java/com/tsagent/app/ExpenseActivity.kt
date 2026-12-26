@@ -29,7 +29,7 @@ class ExpenseActivity : Activity() {
         val amt = android.widget.EditText(this).apply { hint = "টাকা (যেমন 120)"; inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL; setTextColor(Theme.TX); setHintTextColor(Theme.DIM); setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@ExpenseActivity, radius = 16) }
         col.addView(what, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         col.addView(amt, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        col.addView(AppUi.solid(this, "যোগ করো") {
+        col.addView(AppUi.solid(this, "Add") {
             val w = what.text.toString().trim(); val a = amt.text.toString().toDoubleOrNull() ?: return@solid
             if (w.isEmpty()) return@solid
             val arr = items(); arr.put(JSONObject().put("w", w).put("a", a)); Profiles.prefs(this).edit().putString("expenses", arr.toString()).apply(); show()

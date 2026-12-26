@@ -31,7 +31,7 @@ class AgentRolesActivity : Activity() {
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         goal = EditText(this).apply { hint = "যেমন: এই বিষয়ে তথ্য খুঁজে সারসংক্ষেপ দাও"; setTextColor(Theme.TX); setHintTextColor(Theme.DIM); minLines = 3; setPadding(dp(14), dp(12), dp(14), dp(12)); background = AppUi.card(this@AgentRolesActivity, radius = 16) }
         col.addView(goal, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        col.addView(AppUi.solid(this, "পাঠাও") {
+        col.addView(AppUi.solid(this, "Send") {
             val g = goal.text.toString().trim(); if (g.isEmpty()) return@solid
             if (AgentChain.parts(g).size > 1) {
                 out.text = "চেইন চলছে..."

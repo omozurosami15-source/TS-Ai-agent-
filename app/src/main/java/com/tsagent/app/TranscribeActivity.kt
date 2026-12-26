@@ -26,13 +26,13 @@ class TranscribeActivity : Activity() {
         col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(28)) }
         setContentView(ScrollView(this).apply { setBackgroundColor(Theme.BG); addView(col) })
         col.addView(AppUi.header(this, "ভিডিও ও ভয়েসের লেখা", "ভিডিও বা অডিও দিন, কী বলা হচ্ছে তা লিখে দেওয়া হবে (২৪ MB পর্যন্ত)।", { finish() }))
-        col.addView(AppUi.solid(this, "ভিডিও বা অডিও বাছাই করো") {
+        col.addView(AppUi.solid(this, "Choose video or audio") {
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
                 .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("video/*", "audio/*")), pick)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         out = TextView(this).apply { textSize = 14f; setTextColor(Theme.TX); setTextIsSelectable(true); setLineSpacing(0f, 1.35f); setPadding(dp(12), dp(12), dp(12), dp(12)); background = AppUi.card(this@TranscribeActivity, radius = 14) }
         col.addView(out, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        col.addView(AppUi.button(this, "লেখা কপি করো", Theme.C) {
+        col.addView(AppUi.button(this, "Copy text", Theme.C) {
             getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("text", out.text))
             Toast.makeText(this, "কপি হয়েছে", Toast.LENGTH_SHORT).show()
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })

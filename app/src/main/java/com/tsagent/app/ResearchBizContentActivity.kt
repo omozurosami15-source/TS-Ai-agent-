@@ -27,7 +27,7 @@ class ResearchBizContentActivity : Activity() {
         col.addView(TextView(this).apply { text = "১. সাইটেশন (ফোনে)"; textSize = 14f; setTextColor(Theme.C); setPadding(0, dp(10), 0, dp(4)) })
         val a1 = field("লেখক"); val t1 = field("শিরোনাম"); val s1 = field("সাইট বা প্রকাশক"); val d1 = field("প্রকাশের তারিখ"); val u1 = field("লিংক")
         listOf(a1, t1, s1, d1, u1).forEach { col.addView(it, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) }) }
-        col.addView(AppUi.button(this, "সাইটেশন তৈরি করো", Theme.C) {
+        col.addView(AppUi.button(this, "Make citation", Theme.C) {
             val acc = java.text.SimpleDateFormat("d MMM yyyy", java.util.Locale.US).format(java.util.Date())
             out.text = ResearchBizContent.citation(a1.text.toString(), t1.text.toString(), s1.text.toString(), d1.text.toString(), u1.text.toString(), acc)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
@@ -35,23 +35,23 @@ class ResearchBizContentActivity : Activity() {
         col.addView(TextView(this).apply { text = "২. তথ্য তুলনা (AI)"; textSize = 14f; setTextColor(Theme.C); setPadding(0, dp(10), 0, dp(4)) })
         val topic = field("বিষয়"); val sa = field("সোর্স A-এর কথা", 2); val sb = field("সোর্স B-এর কথা", 2)
         listOf(topic, sa, sb).forEach { col.addView(it, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) }) }
-        col.addView(AppUi.button(this, "তুলনা করো", Theme.G) { ask(ResearchBizContent.factPrompt(topic.text.toString(), sa.text.toString(), sb.text.toString())) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        col.addView(AppUi.button(this, "Compare", Theme.G) { ask(ResearchBizContent.factPrompt(topic.text.toString(), sa.text.toString(), sb.text.toString())) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
 
         col.addView(TextView(this).apply { text = "৩. পণ্যের বর্ণনা (AI)"; textSize = 14f; setTextColor(Theme.C); setPadding(0, dp(10), 0, dp(4)) })
         val prod = field("পণ্যের নাম"); val feat = field("বৈশিষ্ট্য (কমা দিয়ে)", 2)
         listOf(prod, feat).forEach { col.addView(it, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) }) }
-        col.addView(AppUi.button(this, "বর্ণনা লেখো", Theme.G) { ask(ResearchBizContent.productPrompt(prod.text.toString(), feat.text.toString())) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        col.addView(AppUi.button(this, "Write description", Theme.G) { ask(ResearchBizContent.productPrompt(prod.text.toString(), feat.text.toString())) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
 
         col.addView(TextView(this).apply { text = "৪. থাম্বনেইল ধারণা (AI)"; textSize = 14f; setTextColor(Theme.C); setPadding(0, dp(10), 0, dp(4)) })
         val vt = field("ভিডিওর শিরোনাম")
         col.addView(vt, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
-        col.addView(AppUi.button(this, "থাম্বনেইল ধারণা দাও", Theme.G) { ask(ResearchBizContent.thumbnailPrompt(vt.text.toString())) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        col.addView(AppUi.button(this, "Give thumbnail ideas", Theme.G) { ask(ResearchBizContent.thumbnailPrompt(vt.text.toString())) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
 
         col.addView(TextView(this).apply { text = "৫. টেলিগ্রাম জরুরি সতর্কতা (কমা দিয়ে শব্দ)"; textSize = 14f; setTextColor(Theme.C); setPadding(0, dp(10), 0, dp(4)) })
         val words = field("শব্দ, যেমন জরুরি,টাকা,পেমেন্ট")
         words.setText(ResearchBizContent.alertWords(this).joinToString(","))
         col.addView(words, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
-        col.addView(AppUi.button(this, "শব্দগুলো সেভ করো", Theme.C) {
+        col.addView(AppUi.button(this, "Save the words", Theme.C) {
             ResearchBizContent.setAlertWords(this, words.text.toString()); out.text = "সেভ হয়েছে। এই শব্দ থাকলে আপনাকে জানানো হবে (নিজে উত্তর নয়)।"
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         col.addView(out, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })

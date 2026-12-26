@@ -39,15 +39,15 @@ class NarratorActivity : Activity() {
         col.addView(AppUi.button(this, if (on) "বন্ধ করুন" else "চালু করুন", if (on) Theme.RED else Theme.G) {
             Profiles.prefs(this).edit().putBoolean("voice_guide_on", !on).apply(); show()
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        col.addView(AppUi.button(this, "অ্যাক্সেসিবিলিটি সেটিংস খুলুন", Theme.C) {
+        col.addView(AppUi.button(this, "Open accessibility settings", Theme.C) {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        col.addView(AppUi.button(this, "কল ধরার প্রশ্ন পরীক্ষা করুন", Theme.G) {
+        col.addView(AppUi.button(this, "Check call answering question", Theme.G) {
             VoiceConfirm.ask(this, "কলটা কি ধরবো?", 8000L,
                 onYes = { Voice.speak("ঠিক আছে, ধরছি।") },
                 onNo = { Voice.speak("ঠিক আছে, ধরছি না।") })
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        col.addView(AppUi.button(this, "একটা নমুনা শুনুন", Theme.C) {
+        col.addView(AppUi.button(this, "Listen to a sample", Theme.C) {
             Voice.speak("আসসালামু আলাইকুম। আমি আপনার ফোনের ভয়েস গাইড। কোনো বাটনে ক্লিক করলে আমি বলে দেব এটা কী।")
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         col.addView(TextView(this).apply {

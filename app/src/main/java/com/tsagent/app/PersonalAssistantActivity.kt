@@ -28,14 +28,14 @@ class PersonalAssistantActivity : Activity() {
         setContentView(ScrollView(this).apply { setBackgroundColor(Theme.BG); addView(col) })
         col.addView(AppUi.header(this, "ব্যক্তিগত সহকারী", "সাপ্তাহিক সারসংক্ষেপ, ইমেইলের খসড়া, মিটিংয়ের নোট।", { finish() }))
         out = TextView(this).apply { textSize = 14f; setTextColor(Theme.TX); setTextIsSelectable(true); setLineSpacing(0f, 1.35f); setPadding(dp(12), dp(10), dp(12), dp(10)); background = AppUi.card(this@PersonalAssistantActivity, radius = 14) }
-        col.addView(AppUi.button(this, "সাপ্তাহিক সারসংক্ষেপ", Theme.C) { out.text = DailySummary.weekly(this) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        col.addView(AppUi.button(this, "Weekly summary", Theme.C) { out.text = DailySummary.weekly(this) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
 
         col.addView(TextView(this).apply { text = "ইমেইলের খসড়া (আপনার মেইল অ্যাপে খুলবে, অ্যাপ নিজে পাঠায় না)"; textSize = 13f; setTextColor(Theme.C); setPadding(0, dp(14), 0, dp(4)) })
         val to = field("কাকে (ইমেইল)"); val subj = field("বিষয়"); val body = field("লেখা", 4)
         col.addView(to, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
         col.addView(subj, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         col.addView(body, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        col.addView(AppUi.button(this, "মেইল অ্যাপে খোলো", Theme.G) {
+        col.addView(AppUi.button(this, "Open in mail app", Theme.G) {
             val uri = Uri.parse("mailto:" + Uri.encode(to.text.toString().trim()) + "?subject=" + Uri.encode(subj.text.toString()) + "&body=" + Uri.encode(body.text.toString()))
             startActivity(Intent(Intent.ACTION_SENDTO, uri))
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
@@ -46,7 +46,7 @@ class PersonalAssistantActivity : Activity() {
         col.addView(who, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         col.addView(decisions, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         col.addView(actions, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        col.addView(AppUi.solid(this, "মিটিং নোট সেভ করো") {
+        col.addView(AppUi.solid(this, "Save meeting notes") {
             val body2 = "উপস্থিত: ${who.text}\n\nসিদ্ধান্ত:\n${decisions.text}\n\nকাজ:\n${actions.text}"
             val notes = try { JSONArray(Profiles.prefs(this).getString("notes_v2", "[]")) } catch (e: Exception) { JSONArray() }
             notes.put(JSONObject().put("title", "মিটিং: " + title.text.toString().ifBlank { "নামহীন" }).put("body", body2).put("at", System.currentTimeMillis()))

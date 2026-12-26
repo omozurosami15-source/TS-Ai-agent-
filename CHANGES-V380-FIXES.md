@@ -87,3 +87,43 @@
 ## v390 (bottom bar on the home screen)
 - The bottom bar HOME / VOICE MODE / AI TOOLS / HISTORY / PROFILE is back at the bottom of the main screen, above the footer, as in the design. The side menu keeps its copies, so nothing is removed.
 - Not tested on a device.
+
+## v391 (home closer to the design)
+- MISS SARA title on one line in the header.
+- Hidden on the home screen (kept in code, not deleted): the version and feature line, the MESSAGES / REPLIES / UNPAID box, and the "Open the menu" hint.
+- Still different from the design: the status cards layout (two grids), the MEMORY / CHAT / SOUL buttons and the speaking sphere position, the AI CORE and terminal layout.
+- Not tested on a device.
+
+## v392 (home: the rest of the design)
+- The icon strip (UPTIME, ACCESSIBILITY, OWNER, PLAN, COINS, COMPANION) sits right under the header; the plain grid above it is hidden (kept in code).
+- The chat text box is taller and the AI CORE is larger, as in the design.
+- SIGNAL SCAN and TODAY.TASKS are a little shorter, so the MEMORY / CHAT / SOUL buttons and the speaking sphere have room.
+- Not tested on a device: the exact positions and sizes still need a check on the phone.
+
+## v393 (matching the design)
+- The menu button at the top right is hidden (kept in code), as in the design.
+- The heart is added after "Your AI Assistant", as in the design.
+- Pages stay reachable from the bottom bar, MEMORY / CHAT / SOUL, SETTINGS and the chat.
+- Not tested on a device.
+
+## v394 (home as in the design)
+- Added the gold "dev Tarek4x" button under SOUL, and the SPEAKING label under the sphere, as in the design.
+- Placement is approximate; check the position on the phone.
+- Not tested on a device.
+
+## v395 (English buttons and labels)
+- App list: buttons and labels are English (Open, Buy (500 Tk), Price, category names, messages). Menu button stays hidden on the home screen.
+- Apps section title is English.
+- Other screens still have some Bangla labels; the list is in the earlier check and can be done next.
+- Not tested on a device.
+
+## v396 (English buttons across the app)
+- All button labels that were in Bangla are now English (about 150 labels in about 67 screen files), e.g. Save, Open, Send, Add, Delete, Start batch, Make voice and save.
+- Messages and words used by the chat filter stay as they are, because they are matched against the owner's text.
+- Not tested on a device; the text on some screens may now be longer than before, so check the layout.
+
+## v397 (language: English or Bangla)
+- Workspace > Language: switches the buttons and labels between English (default) and Bangla. The choice is kept on the phone.
+- The shared buttons, the bottom bar and the workspace labels follow the choice; about 140 labels have a Bangla text.
+- Not yet: the home-screen labels (SETTINGS, SETUP, MEMORY, CHAT, SOUL) and the page titles stay in English in Bangla mode.
+- Not tested on a device.
