@@ -41,7 +41,8 @@ class NeonBg(private val color: Int, private val fill: Int = 0xCC03100C.toInt(),
         path.moveTo(l + k, t); path.lineTo(r - k, t); path.lineTo(r, t + k); path.lineTo(r, bt - k)
         path.lineTo(r - k, bt); path.lineTo(l + k, bt); path.lineTo(l, bt - k); path.lineTo(l, t + k); path.close()
         p.style = Paint.Style.FILL
-        p.color = fill
+        // the card is almost solid, so the background code rain never shows through the text
+        p.color = (fill and 0x00FFFFFF) or (maxOf(fill ushr 24, 0xF0) shl 24)
         c.drawPath(path, p)
         p.style = Paint.Style.STROKE
         p.color = withA(color, 26); p.strokeWidth = strokeDp * d * 4.5f; c.drawPath(path, p)
@@ -266,7 +267,7 @@ class StatusPanel(ctx: Context) : View(ctx) {
             val room = colW - 40f * d
             fit(label, r1[i].first, room, 12.5f * d)
             c.drawText(r1[i].first, tx, y0 + rowH / 2f - 2f * d, label)
-            fit(value, r1[i].second, room, 13.5f * d)
+            fit(value, r1[i].second, room, 11.5f * d)
             value.color = r1[i].third
             c.drawText(r1[i].second, tx, y0 + rowH / 2f + 15f * d, value)
         }
@@ -369,7 +370,7 @@ class TasksPanel(ctx: Context) : View(ctx) {
         c.drawLine(cal.left, cal.top + 6f * d, cal.right, cal.top + 6f * d, paint)
         c.drawLine(cal.left + 5f * d, cal.top - 3f * d, cal.left + 5f * d, cal.top + 2f * d, paint)
         c.drawLine(cal.right - 5f * d, cal.top - 3f * d, cal.right - 5f * d, cal.top + 2f * d, paint)
-        txt.color = 0xFFFFFFFF.toInt(); txt.textSize = 15f * d
+        txt.color = 0xFFFFFFFF.toInt(); txt.textSize = 13f * d
         c.drawText("TODAY.TASKS", pad + 28f * d, pad + 15f * d, txt)
         c.drawCircle(w - pad - 10f * d, pad + 9f * d, 10f * d, paint)
         c.drawLine(w - pad - 15f * d, pad + 9f * d, w - pad - 5f * d, pad + 9f * d, paint)

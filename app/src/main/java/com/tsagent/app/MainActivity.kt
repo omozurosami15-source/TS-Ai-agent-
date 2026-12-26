@@ -339,7 +339,7 @@ class MainActivity : Activity() {
         }
         header.addView(robotLogo, LinearLayout.LayoutParams(dp(68), dp(68)).apply { marginEnd = dp(10) })
         val titleCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        title.maxLines = 1; title.textSize = 22f
+        title.maxLines = 1; title.textSize = 16f; title.letterSpacing = 0.08f
         titleCol.addView(title)
         titleCol.addView(TextView(this).apply {
             text = "Your AI Assistant ♥"; textSize = 12f; setTextColor(Theme.DIM); typeface = Typeface.DEFAULT; maxLines = 1
@@ -390,7 +390,7 @@ class MainActivity : Activity() {
             background = NeonBg(Theme.G, 0xDD02100A.toInt(), 8f, 1.4f)
             setOnClickListener { drawerPanel.visibility = if (drawerPanel.visibility == View.GONE) View.VISIBLE else View.GONE }
         }
-        header.addView(btnBox, LinearLayout.LayoutParams(dp(128), -2).apply { marginStart = dp(8) })
+        header.addView(btnBox, LinearLayout.LayoutParams(dp(116), -2).apply { marginStart = dp(8) })
         header.addView(menuBtn, LinearLayout.LayoutParams(dp(42), dp(42)).apply { marginStart = dp(8) })
         menuBtn.visibility = View.GONE // the design has no menu button at the top; the pages stay reachable from the bottom bar, MEMORY / CHAT / SOUL and SETTINGS
         content.addView(header)
@@ -469,6 +469,7 @@ class MainActivity : Activity() {
         plan3d = Plan3DView(this).apply { visibility = View.GONE; setBackdrop(true) }
         stageFrame.addView(VoiceOrbView(this).apply { active = true }, FrameLayout.LayoutParams(-1, -1))
         stageFrame.addView(TextView(this).apply {
+            visibility = View.GONE // not in the design; kept in code
             text = "AI CORE"; textSize = 11f; setTextColor(Theme.G); gravity = Gravity.CENTER; setTypeface(typeface, Typeface.BOLD)
             setPadding(dp(10), dp(6), dp(10), dp(6)); background = NeonBg(Theme.G, 0xCC02100A.toInt(), 14f, 1.4f)
         }, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = dp(10); marginEnd = dp(10) })
@@ -514,6 +515,7 @@ class MainActivity : Activity() {
             setOnClickListener { show("DEV", "Developer: Tarek4x") }
         }, FrameLayout.LayoutParams(dp(130), -2, Gravity.START or Gravity.TOP).apply { topMargin = dp(236); marginStart = dp(10) })
         stageFrame.addView(TextView(this).apply {
+            visibility = View.GONE // the sphere already shows its state label; kept in code
             text = "SPEAKING"; textSize = 14f; setTextColor(0xFFFF4FD8.toInt()); gravity = Gravity.CENTER
             setTypeface(typeface, android.graphics.Typeface.BOLD); letterSpacing = 0.12f
         }, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(46) })
@@ -575,7 +577,7 @@ class MainActivity : Activity() {
                 background = NeonBg(color, if (active) ((color and 0xFFFFFF) or 0x55000000) else 0xCC03100C.toInt(), 9f, 1.8f)
                 setOnClickListener { run() }
             }
-            b.addView(icon, LinearLayout.LayoutParams(dp(32), dp(32)))
+            b.addView(icon, LinearLayout.LayoutParams(dp(28), dp(28)))
             val lbl = TextView(this@MainActivity).apply {
                 text = label; textSize = 10f; setTextColor(Color.WHITE); typeface = Typeface.DEFAULT_BOLD
                 gravity = Gravity.CENTER; maxLines = 1

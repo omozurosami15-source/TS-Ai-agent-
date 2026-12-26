@@ -127,3 +127,20 @@
 - The shared buttons, the bottom bar and the workspace labels follow the choice; about 140 labels have a Bangla text.
 - Not yet: the home-screen labels (SETTINGS, SETUP, MEMORY, CHAT, SOUL) and the page titles stay in English in Bangla mode.
 - Not tested on a device.
+
+## v398 (matching the design, round 2)
+- The extra AI CORE pill beside the sphere is hidden (kept in code); the AI CORE in the chat area stays.
+- Our own SPEAKING label is hidden, because the sphere already shows its state label.
+- TODAY.TASKS title is a little smaller, so it no longer touches the plus button.
+- Not tested on a device. Not changed yet: the HOME icon in the bottom bar, the title animation, and the status text sizes.
+
+## v399 (remaining differences)
+- MISS SARA title is smaller (16 pt, tighter spacing) so the whole name fits next to the logo.
+- SETTINGS / SETUP buttons are a little narrower, to leave room for the title.
+- Bottom bar icons are a little smaller (28 dp), so the HOME icon sits inside its button.
+- Status strip values are a little smaller, as in the design.
+- Not tested on a device.
+
+## v400 (text on top of the background)
+- The cards are almost solid (the background code rain no longer shows through the text inside them). The rain still shows in the empty background around the cards, as in the design.
+- Not tested on a device.
