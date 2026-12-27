@@ -648,9 +648,15 @@ class HomeV17Activity : Activity() {
         page?.let { root.removeView(it); it.dispose() }
         page = null
         if (kind == Pg.NONE) return
-        val p = PageLayer(this, kind)
-        page = p
-        root.addView(p, FrameLayout.LayoutParams(-1, -1))
+        // the pages live in the full main screen: open it on that page
+        val name = when (kind) {
+            Pg.PROFILE -> "PROFILE"
+            Pg.VOICE -> "VOICE"
+            Pg.TOOLS -> "TOOLS"
+            Pg.HISTORY -> "HISTORY"
+            else -> null
+        }
+        if (name != null) startActivity(android.content.Intent(this, MainActivity::class.java).putExtra("open_page", name))
     }
 
     override fun onBackPressed() {

@@ -181,3 +181,7 @@
 - The TS Agent 17 home is kept as HomeV17Activity (with V17StageView, V17RadarPanel, V17HudKit) and is the launcher.
 - Not compiled or tested on a device.
 - The TS Agent 17 home's helper names are renamed (V17NeonBg, V17AiCoreBadge, V17StatusPanel and others) so they do not clash with the main screen's helpers.
+
+## v408 (build fix)
+- The TS Agent 17 home opens its pages through the full main screen (Profile, Voice, Tools, History) instead of its own page layer, which needs the main screen type.
+- Not compiled or tested on a device.
