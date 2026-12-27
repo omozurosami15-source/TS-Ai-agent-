@@ -144,3 +144,17 @@
 ## v400 (text on top of the background)
 - The cards are almost solid (the background code rain no longer shows through the text inside them). The rain still shows in the empty background around the cards, as in the design.
 - Not tested on a device.
+
+## v401 (background over the buttons and header)
+- The MEMORY / CHAT / SOUL buttons and the header have a solid dark background, so the background code no longer shows over them.
+- The sphere colour still follows the state (cyan = listening, magenta = speaking); not changed yet.
+- Not tested on a device.
+
+## v402 (text clear again)
+- The scan overlay (scan lines, moving green light, corner marks) is behind the content, not on top. This was what made the text look white and washed out.
+- Not tested on a device.
+
+## v403 (photo size and header layout as in the reference)
+- The MS SARA photo is about 66 dp and fills its frame (cropped to the square), as in the reference.
+- SETTINGS / SETUP box is narrower (104 dp), as in the reference.
+- Not tested on a device.

@@ -102,7 +102,7 @@ class StageView(ctx: Context) : View(ctx) {
         // developer pill under the SOUL button
         rects[3].let { r ->
             paint.style = Paint.Style.FILL; paint.shader = null
-            paint.color = 0xDD100A00.toInt()
+            paint.color = 0xFF100A00.toInt()
             c.drawRoundRect(r, 10 * d, 10 * d, paint)
             paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f * d; paint.color = withAlpha(Theme.A, 40)
             c.drawRoundRect(r, 10 * d, 10 * d, paint)

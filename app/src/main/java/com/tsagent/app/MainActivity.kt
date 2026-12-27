@@ -332,12 +332,12 @@ class MainActivity : Activity() {
         })
         // the MISS SARA logo in a glowing frame (as in the main design)
         val robotLogo = android.widget.ImageView(this).apply {
-            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER; setPadding(dp(4), dp(4), dp(4), dp(4))
+            scaleType = android.widget.ImageView.ScaleType.CENTER_CROP; setPadding(dp(2), dp(2), dp(2), dp(2))
             background = NeonBg(Theme.G, 0xDD02100A.toInt(), 40f, 1.6f)
             val bmp = try { assets.open("ms_sara_logo.png").use { android.graphics.BitmapFactory.decodeStream(it) } } catch (e: Exception) { null }
             if (bmp != null) setImageBitmap(bmp)
         }
-        header.addView(robotLogo, LinearLayout.LayoutParams(dp(68), dp(68)).apply { marginEnd = dp(10) })
+        header.addView(robotLogo, LinearLayout.LayoutParams(dp(66), dp(66)).apply { marginEnd = dp(10) })
         val titleCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         title.maxLines = 1; title.textSize = 16f; title.letterSpacing = 0.08f
         titleCol.addView(title)
@@ -390,7 +390,8 @@ class MainActivity : Activity() {
             background = NeonBg(Theme.G, 0xDD02100A.toInt(), 8f, 1.4f)
             setOnClickListener { drawerPanel.visibility = if (drawerPanel.visibility == View.GONE) View.VISIBLE else View.GONE }
         }
-        header.addView(btnBox, LinearLayout.LayoutParams(dp(116), -2).apply { marginStart = dp(8) })
+        header.setBackgroundColor(0xFF03100A.toInt()) // solid behind the logo and title, so the background code does not show over them
+        header.addView(btnBox, LinearLayout.LayoutParams(dp(104), -2).apply { marginStart = dp(8) })
         header.addView(menuBtn, LinearLayout.LayoutParams(dp(42), dp(42)).apply { marginStart = dp(8) })
         menuBtn.visibility = View.GONE // the design has no menu button at the top; the pages stay reachable from the bottom bar, MEMORY / CHAT / SOUL and SETTINGS
         content.addView(header)
@@ -621,7 +622,8 @@ class MainActivity : Activity() {
         })
 
         // CRT overlay + boot sequence
-        root.addView(ScanView(this), FrameLayout.LayoutParams(-1, -1))
+        // the scan lines and moving light sit behind the content, so the text stays clear (they used to wash over it)
+        root.addView(ScanView(this), 1, FrameLayout.LayoutParams(-1, -1))
         boot = BootOverlay(this) { boot?.let { root.removeView(it) }; boot = null }
         root.addView(boot, FrameLayout.LayoutParams(-1, -1))
 
