@@ -158,3 +158,20 @@
 - The MS SARA photo is about 66 dp and fills its frame (cropped to the square), as in the reference.
 - SETTINGS / SETUP box is narrower (104 dp), as in the reference.
 - Not tested on a device.
+
+## v404 (chat box and AI CORE smaller, middle kept inside)
+- Chat text box is shorter (96 dp), as in the reference.
+- AI CORE is smaller (66 dp), as in the reference.
+- The stage clips its children, so the sphere and its rings stay inside the middle area.
+- Not tested on a device.
+
+## v405 (text clear over the background)
+- The background code rain is dimmer (30%), so it stays a background and does not wash over the text.
+- AI CORE, SIGNAL SCAN and TODAY.TASKS sit on a solid dark background, so the rain does not show through their text.
+- The sphere area has a dark backing behind its labels (LISTENING / SPEAKING).
+- Not tested on a device.
+
+## v406 (home taken from TS Agent 17)
+- The home screen (MainActivity, StageView, RadarPanel, HudKit) is taken from the TS Agent 17 project (TS-Agent-3D-Reference-Matched-Full.zip), which matches the 8:42 design.
+- All other screens and features are unchanged.
+- Not compiled or tested on a device.

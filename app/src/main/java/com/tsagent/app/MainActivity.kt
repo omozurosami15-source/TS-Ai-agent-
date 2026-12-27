@@ -71,7 +71,7 @@ class MainActivity : Activity() {
     private var tts: TextToSpeech? = null
     private var recognizer: SpeechRecognizer? = null
     private val main = Handler(Looper.getMainLooper())
-    private val prefs by lazy { Profiles.prefs(this) }
+    private val prefs by lazy { getSharedPreferences("cfg", Context.MODE_PRIVATE) }
     private val buf = SpannableStringBuilder()
     private var pendingAttachment: File? = null
     private var planMode = false
@@ -144,32 +144,13 @@ class MainActivity : Activity() {
                 else pl.ifEmpty { "free" }.uppercase(Locale.US)
             statusPanel.set(String.format(Locale.US, "%02d:%02d:%02d", s / 3600, s / 60 % 60, s % 60), on,
                 if (!OwnerAuth.isSet(this@MainActivity)) "TAP TO SET" else if (OwnerAuth.unlocked(this@MainActivity)) "ON" else "LOCKED",
-                planName, Entitlements.coinsLabel(this@MainActivity),
+                planName, prefs.getString("coins_text", "-") ?: "-",
                 if (prefs.getBoolean("comp_on", false) && OwnerAuth.unlocked(this@MainActivity)) "ON" else "OFF")
             main.postDelayed(this, 1000)
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        Theme.init(this)
-        CrashLog.install(this)
-        Entitlements.ensureTrial(this)
-        if (intent?.getBooleanExtra("open_settings", false) == true) main.post { showSettings() }
-        intent?.getStringExtra("open_page")?.let { page ->
-            main.post {
-                when (page) {
-                    "PROFILE" -> openPage(Pg.PROFILE)
-                    "VOICE" -> openPage(Pg.VOICE)
-                    "TOOLS" -> openPage(Pg.TOOLS)
-                    "HISTORY" -> openPage(Pg.HISTORY)
-                    "SETTINGS" -> showSettings()
-                    else -> {}
-                }
-            }
-        }
-        AutoRestore.startIfDue(this)
-        Voice.init(this)
-        MealReminders.arm(this)
         super.onCreate(savedInstanceState)
         java.io.File(filesDir, "trace.txt").writeText("")
         trace("onCreate start")
@@ -287,7 +268,7 @@ class MainActivity : Activity() {
     private fun showStartupError(e: Throwable) {
         Reporter.send("startup", e.stackTraceToString())
         try {
-            AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Startup error")
+            AlertDialog.Builder(this).setTitle("Startup error")
                 .setMessage(e.stackTraceToString().take(3000))
                 .setPositiveButton("OK", null).show()
         } catch (_: Throwable) {}
@@ -317,32 +298,15 @@ class MainActivity : Activity() {
         // ===== Home screen (follows the Figma design) =====
         // header: photo, name, tagline, SETTINGS and SETUP
         val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        // MISS SARA title (typed in letter by letter), in the header of this screen
-        val name = "MISS SARA"
-        val title = TextView(this).apply {
-            text = ""; typeface = mono; textSize = 26f; setTextColor(Theme.G); letterSpacing = 0.16f
-            setShadowLayer(dp(10).toFloat(), 0f, 0f, Theme.G)
-            gravity = android.view.Gravity.CENTER; setPadding(0, dp(10), 0, dp(2)); minHeight = dp(52)
-        }
-        (android.animation.ValueAnimator.ofInt(0, name.length).apply {
-            startDelay = 150; duration = name.length * 100L
-            interpolator = android.view.animation.LinearInterpolator()
-            addUpdateListener { title.text = name.substring(0, it.animatedValue as Int) }
-            start()
-        })
-        // the MISS SARA logo in a glowing frame (as in the main design)
-        val robotLogo = android.widget.ImageView(this).apply {
-            scaleType = android.widget.ImageView.ScaleType.CENTER_CROP; setPadding(dp(2), dp(2), dp(2), dp(2))
-            background = NeonBg(Theme.G, 0xDD02100A.toInt(), 40f, 1.6f)
-            val bmp = try { assets.open("ms_sara_logo.png").use { android.graphics.BitmapFactory.decodeStream(it) } } catch (e: Exception) { null }
-            if (bmp != null) setImageBitmap(bmp)
-        }
-        header.addView(robotLogo, LinearLayout.LayoutParams(dp(66), dp(66)).apply { marginEnd = dp(10) })
+        header.addView(AvatarView(this), LinearLayout.LayoutParams(dp(74), dp(74)).apply { marginEnd = dp(8) })
         val titleCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        title.maxLines = 1; title.textSize = 16f; title.letterSpacing = 0.08f
-        titleCol.addView(title)
+        val gt = GlitchTitle(this, "MISS SARA")
+        titleView = gt
+        titleCol.addView(gt)
         titleCol.addView(TextView(this).apply {
-            text = "Your AI Assistant ♥"; textSize = 12f; setTextColor(Theme.DIM); typeface = Typeface.DEFAULT; maxLines = 1
+            val sp = SpannableStringBuilder("Your AI Assistant ").append(Glyphs.span(this@MainActivity, Glyphs.HEART, Theme.M))
+            sp.setSpan(ForegroundColorSpan(Theme.M), sp.length - 1, sp.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            text = sp; textSize = 12.5f; setTextColor(Theme.C); typeface = Typeface.DEFAULT_BOLD; maxLines = 1
         })
         header.addView(titleCol, LinearLayout.LayoutParams(0, -2, 1f))
         val btnBox = LinearLayout(this).apply {
@@ -373,79 +337,8 @@ class MainActivity : Activity() {
         })
         pressFx(setupBtn)
         btnBox.addView(setupBtn, LinearLayout.LayoutParams(-1, -2))
-        // side drawer: SETTINGS, SETUP and the page buttons live here, not on the home screen
-        val drawer = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(18), dp(14), dp(18))
-            background = NeonBg(Theme.G, 0xF502100A.toInt(), 10f)
-        }
-        val drawerLp = { LinearLayout.LayoutParams(-1, dp(58)).apply { bottomMargin = dp(8) } }
-        val drawerPanel = FrameLayout(this).apply { visibility = View.GONE }
-        drawerPanel.addView(View(this).apply { setBackgroundColor(0x99000000.toInt()); setOnClickListener { drawerPanel.visibility = View.GONE } }, FrameLayout.LayoutParams(-1, -1))
-        drawerPanel.addView(ScrollView(this).apply { setBackgroundColor(0x00000000); addView(drawer) }, FrameLayout.LayoutParams(dp(290), -1, Gravity.START))
-        root.addView(drawerPanel, FrameLayout.LayoutParams(-1, -1))
-        drawer.addView(TextView(this).apply { text = "MENU"; textSize = 14f; setTextColor(Theme.G); typeface = Typeface.DEFAULT_BOLD; setPadding(dp(4), 0, 0, dp(12)) })
-
-        val menuBtn = TextView(this).apply {
-            text = "\u2630"; textSize = 20f; setTextColor(Theme.G); gravity = Gravity.CENTER
-            background = NeonBg(Theme.G, 0xDD02100A.toInt(), 8f, 1.4f)
-            setOnClickListener { drawerPanel.visibility = if (drawerPanel.visibility == View.GONE) View.VISIBLE else View.GONE }
-        }
-        header.setBackgroundColor(0xFF03100A.toInt()) // solid behind the logo and title, so the background code does not show over them
-        header.addView(btnBox, LinearLayout.LayoutParams(dp(104), -2).apply { marginStart = dp(8) })
-        header.addView(menuBtn, LinearLayout.LayoutParams(dp(42), dp(42)).apply { marginStart = dp(8) })
-        menuBtn.visibility = View.GONE // the design has no menu button at the top; the pages stay reachable from the bottom bar, MEMORY / CHAT / SOUL and SETTINGS
+        header.addView(btnBox)
         content.addView(header)
-        // version and an overview of the features, shown on the home screen
-        val left = Entitlements.trialLeftMs(this) / 3600_000L
-        content.addView(TextView(this).apply {
-            text = Config.APP_LABEL + " v" + Config.APP_VERSION_NAME + "  ·  " + PlanRights.Feature.values().size + " ফিচার  ·  " +
-                (if (Entitlements.trialActive(this@MainActivity)) "৩ দিনের ফ্রি ট্রায়াল: আর $left ঘণ্টা (সব ফিচার ফ্রি)" else "ফ্রি ট্রায়াল শেষ")
-            textSize = 12f; setTextColor(Theme.C); gravity = Gravity.CENTER
-        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
-        content.getChildAt(content.childCount - 1).visibility = View.GONE // hidden as in the design; kept in code
-        // six status cards from the photo: uptime, accessibility, owner, plan, coins, companion
-        val statusBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8), dp(8), dp(8), dp(8)); background = NeonBg(Theme.G, 0xCC02100A.toInt(), 16f, 1.4f) }
-        val upMin = (android.os.SystemClock.elapsedRealtime() / 60000L)
-        val accOn = AgentService.instance != null
-        val ownerSet = prefs.getBoolean("owner_unlocked", false)
-        val coins = Entitlements.coinsLabel(this@MainActivity)
-        val companion = if (Entitlements.can(this, PlanRights.Feature.COMPANION)) "ON" else "OFF"
-        val cells = listOf(
-            "UPTIME" to "${upMin / 60}h ${upMin % 60}m", "ACCESSIBILITY" to (if (accOn) "ON" else "OFF"), "OWNER" to (if (ownerSet) "SET" else "TAP TO SET"),
-            "PLAN" to Entitlements.label(this), "COINS" to coins, "COMPANION" to companion)
-        for (row in cells.chunked(3)) {
-            statusBox.addView(LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                for ((k, v) in row) addView(LinearLayout(this@MainActivity).apply {
-                    orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(4), dp(8), dp(4), dp(8))
-                    addView(TextView(this@MainActivity).apply { text = k; textSize = 9f; setTextColor(Theme.DIM); gravity = Gravity.CENTER })
-                    addView(TextView(this@MainActivity).apply { text = v; textSize = 12f; setTextColor(Theme.G); gravity = Gravity.CENTER; typeface = Typeface.DEFAULT_BOLD })
-                }, LinearLayout.LayoutParams(0, -2, 1f))
-            }, LinearLayout.LayoutParams(-1, -2))
-        }
-        content.addView(statusBox, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
-        statusBox.visibility = View.GONE // the design uses the icon strip below the header instead; kept in code
-        // today's numbers (no buttons): messages, replies and unpaid orders
-        val statsBox = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; setPadding(dp(12), dp(12), dp(12), dp(12))
-            background = NeonBg(Theme.C, 0xCC02100A.toInt(), 16f, 1.4f)
-        }
-        val (inc, outg, _) = try { AutoReplyService.totals(this, 1) } catch (e: Exception) { Triple(0, 0, 0) }
-        val unpaid = try { BizStore.objs(this, "biz_orders").count { !it.optBoolean("paid") } } catch (e: Exception) { 0 }
-        for ((k, v) in listOf("MESSAGES" to inc, "REPLIES" to outg, "UNPAID" to unpaid)) {
-            statsBox.addView(LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-                addView(TextView(this@MainActivity).apply { text = v.toString(); textSize = 20f; setTextColor(Theme.G); typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER })
-                addView(TextView(this@MainActivity).apply { text = k; textSize = 10f; setTextColor(Theme.DIM); gravity = Gravity.CENTER })
-            }, LinearLayout.LayoutParams(0, -2, 1f))
-        }
-        content.addView(statsBox, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
-        statsBox.visibility = View.GONE // hidden as in the design; kept in code
-        content.addView(TextView(this).apply {
-            text = "Open the menu (☰) for settings, tools and every page."
-            textSize = 12f; setTextColor(Theme.DIM); gravity = Gravity.CENTER; setPadding(0, dp(4), 0, dp(12))
-        }, LinearLayout.LayoutParams(-1, -2))
-        content.getChildAt(content.childCount - 1).visibility = View.GONE // hidden as in the design; kept in code
         // the old "online" badge is kept (it feeds ACCESSIBILITY in the status strip)
         online = TextView(this)
 
@@ -461,39 +354,31 @@ class MainActivity : Activity() {
             addView(transcript)
         }
         val termRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        termRow.addView(transcriptScroll, LinearLayout.LayoutParams(0, dp(150), 1f))
-        termRow.addView(AiCoreBadge(this), LinearLayout.LayoutParams(dp(112), dp(112)).apply { marginStart = dp(6) })
+        termRow.addView(transcriptScroll, LinearLayout.LayoutParams(0, dp(100), 1f))
+        termRow.addView(AiCoreBadge(this), LinearLayout.LayoutParams(dp(82), dp(82)).apply { marginStart = dp(6) })
         content.addView(termRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
 
         // main stage: animated plan background + real 3D plan object (only with a plan) and the HUD on top
         val stageFrame = FrameLayout(this)
         plan3d = Plan3DView(this).apply { visibility = View.GONE; setBackdrop(true) }
-        stageFrame.addView(VoiceOrbView(this).apply { active = true }, FrameLayout.LayoutParams(-1, -1))
-        stageFrame.addView(TextView(this).apply {
-            visibility = View.GONE // not in the design; kept in code
-            text = "AI CORE"; textSize = 11f; setTextColor(Theme.G); gravity = Gravity.CENTER; setTypeface(typeface, Typeface.BOLD)
-            setPadding(dp(10), dp(6), dp(10), dp(6)); background = NeonBg(Theme.G, 0xCC02100A.toInt(), 14f, 1.4f)
-        }, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = dp(10); marginEnd = dp(10) })
         stageFrame.addView(plan3d, FrameLayout.LayoutParams(-1, -1))
         reviewBtn = TextView(this).apply {
             text = "REVIEW  ›"; typeface = Typeface.DEFAULT_BOLD; textSize = 12f; setTextColor(Color.WHITE)
             setPadding(dp(10), dp(6), dp(10), dp(6)); visibility = View.GONE
             background = NeonBg(Theme.C, 0xDD02100A.toInt(), 8f, 1.4f)
-            setOnClickListener {
-                startActivity(Intent(this@MainActivity, PremiumActivity::class.java))
-            }
+            setOnClickListener { openPlanReview() }
         }
-        drawer.addView(reviewBtn, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        stageFrame.addView(reviewBtn, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { topMargin = dp(8); marginStart = dp(8) })
         planThemeLabel = TextView(this).apply {
             textSize = 9f; typeface = mono; setTextColor(Theme.C)
             setPadding(dp(7), dp(4), dp(7), dp(4)); alpha = 0f
-            background = Glow.wrap(GradientDrawable().apply { setColor(0xAA00120C.toInt()); setStroke(dp(1), Theme.C); cornerRadius = dp(5).toFloat() }, Theme.C)
+            background = GradientDrawable().apply { setColor(0xAA00120C.toInt()); setStroke(dp(1), Theme.C); cornerRadius = dp(5).toFloat() }
         }
         stage = StageView(this)
         stage.onNode = { i ->
             when (i) {
                 0 -> if (OwnerAuth.unlocked(this)) editNote("MEMORY // what the AI remembers", "memory", "") else show("AGENT", "Owner login required. Open SETTINGS > Owner login.")
-                1 -> startActivity(Intent(this, ChatPageActivity::class.java))
+                1 -> chatRow.visibility = if (chatRow.visibility == View.GONE) View.VISIBLE else View.GONE
                 2 -> editNote("SOUL // the AI personality", "soul", "You are TS Agent, a friendly assistant.")
                 else -> showSettings()
             }
@@ -507,19 +392,6 @@ class MainActivity : Activity() {
         }
         pressFx(abortChip)
         stageFrame.addView(abortChip, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(2); marginEnd = dp(2) })
-        // as in the design: the gold "dev" button under SOUL, and the SPEAKING label under the sphere
-        stageFrame.addView(TextView(this).apply {
-            text = "dev Tarek4x"; textSize = 12f; setTextColor(0xFFFFC107.toInt()); gravity = Gravity.CENTER
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            background = NeonBg(0xFFFFC107.toInt(), 0xDD12100A.toInt(), 22f, 1.6f)
-            setPadding(dp(14), dp(8), dp(14), dp(8))
-            setOnClickListener { show("DEV", "Developer: Tarek4x") }
-        }, FrameLayout.LayoutParams(dp(130), -2, Gravity.START or Gravity.TOP).apply { topMargin = dp(236); marginStart = dp(10) })
-        stageFrame.addView(TextView(this).apply {
-            visibility = View.GONE // the sphere already shows its state label; kept in code
-            text = "SPEAKING"; textSize = 14f; setTextColor(0xFFFF4FD8.toInt()); gravity = Gravity.CENTER
-            setTypeface(typeface, android.graphics.Typeface.BOLD); letterSpacing = 0.12f
-        }, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(46) })
         stageFrame.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> placePlan3d() }
         content.addView(stageFrame, LinearLayout.LayoutParams(-1, 0, 1f))
 
@@ -533,8 +405,8 @@ class MainActivity : Activity() {
             setOnClickListener { refreshNews() }
         }
         val bottom = LinearLayout(this)
-        bottom.addView(RadarPanel(this), LinearLayout.LayoutParams(0, dp(120), 1f).apply { marginEnd = dp(8) })
-        bottom.addView(tasksText, LinearLayout.LayoutParams(0, dp(120), 1f))
+        bottom.addView(RadarPanel(this), LinearLayout.LayoutParams(0, dp(132), 1f).apply { marginEnd = dp(8) })
+        bottom.addView(tasksText, LinearLayout.LayoutParams(0, dp(132), 1f))
         content.addView(bottom, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         pressFx(tasksText)
         homeMid = listOf(statusPanel, termRow, bottom)
@@ -542,7 +414,6 @@ class MainActivity : Activity() {
 
         // chat input (opened by the CHAT button)
         chatRow = LinearLayout(this).apply { visibility = View.GONE }
-        // Any chat entry on the home page opens the chat page (ChatPageActivity), never this inline row.
         input = EditText(this).apply {
             hint = "$ type a command..."; setTextColor(Theme.G); setHintTextColor(Theme.DIM); typeface = mono
         }
@@ -566,19 +437,17 @@ class MainActivity : Activity() {
             setOnClickListener { val t = input.text.toString(); input.setText(""); submit(t) }
         })
         for (i in 1 until chatRow.childCount) pressFx(chatRow.getChildAt(i))
-        // chatRow is kept hidden; the chat page replaces it
         content.addView(chatRow)
 
         // bottom bar: HOME / VOICE MODE / AI TOOLS / HISTORY / PROFILE
         fun voiceToggle() { if (keepListening) stopKeep() else { keepListening = true; listen() } }
-        fun navBtn(labelIn: String, color: Int, icon: View, active: Boolean, run: () -> Unit): LinearLayout {
-        val label = Lang.t(this, labelIn)
+        fun navBtn(label: String, color: Int, icon: View, active: Boolean, run: () -> Unit): LinearLayout {
             val b = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
                 background = NeonBg(color, if (active) ((color and 0xFFFFFF) or 0x55000000) else 0xCC03100C.toInt(), 9f, 1.8f)
                 setOnClickListener { run() }
             }
-            b.addView(icon, LinearLayout.LayoutParams(dp(28), dp(28)))
+            b.addView(icon, LinearLayout.LayoutParams(dp(32), dp(32)))
             val lbl = TextView(this@MainActivity).apply {
                 text = label; textSize = 10f; setTextColor(Color.WHITE); typeface = Typeface.DEFAULT_BOLD
                 gravity = Gravity.CENTER; maxLines = 1
@@ -602,19 +471,12 @@ class MainActivity : Activity() {
         }
         val nav = LinearLayout(this).apply { setPadding(0, dp(6), 0, 0) }
         val navLp = { LinearLayout.LayoutParams(0, dp(64), 1f).apply { marginEnd = dp(4) } }
-        drawer.addView(navBtn("HOME", 0xFF2D8CFF.toInt(), NavIconView(this, 0, 0xFF5AA9FF.toInt()), true) { openPage(Pg.NONE); flashIn(stage) }, drawerLp())
-        if (HomeLayout.isShown(this, "VOICE")) drawer.addView(navBtn("VOICE MODE", 0xFFD13CFF.toInt(), mic, false) { openPage(Pg.VOICE) }, drawerLp())
-        if (HomeLayout.isShown(this, "ACADEMY")) drawer.addView(navBtn("LEARNING ACADEMY", 0xFF3EE6FF.toInt(), NavIconView(this, 2, 0xFF3EE6FF.toInt()), false) { startActivity(Intent(this, CourseActivity::class.java)) }, drawerLp())
-        if (HomeLayout.isShown(this, "AITOOLS")) drawer.addView(navBtn("AI TOOLS", 0xFF28E070.toInt(), NavIconView(this, 1, 0xFF3DF08A.toInt()), false) { openPage(Pg.TOOLS) }, drawerLp())
-        if (HomeLayout.isShown(this, "HISTORY")) drawer.addView(navBtn("HISTORY", 0xFFFFA726.toInt(), NavIconView(this, 2, 0xFFFFB84D.toInt()), false) { openPage(Pg.HISTORY) }, drawerLp())
-        if (HomeLayout.isShown(this, "PROFILE")) drawer.addView(navBtn("PROFILE", 0xFF22D3EE.toInt(), NavIconView(this, 3, 0xFF3FE0F5.toInt()), false) { openPage(Pg.PROFILE) }, drawerLp().apply { marginEnd = 0 })
-        // bottom bar: HOME / VOICE MODE / AI TOOLS / HISTORY / PROFILE (as in the main design). Own views, not the drawer's.
         nav.addView(navBtn("HOME", 0xFF2D8CFF.toInt(), NavIconView(this, 0, 0xFF5AA9FF.toInt()), true) { openPage(Pg.NONE); flashIn(stage) }, navLp())
-        if (HomeLayout.isShown(this, "VOICE")) nav.addView(navBtn("VOICE MODE", 0xFFD13CFF.toInt(), MicView(this), false) { openPage(Pg.VOICE) }, navLp())
-        if (HomeLayout.isShown(this, "AITOOLS")) nav.addView(navBtn("AI TOOLS", 0xFF28E070.toInt(), NavIconView(this, 1, 0xFF3DF08A.toInt()), false) { openPage(Pg.TOOLS) }, navLp())
-        if (HomeLayout.isShown(this, "HISTORY")) nav.addView(navBtn("HISTORY", 0xFFFFA726.toInt(), NavIconView(this, 2, 0xFFFFB84D.toInt()), false) { openPage(Pg.HISTORY) }, navLp())
-        if (HomeLayout.isShown(this, "PROFILE")) nav.addView(navBtn("PROFILE", 0xFF22D3EE.toInt(), NavIconView(this, 3, 0xFF3FE0F5.toInt()), false) { openPage(Pg.PROFILE) }, navLp().apply { marginEnd = 0 })
-        content.addView(nav, LinearLayout.LayoutParams(-1, -2))
+        nav.addView(navBtn("VOICE MODE", 0xFFD13CFF.toInt(), mic, false) { openPage(Pg.VOICE) }, navLp())
+        nav.addView(navBtn("AI TOOLS", 0xFF28E070.toInt(), NavIconView(this, 1, 0xFF3DF08A.toInt()), false) { openPage(Pg.TOOLS) }, navLp())
+        nav.addView(navBtn("HISTORY", 0xFFFFA726.toInt(), NavIconView(this, 2, 0xFFFFB84D.toInt()), false) { openPage(Pg.HISTORY) }, navLp())
+        nav.addView(navBtn("PROFILE", 0xFF22D3EE.toInt(), NavIconView(this, 3, 0xFF3FE0F5.toInt()), false) { openPage(Pg.PROFILE) }, navLp().apply { marginEnd = 0 })
+        content.addView(nav)
         content.addView(TextView(this).apply {
             text = "──────   TS Agent v16  •  Smart AI for You   ──────"
             textSize = 10.5f; setTextColor(Theme.C); gravity = Gravity.CENTER; typeface = Typeface.DEFAULT_BOLD
@@ -622,8 +484,7 @@ class MainActivity : Activity() {
         })
 
         // CRT overlay + boot sequence
-        // the scan lines and moving light sit behind the content, so the text stays clear (they used to wash over it)
-        root.addView(ScanView(this), 1, FrameLayout.LayoutParams(-1, -1))
+        root.addView(ScanView(this), FrameLayout.LayoutParams(-1, -1))
         boot = BootOverlay(this) { boot?.let { root.removeView(it) }; boot = null }
         root.addView(boot, FrameLayout.LayoutParams(-1, -1))
 
@@ -745,7 +606,7 @@ class MainActivity : Activity() {
         sb.append(if (cursorOn) "█" else " ")
         transcript.text = sb
         Linkify.addLinks(transcript, Linkify.WEB_URLS or Linkify.PHONE_NUMBERS)
-        if (follow) transcriptScroll.postDelayed({ transcriptScroll.fullScroll(View.FOCUS_DOWN) }, 60)
+        if (follow) transcriptScroll.post { transcriptScroll.fullScroll(View.FOCUS_DOWN) }
     }
 
     private fun show(who: String, raw: String) {
@@ -777,7 +638,7 @@ class MainActivity : Activity() {
             "- Prayer times and Ramadan: \"prayer Dhaka\", \"ramadan\".\n" +
             "- Evidence: \"evidence save <note>\" keeps a note and screenshot on this phone only.\n\n" +
             "Tips: keep the phone on and connected. Keep Accessibility and Notifications on. Use headphones to stop it hearing its own voice."
-        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Guide").setMessage(text).setPositiveButton("OK", null).show()
+        AlertDialog.Builder(this).setTitle("Guide").setMessage(text).setPositiveButton("OK", null).show()
     }
 
 
@@ -809,198 +670,30 @@ class MainActivity : Activity() {
     fun pgToggleLang() { val l = toggleVoiceLang(); show("AGENT", "Voice language: $l") }
     fun pgSettings() = showSettings()
     fun pgOwner() = showOwnerDialog()
-
-    /** Shown when a free user taps a paid AI tool. AI Chat and Voice Mode stay free. */
-    fun pgLockedTool(tool: String) {
-        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Paid tool")
-            .setMessage("$tool needs a plan. AI Chat and Voice Mode are free. Buy a plan to unlock every AI tool.")
-            .setPositiveButton("SEE PLANS") { _, _ -> pgPlans() }
-            .setNegativeButton("CANCEL", null).show()
-    }
-
-    /** Security: owner mode, passphrase, how long a login lasts, clearing data, phone permissions. */
-    fun pgSecurity() {
-        val owner = if (!OwnerAuth.isSet(this)) "not set" else if (OwnerAuth.unlocked(this)) "unlocked" else "locked"
-        val acc = if (AgentService.instance != null) "on" else "off"
-        val overlay = if (Settings.canDrawOverlays(this)) "on" else "off"
-        val days = prefs.getInt("owner_days", 7)
-        val items = arrayOf(
-            "Owner mode: $owner  (plan: ${Entitlements.label(this)})",
-            "Accessibility: $acc",
-            "Overlay permission: $overlay",
-            "Lock owner mode now",
-            "Owner login / set passphrase",
-            "Change owner passphrase",
-            "Owner login lasts: $days days (change)",
-            "Clear chat history",
-            "Clear saved memory (owner)",
-            "Open Accessibility settings",
-            "Open Overlay permission"
-        )
-        NeonMenu.show(this, "Security", items) { i ->
-            when (i) {
-                3 -> { OwnerAuth.logout(this); show("AGENT", "Owner mode locked") }
-                4 -> showOwnerDialog()
-                5 -> showChangePassDialog()
-                6 -> pickOwnerDays()
-                7 -> confirmClear("Clear chat history?", "This removes the saved chat context the AI uses. It cannot be undone.", "chat_log", "Chat history cleared.")
-                8 -> if (!OwnerAuth.unlocked(this)) show("AGENT", "Owner login required first.")
-                     else confirmClear("Clear saved memory?", "This removes everything the AI remembers about you. It cannot be undone.", "memory", "Saved memory cleared.")
-                9 -> startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                10 -> startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
-            }
-        }
-    }
-
-    private fun showChangePassDialog() {
-        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(8), dp(16), 0) }
-        val oldP = EditText(this).apply { hint = "Current passphrase"; inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD }
-        val newP = EditText(this).apply { hint = "New passphrase (8+ characters)"; inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD }
-        box.addView(oldP); box.addView(newP)
-        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Change owner passphrase").setView(box)
-            .setPositiveButton("CHANGE") { _, _ -> show("AGENT", OwnerAuth.change(this, oldP.text.toString(), newP.text.toString())) }
-            .setNegativeButton("CANCEL", null).show()
-    }
-
-    private fun pickOwnerDays() {
-        val opts = arrayOf("1 day", "7 days", "30 days")
-        val days = intArrayOf(1, 7, 30)
-        NeonMenu.show(this, "Owner login lasts", opts) { i ->
-            prefs.edit().putInt("owner_days", days[i]).apply()
-            show("AGENT", "Owner login now lasts ${days[i]} days after each login.")
-        }
-    }
-
-    private fun confirmClear(title: String, msg: String, key: String, done: String) {
-        AlertDialog.Builder(this, R.style.NeonDialog).setTitle(title).setMessage(msg)
-            .setPositiveButton("CLEAR") { _, _ -> prefs.edit().remove(key).apply(); show("AGENT", done) }
-            .setNegativeButton("CANCEL", null).show()
-    }
-
-    /** Appearance: motion and the floating assistant. */
-    fun pgAppearance() {
-        val motion = if (prefs.getBoolean("reduce_motion", false)) "ON" else "OFF"
-        val float = if (prefs.getBoolean("float", true)) "ON" else "OFF"
-        val style = if (prefs.getString("design_style", "photo") == "video") "VIDEO" else "PHOTO"
-        val items = arrayOf("Reduce motion: $motion", "Floating assistant bubble: $float", "Restore default home", "Plan design set: $style (tap to change)", "Theme: " + (if (Theme.light) "LIGHT" else "DARK") + " (tap to change)", "Colour style: " + Theme.styleNames[Theme.style] + " (tap to change)")
-        NeonMenu.show(this, "Appearance", items) { i ->
-            when (i) {
-                0 -> { prefs.edit().putBoolean("reduce_motion", !prefs.getBoolean("reduce_motion", false)).apply(); pgAppearance() }
-                1 -> {
-                    val on = !prefs.getBoolean("float", true)
-                    prefs.edit().putBoolean("float", on).apply()
-                    if (on) AssistantService.ensure(this) else AssistantService.stop(this)
-                    pgAppearance()
-                }
-                2 -> confirmRestoreHome()
-                3 -> { prefs.edit().putString("design_style", if (prefs.getString("design_style", "photo") == "video") "photo" else "video").apply(); pgAppearance() }
-                4 -> { Theme.toggle(this); recreate() }
-                5 -> { Theme.nextStyle(this); recreate() }
-            }
-        }
-    }
-
-    /**
-     * Puts the home page back to the app's defaults. The defaults are built into the app, so nothing needs
-     * to be stored. Chat, memory, tasks, plan and owner data are not touched.
-     */
-    private fun confirmRestoreHome() {
-        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Restore default home?")
-            .setMessage("Home shortcuts, the dashboard plan, motion and the floating bubble go back to the defaults. Chat, memory, tasks, plan and owner data stay.")
-            .setPositiveButton("RESTORE") { _, _ ->
-                prefs.edit().remove("shortcuts").remove("dashboard_plan").remove("reduce_motion")
-                    .putBoolean("float", true).apply()
-                AssistantService.ensure(this)
-                show("AGENT", "Home restored to the defaults.")
-            }
-            .setNegativeButton("CANCEL", null).show()
-    }
-
-    /** Language: the voice language and the language the AI replies in. */
-    /** Language: only English and Bangla. The AI answers in the language the person uses, unless one is chosen here. */
-    fun pgLanguage() {
-        val reply = prefs.getString("reply_lang", "auto") ?: "auto"
-        val voice = prefs.getString("vlang", "en-US,bn-BD") ?: "en-US,bn-BD"
-        val items = arrayOf(
-            "Auto: answer in the language I use (recommended)",
-            "English only (voice and replies)",
-            "Bangla only (voice and replies)"
-        )
-        NeonMenu.show(this, "Language  (now: " + (if (reply == "auto") "auto" else if (reply == "en") "English" else "Bangla") + ")", items) { i ->
-            when (i) {
-                0 -> prefs.edit().putString("reply_lang", "auto").putString("vlang", "en-US,bn-BD").apply()
-                1 -> prefs.edit().putString("reply_lang", "en").putString("vlang", "en-US").apply()
-                2 -> prefs.edit().putString("reply_lang", "bn").putString("vlang", "bn-BD,en-US").apply()
-            }
-            show("AGENT", "Language saved.")
-        }
-    }
-
-    /** Notifications: reminder alerts, a test notification, and the system settings. */
-    fun pgNotif() {
-        val rem = if (Reminders.enabled(this)) "ON" else "OFF"
-        val items = arrayOf("Reminder alerts: $rem", "Send a test notification", "Open system notification settings")
-        NeonMenu.show(this, "Notifications", items) { i ->
-            when (i) {
-                0 -> {
-                    val on = !Reminders.enabled(this)
-                    Reminders.setEnabled(this, on)
-                    show("AGENT", "Reminder alerts " + (if (on) "ON" else "OFF"))
-                    if (on && Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 3)
-                }
-                1 -> testNotification()
-                2 -> try {
-                    startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
-                } catch (e: Exception) { show("AGENT", "Could not open notification settings.") }
-            }
-        }
-    }
-
-    private fun testNotification() {
-        val nm = getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager
-        val ch = "ts_test"
-        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(android.app.NotificationChannel(ch, "TS Agent", android.app.NotificationManager.IMPORTANCE_DEFAULT))
-        val n = (if (Build.VERSION.SDK_INT >= 26) android.app.Notification.Builder(this, ch) else android.app.Notification.Builder(this))
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle("TS Agent")
-            .setContentText("Notifications are working.")
-            .setAutoCancel(true)
-            .build()
-        nm.notify(4242, n)
-        show("AGENT", "Test notification sent.")
-    }
-
-    /** Help: the website pages, Telegram and the setup guide. */
-    fun pgHelp() {
-        val items = arrayOf("Terms of Service", "Privacy Policy", "Copyright", "Contact us", "Telegram channel", "Setup guide")
-        val pages = arrayOf("terms.php", "privacy.php", "copyright.php", "contact.php")
-        NeonMenu.show(this, "Help", items) { i ->
-            when (i) {
-                0, 1, 2, 3 -> {
-                    if (!Config.enabled()) show("AGENT", "The website is not connected yet. Ask the owner for the link.")
-                    else startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Config.SERVER + "/" + pages[i])))
-                }
-                4 -> startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Config.TELEGRAM_URL)))
-                5 -> showSetup()
-            }
-        }
-    }
     fun pgPlans() = openPlanDashboard()
     fun pgFeed() { openPage(Pg.NONE); showFeed() }
+    fun pgNotif() {
+        try {
+            startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+        } catch (e: Exception) { show("AGENT", "Could not open notification settings.") }
+    }
 
     /** Closes the page, opens the chat box and puts the tool's starting words in it. */
     fun pgTool(tool: String, prefix: String) {
-        if (tool.isNotEmpty() && !Entitlements.can(this, PlanRights.Feature.AI_TOOLS)) { pgLockedTool(tool); return }
         if (tool.isNotEmpty()) { nextHistType = "tools"; nextHistTitle = tool }
         openPage(Pg.NONE)
-        startActivity(Intent(this, ChatPageActivity::class.java).putExtra("prefill", prefix))
+        chatRow.visibility = View.VISIBLE
+        input.setText(prefix)
+        input.setSelection(input.text.length)
+        input.requestFocus()
+        try { (getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).showSoftInput(input, 0) } catch (_: Exception) {}
     }
 
     fun pgPickFile() {
-        if (!Entitlements.can(this, PlanRights.Feature.AI_TOOLS)) { pgLockedTool("File analyzer"); return }
         nextHistType = "tools"; nextHistTitle = "FILE ANALYZER"
         openPage(Pg.NONE)
-        startActivity(Intent(this, ChatPageActivity::class.java).putExtra("pickFile", true))
+        chatRow.visibility = View.VISIBLE
+        pickAssistantFile()
     }
 
     fun pgEditName() {
@@ -1010,13 +703,13 @@ class MainActivity : Activity() {
         }
         val box = LinearLayout(this).apply { setPadding(dp(20), dp(8), dp(20), 0) }
         box.addView(et, LinearLayout.LayoutParams(-1, -2))
-        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Personal Information").setView(box)
+        AlertDialog.Builder(this).setTitle("Personal Information").setView(box)
             .setPositiveButton("Save") { _, _ -> prefs.edit().putString("user_name", et.text.toString().trim()).apply(); openPage(Pg.PROFILE) }
             .setNegativeButton("Cancel", null).show()
     }
 
     fun pgLogout() {
-        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Logout").setMessage("Lock owner mode and sign out of your account on this phone?")
+        AlertDialog.Builder(this).setTitle("Logout").setMessage("Lock owner mode and sign out of your account on this phone?")
             .setPositiveButton("Logout") { _, _ ->
                 OwnerAuth.logout(this)
                 prefs.edit().remove("svtoken").apply()
@@ -1029,7 +722,7 @@ class MainActivity : Activity() {
     /** Tap OWNER on the status strip: set the passphrase the first time, unlock later, or lock again. */
     private fun showOwnerDialog() {
         if (OwnerAuth.unlocked(this)) {
-            AlertDialog.Builder(this, R.style.NeonDialog).setTitle("OWNER MODE").setMessage("Owner mode is ON.")
+            AlertDialog.Builder(this).setTitle("OWNER MODE").setMessage("Owner mode is ON.")
                 .setPositiveButton("Close", null)
                 .setNegativeButton("Lock") { _, _ -> OwnerAuth.logout(this); show("AGENT", "Owner mode locked") }.show()
             return
@@ -1042,7 +735,7 @@ class MainActivity : Activity() {
         }
         val box = LinearLayout(this).apply { setPadding(dp(20), dp(8), dp(20), 0) }
         box.addView(et, LinearLayout.LayoutParams(-1, -2))
-        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("OWNER MODE")
+        AlertDialog.Builder(this).setTitle("OWNER MODE")
             .setMessage(if (first) "First time: choose a passphrase. It is stored only as a salted hash on this phone." else "Enter your owner passphrase to unlock.")
             .setView(box)
             .setPositiveButton(if (first) "Set" else "Unlock") { _, _ -> show("AGENT", OwnerAuth.login(this, et.text.toString())) }
@@ -1056,7 +749,7 @@ class MainActivity : Activity() {
             "3. Voice (optional): get an ElevenLabs key from elevenlabs.io, paste it in the ElevenLabs key box, then pick a voice ID.\n" +
             "4. Allow Accessibility and Notifications when the app asks.\n" +
             "5. Say hello to test."
-        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Setup").setMessage(text).setPositiveButton("OK", null).show()
+        AlertDialog.Builder(this).setTitle("Setup").setMessage(text).setPositiveButton("OK", null).show()
     }
 
     /** Words that end the session at once. Extend this list if needed. */
@@ -1205,11 +898,8 @@ class MainActivity : Activity() {
         return l[n]
     }
 
-    private fun speak(raw: String, lang: String? = null) {
-        val text = SpeechText.forVoice(raw)
-        if (text.isBlank()) return
+    private fun speak(text: String, lang: String? = null) {
         if (!SpeechGate.claim("main", text) { tts?.stop(); Voice.stop() }) return
-        recognizer?.cancel() // the mic is off while the reply is spoken
         if (Voice.configured(this)) {
             Voice.speak(this, text, { setState(2) }, { if (stage.state == 2) setState(0); afterSpeak() }) { systemSpeak(text, lang) }
             return
@@ -1311,7 +1001,6 @@ class MainActivity : Activity() {
 
     private fun listen() {
         if (listening) return
-        if (stage.state == 2) return // never open the mic while the reply is spoken
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 2); return
         }
@@ -1324,7 +1013,8 @@ class MainActivity : Activity() {
             setRecognitionListener(object : RecognitionListener {
                 override fun onReadyForSpeech(p: Bundle?) { if (stage.state == 0) setState(1) }
                 override fun onBeginningOfSpeech() {
-                    // The mic is off while the reply is spoken, so nothing here cuts the reply.
+                    // The user started talking: the phone stops its own speech at once.
+                    if (stage.state == 2) main.post { interrupt() }
                 }
                 override fun onRmsChanged(v: Float) {}
                 override fun onBufferReceived(b: ByteArray?) {}
@@ -1355,9 +1045,11 @@ class MainActivity : Activity() {
                     val t = pickSpoken(r?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty())
                     // While the phone is talking, drop only its own voice coming back into the mic (echo).
                     // A real new sentence from the user interrupts the reply and is answered.
-                    // The reply is still being spoken: whatever the mic caught (often the phone's own voice) is ignored.
-                    // Listening restarts by itself when the reply ends (afterSpeak). Only the ABORT button stops a reply.
-                    if (stage.state == 2) return
+                    if (stage.state == 2) {
+                        val echo = t == null || (lastSpoken.isNotBlank() && lastSpoken.contains(t.trim().take(20)))
+                        if (echo) { if (keepListening) main.postDelayed({ if (keepListening) listen() }, 300); return }
+                        main.post { interrupt() }
+                    }
                     if (!t.isNullOrBlank() && isRude(t)) { main.post { shutDownForRude() }; return }
                     // the recognizer sometimes returns the same words again (echo or late result): skip a repeat within 6 seconds
                     val now = System.currentTimeMillis()
@@ -1372,7 +1064,7 @@ class MainActivity : Activity() {
                     if (!p.isNullOrBlank() && isRude(p)) { main.post { shutDownForRude() }; return }
                     // Only while the phone is talking, and only for real words: a running task is not cut off by noise.
                     // while the phone is talking, only a real sentence counts (short echo of its own voice is ignored)
-                    // Listening is off while the reply is spoken, so partial results do not interrupt it.
+                    if (!p.isNullOrBlank() && p.trim().length >= 4 && stage.state == 2) interrupt()
                 }
                 override fun onEvent(t: Int, b: Bundle?) {}
             })
@@ -1407,7 +1099,7 @@ class MainActivity : Activity() {
             setText(prefs.getString(key, def)); minLines = 6; gravity = Gravity.TOP
             setTextColor(Theme.G); typeface = mono
         }
-        AlertDialog.Builder(this, R.style.NeonDialog).setTitle(title).setView(et)
+        AlertDialog.Builder(this).setTitle(title).setView(et)
             .setPositiveButton("Save") { _, _ ->
                 prefs.edit().putString(key, et.text.toString()).apply(); refreshTasks()
                 if (key == "rem_lines") Reminders.scheduleAll(this)
@@ -1558,7 +1250,7 @@ class MainActivity : Activity() {
                         val mediaFull = if (media.isBlank()) "" else if (media.startsWith("http")) media else Config.SERVER + "/" + media
                         links.add(o.optString("link").ifBlank { mediaFull })
                     }
-                    AlertDialog.Builder(this@MainActivity, R.style.NeonDialog).setTitle("LATEST FROM TS")
+                    AlertDialog.Builder(this@MainActivity).setTitle("LATEST FROM TS")
                         .setItems(titles.toTypedArray()) { _, i ->
                             if (links[i].isNotBlank()) startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(links[i])))
                         }
@@ -1601,7 +1293,7 @@ class MainActivity : Activity() {
     private fun styleSettings(v: View) {
         when (v) {
             is Button -> {
-                v.background = Glow.wrap(GradientDrawable().apply { setColor(0x1A00FF9C.toInt()); setStroke(dp(1), Theme.C); cornerRadius = dp(8).toFloat() }, Theme.C)
+                v.background = GradientDrawable().apply { setColor(0x1A00FF9C.toInt()); setStroke(dp(1), Theme.C); cornerRadius = dp(8).toFloat() }
                 v.setTextColor(Theme.C)
                 v.textSize = 12f
                 v.isAllCaps = false
@@ -1610,7 +1302,7 @@ class MainActivity : Activity() {
                 v.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) }
             }
             is EditText -> {
-                v.background = Glow.wrap(GradientDrawable().apply { setColor(0xCC02100A.toInt()); setStroke(dp(1), Theme.DIM); cornerRadius = dp(8).toFloat() }, Theme.DIM)
+                v.background = GradientDrawable().apply { setColor(0xCC02100A.toInt()); setStroke(dp(1), Theme.DIM); cornerRadius = dp(8).toFloat() }
                 v.textSize = 13f
                 v.setPadding(dp(12), dp(10), dp(12), dp(10))
                 v.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) }
@@ -1713,7 +1405,7 @@ class MainActivity : Activity() {
             setTextColor(Theme.TX); typeface = mono; textSize = 12f
             setPadding(dp(16), dp(8), dp(16), dp(8)); setTextIsSelectable(true)
         }
-        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("HISTORY").setView(ScrollView(this).apply { addView(tv) })
+        AlertDialog.Builder(this).setTitle("HISTORY").setView(ScrollView(this).apply { addView(tv) })
             .setPositiveButton("Close", null)
             .setNeutralButton("Latest from TS") { _, _ -> showFeed() }.show()
     }
@@ -1724,16 +1416,15 @@ class MainActivity : Activity() {
         val sb = StringBuilder()
         sb.append("Plan on Home: ").append(if (dn in 1..17) "PLAN %02d  %s".format(dn, PlanCatalog.get(dn).name) else "FREE").append('\n')
         sb.append("Plans owned: ").append(if (owned.isEmpty()) "none" else owned.joinToString(", ") { "P$it" }).append('\n')
-        sb.append("Coins: ").append(prefs.getString("coins_text", "not linked")).append('\n')
+        sb.append("Coins: ").append(prefs.getString("coins_text", "-")).append('\n')
         sb.append("Access: ").append(Entitlements.label(this))
-        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("PROFILE").setMessage(sb.toString())
+        AlertDialog.Builder(this).setTitle("PROFILE").setMessage(sb.toString())
             .setPositiveButton("Plans") { _, _ -> openPlanDashboard() }
             .setNeutralButton("Settings") { _, _ -> showSettings() }
             .setNegativeButton("Close", null).show()
     }
 
     private fun showSettings() {
-        Thread { FeatureSwitches.refresh(this) }.start()
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(8), dp(16), 0) }
         col.addView(TextView(this).apply {
             text = "dev Tarek4x"; typeface = mono; textSize = 12f; setTextColor(Theme.DIM)
@@ -1795,7 +1486,7 @@ class MainActivity : Activity() {
             val ed = prefs.edit()
             if (api.text.isNotBlank()) ed.putString("apikey", api.text.toString().trim())
             listOf("openai" to keyOpenai, "gemini" to keyGemini, "grok" to keyGrok, "custom" to keyCustom)
-                .forEach { (p, f) -> if (f.text.isNotBlank()) ed.putString("key_$p", "enc:" + SecretVault.encryptString(mergedKeys("key_$p", f.text.toString()))) }
+                .forEach { (p, f) -> if (f.text.isNotBlank()) ed.putString("key_$p", mergedKeys("key_$p", f.text.toString())) }
             ed.putString("llm_base", baseCustom.text.toString().trim())
             ed.apply()
         }
@@ -1813,7 +1504,7 @@ class MainActivity : Activity() {
                     runOnUiThread {
                         if (err != null) show("AGENT", err)
                         else if (models.isEmpty()) show("AGENT", "No models returned")
-                        else AlertDialog.Builder(this@MainActivity, R.style.NeonDialog).setTitle(if (Llm.provider(this@MainActivity) == "cloud") "Choose a tier: 1 lite, 2 standard, 3 pro" else "Choose a model")
+                        else AlertDialog.Builder(this@MainActivity).setTitle(if (Llm.provider(this@MainActivity) == "cloud") "Choose a tier: 1 lite, 2 standard, 3 pro" else "Choose a model")
                             .setItems(models.toTypedArray()) { _, i ->
                                 prefs.edit().putString("model_" + Llm.provider(this@MainActivity), models[i]).apply()
                                 provBtn.text = provLabel()
@@ -1874,7 +1565,7 @@ class MainActivity : Activity() {
                     runOnUiThread {
                         if (err != null) show("AGENT", err)
                         else if (voices.isEmpty()) show("AGENT", "No female voices found on this ElevenLabs account")
-                        else AlertDialog.Builder(this@MainActivity, R.style.NeonDialog).setTitle("Choose a voice")
+                        else AlertDialog.Builder(this@MainActivity).setTitle("Choose a voice")
                             .setItems(voices.map { it.second }.toTypedArray()) { _, i ->
                                 prefs.edit().putString("el_voice", voices[i].first).putString("el_voice_name", voices[i].second).apply()
                                 show("AGENT", "Voice set: ${voices[i].second}")
@@ -1909,6 +1600,8 @@ class MainActivity : Activity() {
                 }
             }.start()
         }
+        if (acct) b("LOGIN") { auth("login") }
+        if (acct) b("SIGN UP") { auth("register") }
         if (acct) b("ACCOUNT (website)") {
             if (Config.enabled()) startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Config.SERVER + "/account.php")))
         }
@@ -1920,13 +1613,13 @@ class MainActivity : Activity() {
         }
         b("EXPORT BACKUP (copy this text and keep it safe)") {
             val t = exportBackup()
-            AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Backup")
+            AlertDialog.Builder(this).setTitle("Backup")
                 .setView(ScrollView(this).apply { addView(TextView(this@MainActivity).apply { text = t; setTextIsSelectable(true); textSize = 11f; typeface = mono }) })
                 .setPositiveButton("OK", null).show()
         }
         b("IMPORT BACKUP (paste the text here)") {
             val input = EditText(this)
-            AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Paste backup text").setView(input)
+            AlertDialog.Builder(this).setTitle("Paste backup text").setView(input)
                 .setPositiveButton("RESTORE") { _, _ ->
                     show("AGENT", if (importBackup(input.text.toString())) "Backup restored. Close and open the app once." else "That text is not a valid backup.")
                 }
@@ -1940,7 +1633,7 @@ class MainActivity : Activity() {
                 minLines = 4
                 setText(CpanelClient.sites(this@MainActivity).joinToString("\n") { it.name + " | " + it.host + " | " + it.user + " | " + it.token + " | " + it.root })
             }
-            AlertDialog.Builder(this, R.style.NeonDialog).setTitle("cPanel sites").setView(input)
+            AlertDialog.Builder(this).setTitle("cPanel sites").setView(input)
                 .setPositiveButton("SAVE") { _, _ ->
                     val n = CpanelClient.saveFromText(this, input.text.toString())
                     show("AGENT", "Saved $n cPanel site(s). Keep the tokens private.")
@@ -1948,6 +1641,10 @@ class MainActivity : Activity() {
                 .setNegativeButton("CANCEL", null).show()
         }
         b("LAST AGENT RUN (log)") { show("AGENT", prefs.getString("agent_log", "(no run yet)") ?: "(no run yet)") }
+        b("LOG OUT OF WEBSITE (use the phone's own key)") {
+            prefs.edit().remove("svtoken").apply()
+            show("AGENT", "Logged out of the website. The phone's own AI key and voice are used now.")
+        }
         b("OPEN WEBSITE / ADMIN PANEL") { if (Config.enabled()) startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Config.SERVER))) }
         section("SHORTCUTS (work offline)")
         val scBox = EditText(this).apply { hint = "phrase = command, e.g. kaj shuru = open youtube"; typeface = mono; textSize = 13f }
@@ -1987,7 +1684,7 @@ class MainActivity : Activity() {
             setOnClickListener {
                 if (!Entitlements.companion(this@MainActivity)) { show("AGENT", "Companion mode is a premium feature."); return@setOnClickListener }
                 if (prefs.getBoolean("comp_on", false)) { prefs.edit().putBoolean("comp_on", false).apply(); text = compLabel() }
-                else AlertDialog.Builder(this@MainActivity, R.style.NeonDialog).setTitle("Companion mode")
+                else AlertDialog.Builder(this@MainActivity).setTitle("Companion mode")
                     .setMessage("Companion mode makes the assistant talk like an affectionate, playful partner. It is an AI, not a real person. It needs your AI key and is for adults only. Are you 18 or older?")
                     .setPositiveButton("I am 18 or older") { _, _ -> prefs.edit().putBoolean("comp_on", true).apply(); text = compLabel() }
                     .setNegativeButton("Cancel", null).show()
@@ -2027,7 +1724,7 @@ class MainActivity : Activity() {
                     show("AGENT", "Sara Watch needs your own AI key (Claude, OpenAI, Gemini, Grok or custom) and a model that can read images. Set it above, then try again.")
                     return@setOnClickListener
                 }
-                AlertDialog.Builder(this@MainActivity, R.style.NeonDialog).setTitle("Sara Watch")
+                AlertDialog.Builder(this@MainActivity).setTitle("Sara Watch")
                     .setMessage("While Sara Watch is ON, Miss Sara takes a small still picture of your screen and, if you choose them, your front and back camera every few seconds, and sends it to the AI provider you set up, so Sara can see what you do and speak to you on her own.\n\n" +
                         "- A notification with PAUSE and STOP is always visible. Android also shows its camera indicator.\n" +
                         "- Nothing is saved on the phone and nothing goes to any TS server.\n" +
@@ -2047,7 +1744,7 @@ class MainActivity : Activity() {
             val keys = arrayOf("watch_screen", "watch_front", "watch_back")
             val defs = booleanArrayOf(true, true, false)
             val cur = BooleanArray(3) { prefs.getBoolean(keys[it], defs[it]) }
-            AlertDialog.Builder(this, R.style.NeonDialog).setTitle("Sara can see")
+            AlertDialog.Builder(this).setTitle("Sara can see")
                 .setMultiChoiceItems(names, cur) { _, i, on -> cur[i] = on }
                 .setPositiveButton("OK") { _, _ ->
                     val ed = prefs.edit()
@@ -2090,15 +1787,14 @@ class MainActivity : Activity() {
             requestPermissions(p.toTypedArray(), 1)
         }
         for (i in 0 until col.childCount) { val v = col.getChildAt(i); if (v is Button) pressFx(v) }
-        FeatureSwitches.apply(this, col)
         styleSettings(col)
-        AlertDialog.Builder(this, R.style.NeonDialog).setTitle("SETTINGS")
+        AlertDialog.Builder(this).setTitle("SETTINGS")
             .setView(ScrollView(this).apply { setBackgroundColor(Theme.BG); setPadding(dp(4), dp(8), dp(4), dp(8)); addView(col) })
             .setPositiveButton("Save") { _, _ ->
                 val ed = prefs.edit()
                 if (api.text.isNotBlank()) ed.putString("apikey", api.text.toString().trim())
                 listOf("openai" to keyOpenai, "gemini" to keyGemini, "grok" to keyGrok, "custom" to keyCustom)
-                    .forEach { (p, f) -> if (f.text.isNotBlank()) ed.putString("key_$p", "enc:" + SecretVault.encryptString(mergedKeys("key_$p", f.text.toString()))) }
+                    .forEach { (p, f) -> if (f.text.isNotBlank()) ed.putString("key_$p", mergedKeys("key_$p", f.text.toString())) }
                 ed.putString("llm_base", baseCustom.text.toString().trim())
                 ed.putString("token", tok.text.toString().trim())
                 ed.putString("chat", chat.text.toString().trim())
