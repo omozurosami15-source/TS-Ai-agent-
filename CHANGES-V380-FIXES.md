@@ -175,3 +175,9 @@
 - The home screen (MainActivity, StageView, RadarPanel, HudKit) is taken from the TS Agent 17 project (TS-Agent-3D-Reference-Matched-Full.zip), which matches the 8:42 design.
 - All other screens and features are unchanged.
 - Not compiled or tested on a device.
+
+## v407 (build fix; TS Agent 17 home kept as its own screen)
+- The build error came from the page functions (pgSecurity, pgAppearance, pgLanguage, pgHelp, pgLockedTool), which live in the full main screen. The full main screen is restored from the previous build.
+- The TS Agent 17 home is kept as HomeV17Activity (with V17StageView, V17RadarPanel, V17HudKit) and is the launcher.
+- Not compiled or tested on a device.
+- The TS Agent 17 home's helper names are renamed (V17NeonBg, V17AiCoreBadge, V17StatusPanel and others) so they do not clash with the main screen's helpers.

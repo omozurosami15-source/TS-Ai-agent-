@@ -34,7 +34,7 @@ class StageView(ctx: Context) : View(ctx) {
 
     private val d = resources.displayMetrics.density
     private val nodes = listOf(
-        "MEMORY" to 0xFF00FF9C.toInt(), "CHAT" to 0xFF00E5FF.toInt(),
+        "MEMORY" to Theme.G, "CHAT" to Theme.C,
         "SOUL" to 0xFFFF2BD6.toInt()
     )
     private val labels = arrayOf("READY", "LISTENING", "SPEAKING", "THINKING")
@@ -59,7 +59,7 @@ class StageView(ctx: Context) : View(ctx) {
     private var ringLen = 1f
     private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.MONOSPACE }
     private var t = 0f
-    private var cur = 0xFF00FF9C.toInt()
+    private var cur = Theme.G
     private var cx = 0f
     private var cy = 0f
     private var rad = 0f
@@ -102,11 +102,11 @@ class StageView(ctx: Context) : View(ctx) {
         // developer pill under the SOUL button
         rects[3].let { r ->
             paint.style = Paint.Style.FILL; paint.shader = null
-            paint.color = 0xDD100A00.toInt()
+            paint.color = 0xFF100A00.toInt()
             c.drawRoundRect(r, 10 * d, 10 * d, paint)
-            paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f * d; paint.color = withAlpha(0xFFFFB02E.toInt(), 40)
+            paint.style = Paint.Style.STROKE; paint.strokeWidth = 4f * d; paint.color = withAlpha(Theme.A, 40)
             c.drawRoundRect(r, 10 * d, 10 * d, paint)
-            paint.strokeWidth = 1.5f * d; paint.color = 0xFFFFB02E.toInt()
+            paint.strokeWidth = 1.5f * d; paint.color = Theme.A
             c.drawRoundRect(r, 10 * d, 10 * d, paint)
             val cwid = 22f * d; val ccx = r.left + 24f * d; val ccy = r.centerY()
             val crown = Path()
@@ -124,7 +124,7 @@ class StageView(ctx: Context) : View(ctx) {
         }
         t += 0.016f
         val target = when (state) {
-            1 -> 0xFF00E5FF.toInt(); 2 -> 0xFFFF2BD6.toInt(); 3 -> 0xFFFFB02E.toInt(); else -> 0xFF00FF9C.toInt()
+            1 -> Theme.C; 2 -> 0xFFFF2BD6.toInt(); 3 -> Theme.A; else -> Theme.G
         }
         cur = blend(cur, target, 0.07f)
         val fast = if (state == 0) 1f else 2.2f
@@ -184,8 +184,15 @@ class StageView(ctx: Context) : View(ctx) {
             paint.strokeWidth = 1.8f * d; paint.color = col; c.drawPath(bp, paint)
             drawNodeIcon(c, i, r.left + 28f * d, r.centerY(), r.height() * 0.5f, col)
             nodeText.textSize = (r.height() * 0.36f).coerceAtMost(15f * d)
+            // keep the label inside the box: leave room for the arrow on the right and shrink the text if needed
+            val labelX = r.left + 52f * d
+            val labelRoom = r.right - labelX - 34f * d
+            while (nodeText.measureText(nodes[i].first) > labelRoom && nodeText.textSize > 7f * d) nodeText.textSize -= 0.5f * d
             nodeText.color = blend(col, 0xFFFFFFFF.toInt(), 0.55f)
-            c.drawText(nodes[i].first, r.left + 52f * d, r.centerY() + nodeText.textSize * 0.35f, nodeText)
+            // clip to the box, so no letter can ever be drawn outside it
+            c.save(); c.clipRect(r.left + 2f * d, r.top, r.right - 2f * d, r.bottom)
+            c.drawText(nodes[i].first, labelX, r.centerY() + nodeText.textSize * 0.35f, nodeText)
+            c.restore()
             paint.style = Paint.Style.STROKE; paint.strokeWidth = 2.2f * d; paint.color = nodeText.color
             paint.strokeCap = Paint.Cap.ROUND
             val ax = r.right - 18f * d; val ay = r.centerY()

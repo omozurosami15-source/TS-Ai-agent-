@@ -41,7 +41,8 @@ class NeonBg(private val color: Int, private val fill: Int = 0xCC03100C.toInt(),
         path.moveTo(l + k, t); path.lineTo(r - k, t); path.lineTo(r, t + k); path.lineTo(r, bt - k)
         path.lineTo(r - k, bt); path.lineTo(l + k, bt); path.lineTo(l, bt - k); path.lineTo(l, t + k); path.close()
         p.style = Paint.Style.FILL
-        p.color = fill
+        // the card is almost solid, so the background code rain never shows through the text
+        p.color = (fill and 0x00FFFFFF) or (maxOf(fill ushr 24, 0xF0) shl 24)
         c.drawPath(path, p)
         p.style = Paint.Style.STROKE
         p.color = withA(color, 26); p.strokeWidth = strokeDp * d * 4.5f; c.drawPath(path, p)
@@ -67,6 +68,7 @@ class AvatarView(ctx: Context) : View(ctx) {
     private val src = Rect()
     private val mtx = Matrix()
     private var sweep: SweepGradient? = null
+    private val brightFilter = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix(floatArrayOf(1.35f,0f,0f,0f,25f, 0f,1.35f,0f,0f,25f, 0f,0f,1.35f,0f,25f, 0f,0f,0f,1f,0f)))
 
     init {
         for (name in listOf("ms_sara_logo.png", "miss_sara_avatar.png")) {
@@ -101,7 +103,10 @@ class AvatarView(ctx: Context) : View(ctx) {
             src.set(0, 0, b.width, b.height)
             paint.style = Paint.Style.FILL
             c.save(); c.clipPath(clip)
+            paint.color = 0xFF2B1A55.toInt(); c.drawRoundRect(inner, ir, ir, paint) // lit backdrop so the dark logo shows
+            paint.colorFilter = brightFilter
             c.drawBitmap(b, src, inner, paint)
+            paint.colorFilter = null
             c.restore()
         } else {
             paint.style = Paint.Style.FILL; paint.color = 0xFF0A2A1C.toInt()
@@ -262,7 +267,7 @@ class StatusPanel(ctx: Context) : View(ctx) {
             val room = colW - 40f * d
             fit(label, r1[i].first, room, 12.5f * d)
             c.drawText(r1[i].first, tx, y0 + rowH / 2f - 2f * d, label)
-            fit(value, r1[i].second, room, 13.5f * d)
+            fit(value, r1[i].second, room, 11.5f * d)
             value.color = r1[i].third
             c.drawText(r1[i].second, tx, y0 + rowH / 2f + 15f * d, value)
         }
@@ -365,7 +370,7 @@ class TasksPanel(ctx: Context) : View(ctx) {
         c.drawLine(cal.left, cal.top + 6f * d, cal.right, cal.top + 6f * d, paint)
         c.drawLine(cal.left + 5f * d, cal.top - 3f * d, cal.left + 5f * d, cal.top + 2f * d, paint)
         c.drawLine(cal.right - 5f * d, cal.top - 3f * d, cal.right - 5f * d, cal.top + 2f * d, paint)
-        txt.color = 0xFFFFFFFF.toInt(); txt.textSize = 15f * d
+        txt.color = 0xFFFFFFFF.toInt(); txt.textSize = 13f * d
         c.drawText("TODAY.TASKS", pad + 28f * d, pad + 15f * d, txt)
         c.drawCircle(w - pad - 10f * d, pad + 9f * d, 10f * d, paint)
         c.drawLine(w - pad - 15f * d, pad + 9f * d, w - pad - 5f * d, pad + 9f * d, paint)
@@ -379,10 +384,15 @@ class TasksPanel(ctx: Context) : View(ctx) {
         c.drawLine(pad + 11f * d, y2 - 5f * d, pad + 11f * d, y2 - 11f * d, paint)
         c.drawLine(pad + 11f * d, y2 - 5f * d, pad + 16f * d, y2 - 2f * d, paint)
         txt.textSize = 14f * d; txt.color = 0xFFEAFBFF.toInt()
-        var s = first
-        while (s.length > 2 && txt.measureText(s) > w - pad * 2 - 34f * d) s = s.dropLast(2)
-        if (s.length < first.length) s += "…"
-        c.drawText(s, pad + 32f * d, y2, txt)
+        val maxW = w - pad * 2 - 34f * d
+        val l1 = StringBuilder(); var i1 = 0
+        while (i1 < first.length && txt.measureText(l1.toString() + first[i1]) <= maxW) { l1.append(first[i1]); i1++ }
+        val l2 = StringBuilder(); var i2 = i1
+        while (i2 < first.length && txt.measureText(l2.toString() + first[i2]) <= maxW) { l2.append(first[i2]); i2++ }
+        var line2 = l2.toString()
+        if (i2 < first.length && line2.isNotEmpty()) line2 = line2.dropLast(1) + "…"
+        c.drawText(l1.toString(), pad + 32f * d, y2, txt)
+        if (line2.isNotEmpty()) c.drawText(line2, pad + 32f * d, y2 + 16f * d, txt)
         paint.strokeWidth = 1f * d; paint.color = withA(Theme.C, 140)
         c.drawLine(pad, h - 52f * d, w - pad, h - 52f * d, paint)
         // percent + bars
