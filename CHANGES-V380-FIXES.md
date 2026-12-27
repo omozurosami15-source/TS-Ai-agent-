@@ -185,3 +185,21 @@
 ## v408 (build fix)
 - The TS Agent 17 home opens its pages through the full main screen (Profile, Voice, Tools, History) instead of its own page layer, which needs the main screen type.
 - Not compiled or tested on a device.
+
+## v409 (all six fixes in one batch, on the TS Agent 17 home)
+- Background code rain is dimmer (30%) and sits behind the content.
+- The scan overlay sits behind the content, so the text and the logo are no longer washed out.
+- AI CORE is smaller (66 dp) on a solid dark disc, so the rain does not show through it.
+- TODAY.TASKS title is smaller, so the plus button does not overlap it.
+- MEMORY / CHAT / SOUL labels are smaller, so the arrows do not overlap them.
+- Not changed yet: the ring text around the sphere.
+- Not compiled or tested on a device.
+
+## v410 (ring text)
+- The ring text around the sphere is smaller and fainter, as in the reference: top "TS AGENT // ARTIFICIAL INTELLIGENCE", lower ring text smaller still.
+- Not compiled or tested on a device.
+
+## v411 (text not washed out, all panels)
+- The status strip, the sphere stage, the TODAY.TASKS panel and the SIGNAL SCAN panel now have a solid dark background, so the background code does not show through their text.
+- Earlier: the code rain is 30% and behind the content; the scan layer is behind the content; the AI CORE sits on a dark disc.
+- Not compiled or tested on a device.

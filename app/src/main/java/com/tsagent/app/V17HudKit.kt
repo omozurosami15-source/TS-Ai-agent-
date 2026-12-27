@@ -365,7 +365,7 @@ class V17TasksPanel(ctx: Context) : View(ctx) {
         c.drawLine(cal.left, cal.top + 6f * d, cal.right, cal.top + 6f * d, paint)
         c.drawLine(cal.left + 5f * d, cal.top - 3f * d, cal.left + 5f * d, cal.top + 2f * d, paint)
         c.drawLine(cal.right - 5f * d, cal.top - 3f * d, cal.right - 5f * d, cal.top + 2f * d, paint)
-        txt.color = 0xFFFFFFFF.toInt(); txt.textSize = 15f * d
+        txt.color = 0xFFFFFFFF.toInt(); txt.textSize = 13f * d
         c.drawText("TODAY.TASKS", pad + 28f * d, pad + 15f * d, txt)
         c.drawCircle(w - pad - 10f * d, pad + 9f * d, 10f * d, paint)
         c.drawLine(w - pad - 15f * d, pad + 9f * d, w - pad - 5f * d, pad + 9f * d, paint)

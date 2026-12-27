@@ -288,6 +288,7 @@ class HomeV17Activity : Activity() {
 
         root = FrameLayout(this).apply { setBackgroundColor(Theme.BG) }
         root.addView(RainView(this), FrameLayout.LayoutParams(-1, -1))
+        root.getChildAt(0).alpha = 0.3f // the background code stays faint behind the text
 
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -343,7 +344,7 @@ class HomeV17Activity : Activity() {
         online = TextView(this)
 
         // system strip
-        statusPanel = V17StatusPanel(this).apply { onCell = { i -> if (i == 3) openPlanDashboard(); if (i == 2) showOwnerDialog() } }
+        statusPanel = V17StatusPanel(this).apply { setBackgroundColor(0xFF03100A.toInt()); onCell = { i -> if (i == 3) openPlanDashboard(); if (i == 2) showOwnerDialog() } }
         content.addView(statusPanel, LinearLayout.LayoutParams(-1, dp(76)).apply { topMargin = dp(6) })
 
         // terminal transcript + AI CORE badge
@@ -355,7 +356,7 @@ class HomeV17Activity : Activity() {
         }
         val termRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         termRow.addView(transcriptScroll, LinearLayout.LayoutParams(0, dp(100), 1f))
-        termRow.addView(V17AiCoreBadge(this), LinearLayout.LayoutParams(dp(82), dp(82)).apply { marginStart = dp(6) })
+        termRow.addView(V17AiCoreBadge(this).apply { background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(0xFF03100A.toInt()) } }, LinearLayout.LayoutParams(dp(66), dp(66)).apply { marginStart = dp(6) })
         content.addView(termRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
 
         // main stage: animated plan background + real 3D plan object (only with a plan) and the HUD on top
@@ -374,7 +375,7 @@ class HomeV17Activity : Activity() {
             setPadding(dp(7), dp(4), dp(7), dp(4)); alpha = 0f
             background = GradientDrawable().apply { setColor(0xAA00120C.toInt()); setStroke(dp(1), Theme.C); cornerRadius = dp(5).toFloat() }
         }
-        stage = V17StageView(this)
+        stage = V17StageView(this).apply { setBackgroundColor(0xCC03100A.toInt()) }
         stage.onNode = { i ->
             when (i) {
                 0 -> if (OwnerAuth.unlocked(this)) editNote("MEMORY // what the AI remembers", "memory", "") else show("AGENT", "Owner login required. Open SETTINGS > Owner login.")
@@ -397,6 +398,7 @@ class HomeV17Activity : Activity() {
 
         // SIGNAL SCAN + TODAY.TASKS
         tasksText = V17TasksPanel(this).apply {
+            setBackgroundColor(0xFF03100A.toInt())
             setOnClickListener { editNote("TODAY.TASKS // one per line, put ✓ at the start when done", "tasks", "") }
         }
         newsText = TextView(this).apply {
@@ -405,7 +407,7 @@ class HomeV17Activity : Activity() {
             setOnClickListener { refreshNews() }
         }
         val bottom = LinearLayout(this)
-        bottom.addView(V17RadarPanel(this), LinearLayout.LayoutParams(0, dp(132), 1f).apply { marginEnd = dp(8) })
+        bottom.addView(V17RadarPanel(this).apply { setBackgroundColor(0xFF03100A.toInt()) }, LinearLayout.LayoutParams(0, dp(132), 1f).apply { marginEnd = dp(8) })
         bottom.addView(tasksText, LinearLayout.LayoutParams(0, dp(132), 1f))
         content.addView(bottom, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         pressFx(tasksText)
@@ -484,7 +486,7 @@ class HomeV17Activity : Activity() {
         })
 
         // CRT overlay + boot sequence
-        root.addView(ScanView(this), FrameLayout.LayoutParams(-1, -1))
+        root.addView(ScanView(this), 1, FrameLayout.LayoutParams(-1, -1)) // behind the content, so the text stays clear and the logo is not dimmed
         boot = BootOverlay(this) { boot?.let { root.removeView(it) }; boot = null }
         root.addView(boot, FrameLayout.LayoutParams(-1, -1))
 

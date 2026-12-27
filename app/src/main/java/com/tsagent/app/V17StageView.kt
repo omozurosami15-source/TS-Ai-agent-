@@ -183,7 +183,7 @@ class V17StageView(ctx: Context) : View(ctx) {
             paint.strokeWidth = 5f * d; paint.color = withAlpha(col, 40); c.drawPath(bp, paint)
             paint.strokeWidth = 1.8f * d; paint.color = col; c.drawPath(bp, paint)
             drawNodeIcon(c, i, r.left + 28f * d, r.centerY(), r.height() * 0.5f, col)
-            nodeText.textSize = (r.height() * 0.36f).coerceAtMost(15f * d)
+            nodeText.textSize = (r.height() * 0.30f).coerceAtMost(12f * d)
             nodeText.color = blend(col, 0xFFFFFFFF.toInt(), 0.55f)
             c.drawText(nodes[i].first, r.left + 52f * d, r.centerY() + nodeText.textSize * 0.35f, nodeText)
             paint.style = Paint.Style.STROKE; paint.strokeWidth = 2.2f * d; paint.color = nodeText.color
@@ -206,9 +206,9 @@ class V17StageView(ctx: Context) : View(ctx) {
         val arc = Path()
         val arcR = rad * 1.68f
         arc.addArc(RectF(cx - arcR, cy - arcR, cx + arcR, cy + arcR), 205f, 130f)
-        ringPaint.textSize = 9.5f * d
-        ringPaint.color = withAlpha(cur, 200)
-        val title = "TS AGENT  •  ARTIFICIAL INTELLIGENCE"
+        ringPaint.textSize = 7.5f * d
+        ringPaint.color = withAlpha(cur, 130)
+        val title = "TS AGENT  //  ARTIFICIAL INTELLIGENCE"
         val arcLen = (arcR * 130f * Math.PI / 180.0).toFloat()
         c.drawTextOnPath(title, arc, ((arcLen - ringPaint.measureText(title)) / 2f).coerceAtLeast(0f), 0f, ringPaint)
 
@@ -255,8 +255,8 @@ class V17StageView(ctx: Context) : View(ctx) {
         }
 
         // rotating data ring
-        ringPaint.textSize = 8.5f * d
-        ringPaint.color = withAlpha(cur, 140)
+        ringPaint.textSize = 6.5f * d
+        ringPaint.color = withAlpha(cur, 110)
         for (k in 0..1) {
             c.drawTextOnPath("MISS SARA // SECURE LINK // VOICE ENGINE ONLINE // ", ring,
                 (t * 38f * d * fast + k * ringLen / 2f) % ringLen, 0f, ringPaint)
