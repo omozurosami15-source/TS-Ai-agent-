@@ -34,7 +34,7 @@ class RainView(ctx: Context) : View(ctx) {
                 if (row < 0 || row > rows + 1) continue
                 val ch = glyphs[(i * 131 + row * 17 + (frame / 8) * (row % 3 + 1)).mod(glyphs.size)]
                 val a = if (k == 0) 170 else (110 * (1f - k / trail.toFloat())).toInt()
-                paint.color = if (k == 0) Color.argb(a, 212, 255, 232) else Color.argb(a, 0, 255, 156)
+                paint.color = if (k == 0) Color.argb(a, 60, 255, 190) else Color.argb(a, 0, 200, 120) // green, never white
                 c.drawText(ch.toString(), i * cell, (row + 1) * cell, paint)
             }
             drops[i] += speeds[i]

@@ -203,3 +203,16 @@
 - The status strip, the sphere stage, the TODAY.TASKS panel and the SIGNAL SCAN panel now have a solid dark background, so the background code does not show through their text.
 - Earlier: the code rain is 30% and behind the content; the scan layer is behind the content; the AI CORE sits on a dark disc.
 - Not compiled or tested on a device.
+
+## v412 (MEMORY / CHAT / SOUL buttons)
+- The button names start further left and are a little smaller, and the arrow is moved to the edge, so the names and arrows no longer overlap.
+- Not compiled or tested on a device.
+
+## v413 (chat and page layers)
+- Chat quick buttons and the summary label are English (Photo / Video, Make code, Open app, What's inside, Simple guide, Offline mode, Stop, Video title, Summary); in Bangla mode they show in Bangla.
+- Page layers (AI Tools and other pages opened from the home): the background code is at 30% at the very back, and the scan layer sits above it but under the content, so the text is clear.
+- Not compiled or tested on a device.
+
+## v414 (background text no longer white)
+- The background code rain is green on every character, including the leading one, which was almost white before.
+- Not compiled or tested on a device.

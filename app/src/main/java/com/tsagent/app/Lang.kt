@@ -153,6 +153,15 @@ object Lang {
   "Your AI Assistant" to "আপনার AI সহকারী",
   "Computer only" to "শুধু কম্পিউটারে",
  "Language" to "ভাষা",
+ "Photo / Video" to "ছবি / ভিডিও",
+ "Make code" to "কোড বানাও",
+ "Open app" to "অ্যাপ খোলো",
+ "What's inside" to "কী কী আছে",
+ "Simple guide" to "সহজ গাইড",
+ "Offline mode" to "অফলাইন মোড",
+ "Stop" to "থামাও",
+ "Video title" to "ভিডিওর শিরোনাম",
+ "Summary" to "সারসংক্ষেপ",
  )
  /** The text to show: Bangla when chosen and known, otherwise the English text. */
  fun t(ctx: Context, text: String): String = if (isBangla(ctx)) (bn[text] ?: text) else text

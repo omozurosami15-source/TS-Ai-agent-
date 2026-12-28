@@ -64,7 +64,7 @@ class ChatPageActivity : Activity() {
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         hint()
 
-        top.addView(text("সারসংক্ষেপ", 13f, Theme.C).apply { setOnClickListener { SummaryPanel.show(this@ChatPageActivity) } })
+        top.addView(text(Lang.t(this, "Summary"), 13f, Theme.C).apply { setOnClickListener { SummaryPanel.show(this@ChatPageActivity) } })
 
         val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(10), dp(8), dp(10), dp(10)) }
         bar.addView(TextView(this).apply {
@@ -87,17 +87,17 @@ class ChatPageActivity : Activity() {
         // quick buttons: the common things, one tap each
         val chipRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(8), dp(4), dp(8), dp(4)) }
         val chipItems = listOf(
-            "ছবি / ভিডিও" to { pickAttachments() },
-            "কোড বানাও" to { input.setText("একটা সম্পূর্ণ কাজের কোড লিখে দাও: "); input.setSelection(input.text.length) },
-            "অ্যাপ খোলো" to { input.setText("খোলো "); input.setSelection(input.text.length) },
-            "কী কী আছে" to { input.setText("আমাদের অ্যাপে কী কী ফিচার আছে, সহজ ভাষায়, প্রতিটার কাজ ও কীভাবে খুলতে হয়"); send() },
-            "সহজ গাইড" to { startActivity(Intent(this, SimpleGuideActivity::class.java)) },
-            "অফলাইন মোড" to { startActivity(Intent(this, AgentStudioActivity::class.java)) },
-            "থামাও" to { Agent.stopAll(this); if (longListen.running) longListen.stop(); input.hint = "কী করতে চান লিখুন বা বলুন..."; add(false, "থামানো হয়েছে। নতুন কিছু বলুন।") },
-            "ভিডিওর শিরোনাম" to { input.setText("এই ভিডিওর জন্য শিরোনাম (৭০ অক্ষরের মধ্যে), বিবরণ ও ৫টা হ্যাশট্যাগ লেখো। আগে ভিডিওতে কী হচ্ছে বলো: "); input.setSelection(input.text.length) }
+            "Photo / Video" to { pickAttachments() },
+            "Make code" to { input.setText("একটা সম্পূর্ণ কাজের কোড লিখে দাও: "); input.setSelection(input.text.length) },
+            "Open app" to { input.setText("খোলো "); input.setSelection(input.text.length) },
+            "What's inside" to { input.setText("আমাদের অ্যাপে কী কী ফিচার আছে, সহজ ভাষায়, প্রতিটার কাজ ও কীভাবে খুলতে হয়"); send() },
+            "Simple guide" to { startActivity(Intent(this, SimpleGuideActivity::class.java)) },
+            "Offline mode" to { startActivity(Intent(this, AgentStudioActivity::class.java)) },
+            "Stop" to { Agent.stopAll(this); if (longListen.running) longListen.stop(); input.hint = "কী করতে চান লিখুন বা বলুন..."; add(false, "থামানো হয়েছে। নতুন কিছু বলুন।") },
+            "Video title" to { input.setText("এই ভিডিওর জন্য শিরোনাম (৭০ অক্ষরের মধ্যে), বিবরণ ও ৫টা হ্যাশট্যাগ লেখো। আগে ভিডিওতে কী হচ্ছে বলো: "); input.setSelection(input.text.length) }
         )
         for ((label, action) in chipItems) chipRow.addView(TextView(this).apply {
-            text = label; textSize = 13f; setTextColor(Theme.TX); setPadding(dp(12), dp(7), dp(12), dp(7)); gravity = Gravity.CENTER
+            text = Lang.t(this@ChatPageActivity, label); textSize = 13f; setTextColor(Theme.TX); setPadding(dp(12), dp(7), dp(12), dp(7)); gravity = Gravity.CENTER
             background = GradientDrawable().apply { setColor(0x66120C2A); setStroke(dp(1), Theme.C); cornerRadius = dp(16).toFloat() }
             setOnClickListener { action() }
         }, LinearLayout.LayoutParams(-2, -2).apply { rightMargin = dp(6) })

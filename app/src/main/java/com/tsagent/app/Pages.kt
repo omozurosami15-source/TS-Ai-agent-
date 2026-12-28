@@ -452,7 +452,7 @@ class PageLayer(private val act: MainActivity, private val kind: Int) : FrameLay
     override fun onDetachedFromWindow() { dispose(); super.onDetachedFromWindow() }
 
     private fun build() {
-        addView(RainView(act), FrameLayout.LayoutParams(-1, -1))
+        addView(RainView(act).apply { alpha = 0.3f }, 0, FrameLayout.LayoutParams(-1, -1))
         val content = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(22), dp(14), dp(12)) }
         addView(content, FrameLayout.LayoutParams(-1, -1))
         content.addView(header(), LinearLayout.LayoutParams(-1, dp(46)))
@@ -467,7 +467,7 @@ class PageLayer(private val act: MainActivity, private val kind: Int) : FrameLay
             else -> voice(col)
         }
         content.addView(navBar(), LinearLayout.LayoutParams(-1, dp(64)).apply { topMargin = dp(6) })
-        addView(ScanView(act), FrameLayout.LayoutParams(-1, -1))
+        addView(ScanView(act), 1, FrameLayout.LayoutParams(-1, -1))
         startTicker()
     }
 

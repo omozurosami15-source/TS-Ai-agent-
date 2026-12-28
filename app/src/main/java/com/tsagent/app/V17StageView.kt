@@ -183,12 +183,12 @@ class V17StageView(ctx: Context) : View(ctx) {
             paint.strokeWidth = 5f * d; paint.color = withAlpha(col, 40); c.drawPath(bp, paint)
             paint.strokeWidth = 1.8f * d; paint.color = col; c.drawPath(bp, paint)
             drawNodeIcon(c, i, r.left + 28f * d, r.centerY(), r.height() * 0.5f, col)
-            nodeText.textSize = (r.height() * 0.30f).coerceAtMost(12f * d)
+            nodeText.textSize = (r.height() * 0.27f).coerceAtMost(10.5f * d)
             nodeText.color = blend(col, 0xFFFFFFFF.toInt(), 0.55f)
-            c.drawText(nodes[i].first, r.left + 52f * d, r.centerY() + nodeText.textSize * 0.35f, nodeText)
+            c.drawText(nodes[i].first, r.left + 46f * d, r.centerY() + nodeText.textSize * 0.35f, nodeText)
             paint.style = Paint.Style.STROKE; paint.strokeWidth = 2.2f * d; paint.color = nodeText.color
             paint.strokeCap = Paint.Cap.ROUND
-            val ax = r.right - 18f * d; val ay = r.centerY()
+            val ax = r.right - 12f * d; val ay = r.centerY()
             c.drawLine(ax - 3f * d, ay - 6f * d, ax + 3f * d, ay, paint); c.drawLine(ax + 3f * d, ay, ax - 3f * d, ay + 6f * d, paint)
             paint.strokeCap = Paint.Cap.BUTT
         }
